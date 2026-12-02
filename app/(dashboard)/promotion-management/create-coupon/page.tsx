@@ -120,7 +120,7 @@ export default function CouponPage() {
   });
 
   const router = useRouter();
-  const session = useSession();
+  const session = useSession()
   const action: string = "Create";
   const isEditMode = action === "Edit";
 
@@ -163,7 +163,7 @@ export default function CouponPage() {
     <>
       {/* <LoadingOverlay loading={false} /> */}
 
-      <div className="mx-auto max-w-275 pb-10">
+      <div className="mx-auto max-w-275 md:pb-10">
         {/* Top bar */}
         <div className="mb-6 flex items-center gap-6">
           <Button
