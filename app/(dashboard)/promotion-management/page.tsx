@@ -3,14 +3,18 @@
 import StatCard from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/vendor/Pagination";
+import CouponTable from "@/components/vendor/promotion/CouponTable";
 import PromosTable from "@/components/vendor/promotion/PromoTable";
+import { useCoupons } from "@/lib/hooks/queries/useCoupons";
 import { useActvePromoVendors } from "@/lib/hooks/queries/usePromo";
+import { Coupon } from "@/lib/services/coupon.service";
 import { VendorWithPromotions } from "@/lib/services/promo.service";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export type PromoAction = "view" | "create" | "generate" | "delete";
+export type CouponAction = "edit" | "delete";
 
 export default function PromotionManagementPage() {
   const [activeTab, setActiveTab] = useState<"Promo" | "Coupons">("Promo");
@@ -18,16 +22,24 @@ export default function PromotionManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const { data, isLoading, isError, isSuccess, refetch } =
     useActvePromoVendors();
+  const {
+    data: couponsData,
+    isLoading: isCouponsLoading,
+    isError: isCouponsError,
+    isSuccess: isCouponsSuccess,
+    refetch: couponsRefetch,
+  } = useCoupons(currentPage);
   // currentPage,
   // 10,
   // searchQuery || undefined,
   // activeTab === "all" ? undefined : activeTab,
-
   const router = useRouter();
 
+  const coupons = couponsData?.data ?? [];
   const items = data?.data ?? [];
-  // const pagination = data?.pagination;
-  const totalPages = 5;
+  const pagination = couponsData?.pagination;
+  const page = pagination?.page || 1;
+  const totalPages = pagination?.totalPages || 1;
 
   const handleAction = (action: PromoAction, vendor?: VendorWithPromotions) => {
     if (action === "view") {
@@ -39,6 +51,16 @@ export default function PromotionManagementPage() {
         `/vendor-management/${vendor.id}/promotion/create-promotion?zoneId=${vendor.zoneId}`,
       );
     }
+  };
+
+  const handleCouponAction = (action: CouponAction, coupon?: Coupon) => {
+    if (action === "edit") {
+      router.push(
+        `promotion-management/create-coupon?action=edit&couponId=${coupon?.id}`,
+      );
+    }
+
+    if (action === "delete") return;
   };
 
   const handleRowClick = (vendorId: string) => {
@@ -168,29 +190,56 @@ export default function PromotionManagementPage() {
           </div>
         </div>
 
-        {/* Table */}
-        <div>
-          <PromosTable
-            vendors={items}
-            isLoading={isLoading}
-            // deletingId={deletingId}
-            isSuccess={isSuccess}
-            isError={isError}
-            onRetry={refetch}
-            onAction={handleAction}
-            onRowClick={handleRowClick}
-          />
+        {/*Promos Table */}
+        {activeTab === "Promo" && (
+          <div>
+            <PromosTable
+              vendors={items}
+              isLoading={isLoading}
+              // deletingId={deletingId}
+              isSuccess={isSuccess}
+              isError={isError}
+              onRetry={refetch}
+              onAction={handleAction}
+              onRowClick={handleRowClick}
+            />
 
-          {totalPages > 1 && (
-            <div className="px-4 py-3">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
-            </div>
-          )}
-        </div>
+            {totalPages > 1 && (
+              <div className="px-4 py-3">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "Coupons" && (
+          <div>
+            <CouponTable
+              coupons={coupons}
+              isLoading={isCouponsLoading}
+              // deletingId={deletingId}
+              isSuccess={isCouponsSuccess}
+              isError={isCouponsError}
+              onRetry={couponsRefetch}
+              onAction={handleCouponAction}
+              // onRowClick={handleRowClick}
+            />
+
+            {totalPages > 1 && (
+              <div className="px-4 py-3">
+                <Pagination
+                  currentPage={page}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
