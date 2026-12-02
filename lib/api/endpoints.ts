@@ -41,4 +41,7 @@ export const API_ROUTES = {
     deletePromotion: (vendorId: string, promoId: string) =>
       `/promotions/get-all/promotions/${vendorId}/${promoId}`,
   },
+  coupon: {
+    createCoupon: "/promotions/create/promotion-coupon",
+  },
 };
