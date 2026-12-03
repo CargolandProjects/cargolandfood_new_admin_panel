@@ -9,8 +9,11 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import z from "zod";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Separator } from "../ui/separator";
+import CampaignType from "./CampaignType";
+import { Button } from "../ui/button";
 
 const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
 
@@ -28,7 +31,7 @@ export const createPushNtfn = z.object({
   scheduleAt: z.string().min(1, "Schedule time is required"),
 });
 
-type CreatePushNtfnData = z.infer<typeof createPushNtfn>;
+export type CreatePushNtfnData = z.infer<typeof createPushNtfn>;
 
 const PushNotifications = ({
   open,
@@ -37,9 +40,9 @@ const PushNotifications = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
 
-  const { watch } = useForm<CreatePushNtfnData>({
+  const form = useForm<CreatePushNtfnData>({
     resolver: zodResolver(createPushNtfn),
     defaultValues: {
       campaignTpe: undefined,
@@ -56,12 +59,81 @@ const PushNotifications = ({
     },
   });
 
-  const campaignType = watch("campaignTpe");
+  const campaignType = form.watch("campaignTpe");
+
+  const stepFields = [
+    ["campaignTpe"],
+    ["zoneId"],
+    ["vendorId"],
+    [
+      "menuId",
+      "campaignName",
+      "isScheduled",
+      "notificationImg",
+      "notificationMessage",
+      "notificationTitle",
+      "publishNow",
+      "scheduleAt",
+    ],
+  ] as const;
+
+  const handleNext = async () => {
+    // 1. First, run the standard field validation for the current step
+
+    const isValid = await form.trigger(stepFields[step]);
+    if (!isValid) {
+      console.log("form errors", form.formState.errors);
+      console.log("IsValid? ", isValid);
+      return;
+    }
+
+    // 2. Get current form values
+    const data = form.getValues();
+
+    // 3. Step 0 specific cross-field validations
+    if (step === 0) {
+      let hasError = false;
+
+      if (!data.campaignTpe || data.campaignTpe.trim() === "") {
+        form.setError("campaignTpe", {
+          type: "manual",
+          message: "Campaign type is required",
+        });
+      }
+
+      if (hasError) {
+        // Focus on the first error field
+        const firstError = Object.keys(
+          form.formState.errors,
+        )[0] as keyof CreatePushNtfnData;
+        if (firstError) {
+          const element = document.querySelector(
+            `[name="${firstError}"]`,
+          ) as HTMLElement;
+          if (element) element.focus();
+        }
+        return;
+      }
+    }
+
+    setStep((step) => step + 1);
+  };
+
+  const onSubmit = (data: CreatePushNtfnData) => {
+    console.log("Submit data:", data);
+  };
+
+  const campaignStep = () => {
+    switch (step) {
+      case 0:
+        return <CampaignType />;
+    }
+  };
 
   return (
     <div>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="pb-3.5 pt-5 px-0">
+        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! pb-3.5 pt-5 px-0 gap-0">
           <DialogHeader className="px-6 gap-0.5">
             <DialogTitle className="text-[17px] font-bold text-gray-900">
               Create Push Notification
@@ -72,6 +144,45 @@ const PushNotifications = ({
                 "General Campaign"}
             </DialogDescription>
           </DialogHeader>
+
+          <Separator className="mt-7 mb-5.5" />
+
+          <FormProvider {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <div className="px-6">{campaignStep()}</div>
+
+              <Separator className="mt-6.5 mb-3.5" />
+
+              <div className="px-6 flex justify-between">
+                <Button
+                  onClick={() => onOpenChange(false)}
+                  variant="ghost"
+                  className="self-end h-auto px-3.75 py-2"
+                >
+                  Cancel
+                </Button>
+
+                {step < 4 && (
+                  <Button
+                    type="button"
+                    onClick={handleNext}
+                    className="self-end h-auto px-3 py-2.5 rounded-[4px]"
+                  >
+                    Next
+                  </Button>
+                )}
+
+                {step === 4 && (
+                  <Button
+                    type="submit"
+                    className="self-end h-auto px-3 py-2.5 rounded-[4px]"
+                  >
+                    Schedule Campaign
+                  </Button>
+                )}
+              </div>
+            </form>
+          </FormProvider>
         </DialogContent>
       </Dialog>
     </div>
