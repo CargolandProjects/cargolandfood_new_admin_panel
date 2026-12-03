@@ -128,6 +128,8 @@ const PushNotifications = ({
     switch (step) {
       case 0:
         return <CampaignType />;
+      case 1:
+        return " ";
     }
   };
 
@@ -148,7 +150,8 @@ const PushNotifications = ({
 
           {step === 0 && <Separator className="mt-7 mb-5.5" />}
 
-          <CampaignStep currentStep={step} setStep={setStep} />
+          {step > 0 && <CampaignStep currentStep={step} setStep={setStep} />}
+
           <FormProvider {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <div className="px-6">{campaignStep()}</div>
