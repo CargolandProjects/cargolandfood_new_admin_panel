@@ -171,6 +171,7 @@ function CouponPageContent() {
     const payload = {
       ...data,
       discountPercent: Number(data.discountPercent),
+      createdBy: session.id,
     };
     createCoupon(payload, {
       onSuccess: () => {
