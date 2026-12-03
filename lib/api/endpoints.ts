@@ -44,5 +44,7 @@ export const API_ROUTES = {
   coupon: {
     createCoupon: "/promotions/create/promotion-coupon",
     getAllCoupons: "/promotions/get-all/coupons",
+    getCouponById: (couponId: string) =>
+      `/promotions/get-coupon-by-id/coupons/${couponId}`,
   },
 };

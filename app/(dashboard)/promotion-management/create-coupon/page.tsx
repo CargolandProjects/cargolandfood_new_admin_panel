@@ -19,17 +19,19 @@ import {
 } from "@/components/ui/select";
 import { toISODate } from "@/components/vendor/promotion/CreatePromoPageContent";
 import { useCreateCoupon } from "@/lib/hooks/mutations/useMutateCoupon";
+import { useCouponById } from "@/lib/hooks/queries/useCoupons";
 import { useSession } from "@/lib/providers/SessionProvider";
 import { formatNumber } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 
 const socialMedia = [
   "Facebook",
-  "instagram",
+  "Instagram",
   //   "twitter",
   //   "linkedin",
   //   "tiktok",
@@ -104,7 +106,7 @@ const SUBMIT_LABELS = {
 
 type ActionMode = keyof typeof SUBMIT_LABELS;
 
-export default function CouponPage() {
+function CouponPageContent() {
   const { mutate: createCoupon, isPending: isCreating } = useCreateCoupon();
   const { control, handleSubmit, watch, reset } = useForm<CreateCouponData>({
     resolver: zodResolver(createCouponSchema),
@@ -120,9 +122,33 @@ export default function CouponPage() {
   });
 
   const router = useRouter();
-  const session = useSession()
-  const action: string = "Create";
-  const isEditMode = action === "Edit";
+  const session = useSession();
+
+  const searchParams = useSearchParams();
+  const couponId = searchParams.get("couponId") ?? "";
+  const action = searchParams.get("action");
+  const isEditMode = action === "edit";
+
+  const { data: coupon, isLoading } = useCouponById(couponId);
+
+  useEffect(() => {
+    console.log("Execution Initiated:", isEditMode, coupon);
+    if (!isEditMode || !coupon) return;
+    console.log("Execution reached here:", coupon);
+    const data = {
+      ...coupon,
+      discountPercent: coupon.discountPercent.toString(),
+    };
+    reset({
+      coupon: data.coupon,
+      socialMedia: data.socialMedia,
+      discountPercent: data.discountPercent,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      startTime: data.startTime,
+      endTime: data.endTime,
+    });
+  }, [coupon, isEditMode]);
 
   const startDate = watch("startDate");
   const endDate = watch("endDate");
@@ -161,7 +187,7 @@ export default function CouponPage() {
 
   return (
     <>
-      {/* <LoadingOverlay loading={false} /> */}
+      <LoadingOverlay loading={isLoading} />
 
       <div className="mx-auto max-w-275 md:pb-10">
         {/* Top bar */}
@@ -190,8 +216,8 @@ export default function CouponPage() {
                     </FieldLabel>
                     <Select
                       name={field.name}
-                      value={field.value}
-                      onValueChange={field.onChange}
+                      value={field.value ?? ""}
+                      onValueChange={field.onChange ?? ""}
                     >
                       <SelectTrigger
                         id={field.name}
@@ -375,8 +401,8 @@ export default function CouponPage() {
                       List of social media
                     </FieldLabel>
                     <Select
-                      name={field.name}
-                      value={field.value}
+                      name={field.name ?? ""}
+                      value={field.value ?? ""}
                       onValueChange={field.onChange}
                     >
                       <SelectTrigger
@@ -430,5 +456,13 @@ export default function CouponPage() {
         </form>
       </div>
     </>
+  );
+}
+
+export default function CouponPage() {
+  return (
+    <Suspense>
+      <CouponPageContent />
+    </Suspense>
   );
 }
