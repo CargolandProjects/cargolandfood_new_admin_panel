@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Separator } from "../ui/separator";
 import CampaignType from "./CampaignType";
 import { Button } from "../ui/button";
+import CampaignStep from "./CampaignStep";
 
 const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
 
@@ -145,8 +146,9 @@ const PushNotifications = ({
             </DialogDescription>
           </DialogHeader>
 
-          <Separator className="mt-7 mb-5.5" />
+          {step === 0 && <Separator className="mt-7 mb-5.5" />}
 
+          <CampaignStep currentStep={step} setStep={setStep} />
           <FormProvider {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <div className="px-6">{campaignStep()}</div>
