@@ -4,8 +4,8 @@ import LoadingSpinner from "@/components/dashboard/LoadingSpinner";
 interface StatCardProps {
   title: string;
   value: string;
-  subtext: string;
-  trend: string;
+  subtext?: string;
+  trend?: string;
   color: string;
   footerLabel: string;
   loading?: boolean;
@@ -42,15 +42,19 @@ export default function StatCard({
 
       {/* FOOTER SECTION */}
       <div className="px-6 py-4 flex justify-between items-center mt-auto">
-        <span className="text-[14px] text-[#666666] font-medium">
-          {footerLabel} {/* Changed from "Total Size" to dynamic prop */}
-        </span>
-        <div
-          className={`flex items-center gap-1 text-[14px] font-bold ${color}`}
-        >
-          <ArrowUpRight className="w-4 h-4" />
-          <span>{trend}</span>
-        </div>
+        {footerLabel && (
+          <span className="text-[14px] text-[#666666] font-medium">
+            {footerLabel} {/* Changed from "Total Size" to dynamic prop */}
+          </span>
+        )}
+        {trend && (
+          <div
+            className={`flex items-center gap-1 text-[14px] font-bold ${color}`}
+          >
+            <ArrowUpRight className="w-4 h-4" />
+            <span>{trend}</span>
+          </div>
+        )}
       </div>
     </div>
   );

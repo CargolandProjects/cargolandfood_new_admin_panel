@@ -106,7 +106,7 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
   };
 
   return (
-    <div className="space-y-4 md:space-y-6 pb-10">
+    <div className="space-y-4 md:space-y-6">
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">

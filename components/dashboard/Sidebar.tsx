@@ -225,6 +225,12 @@ const sidebarData = [
     href: "/promotion-management",
   },
 
+  {
+    name: "Push Notifications",
+    icon: "/images/icons/ticket.svg",
+    href: "/push-notifications",
+  },
+
   // {
   //   name: "Employees",
   //   icon: "/images/icons/UsersThree.png",
@@ -281,32 +287,32 @@ const sidebarData = [
   //   ],
   // },
 
-  {
-    name: "Promos",
-    icon: "/images/icons/Ticket.png",
-    children: [
-      {
-        name: "Campaigns report",
-        subChildren: [{ name: "Basic campaign" }, { name: "Food campaign" }],
-      },
+  // {
+  //   name: "Promos",
+  //   icon: "/images/icons/Ticket.png",
+  //   children: [
+  //     {
+  //       name: "Campaigns report",
+  //       subChildren: [{ name: "Basic campaign" }, { name: "Food campaign" }],
+  //     },
 
-      { name: "Coupons" },
-      { name: "Cashback" },
-      { name: "Banners" },
-      { name: "Promotions" },
+  //     { name: "Coupons" },
+  //     { name: "Cashback" },
+  //     { name: "Banners" },
+  //     { name: "Promotions" },
 
-      {
-        name: "Advertisements",
-        subChildren: [
-          { name: "Create ad" },
-          { name: "Ad request" },
-          { name: "Ad list" },
-        ],
-      },
+  //     {
+  //       name: "Advertisements",
+  //       subChildren: [
+  //         { name: "Create ad" },
+  //         { name: "Ad request" },
+  //         { name: "Ad list" },
+  //       ],
+  //     },
 
-      { name: "Push notifications" },
-    ],
-  },
+  //     { name: "Push notifications" },
+  //   ],
+  // },
 
   {
     name: "Delivery management",
