@@ -18,4 +18,10 @@ export const campaign = {
     );
     return res;
   },
+  async getAllNotifications() {
+    const res = await apiCall<CampaignVendorsRes>(
+      API_ROUTES.campaigns.allNotifications,
+    );
+    return res;
+  },
 };

@@ -9,3 +9,11 @@ export const useCampaignVendors = (zoneId: string) => {
     enabled: Boolean(zoneId),
   });
 };
+
+export const useNotifications = () => {
+  return useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => campaign.getAllNotifications,
+    // select: (res) => res.data,
+  });
+};

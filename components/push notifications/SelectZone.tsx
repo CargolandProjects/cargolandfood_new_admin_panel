@@ -14,7 +14,7 @@ import { CreatePushNtfnData } from "./PushNotifications";
 import { useAllZones } from "@/lib/hooks/queries/useZone";
 
 const SelectZone = () => {
-  const { control } = useFormContext<CreatePushNtfnData>();
+  const { control, setValue } = useFormContext<CreatePushNtfnData>();
   const { data: zones = [], isLoading } = useAllZones();
 
   return (
@@ -35,7 +35,12 @@ const SelectZone = () => {
             <RadioGroup
               name={field.name}
               value={field.value?.[0] || ""}
-              onValueChange={(value) => field.onChange([value])}
+              onValueChange={(value) => {
+                field.onChange([value]);
+                const zoneName =
+                  zones.find((z) => z.id === value)?.zoneName ?? "";
+                setValue("zoneName", zoneName);
+              }}
               className="grid md:grid-cols-2 gap-3 mt-2.5"
             >
               {zones.map((zone) => (

@@ -15,7 +15,7 @@ export const useDeleteImage = () => {
   return useMutation({
     mutationKey: ["delete-image"],
     mutationFn: image.deleteImageFromStorage,
-    onSuccess: () => toast.success("Image deleted successful"),
-    onError: () => toast.error("failed to delete image"),
+    // onSuccess: () => toast.success("Image deleted successful"),
+    // onError: () => toast.error("failed to delete image"),
   });
 };
