@@ -21,7 +21,11 @@ import { toISODate } from "@/components/vendor/promotion/CreatePromoPageContent"
 import { useCreateCoupon } from "@/lib/hooks/mutations/useMutateCoupon";
 import { useCouponById } from "@/lib/hooks/queries/useCoupons";
 import { useSession } from "@/lib/providers/SessionProvider";
-import { formatNumber } from "@/lib/utils";
+import {
+  formatDateForInput,
+  formatNumber,
+  formatTimeForInput,
+} from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -132,21 +136,21 @@ function CouponPageContent() {
   const { data: coupon, isLoading } = useCouponById(couponId);
 
   useEffect(() => {
-    console.log("Execution Initiated:", isEditMode, coupon);
     if (!isEditMode || !coupon) return;
-    console.log("Execution reached here:", coupon);
+
     const data = {
       ...coupon,
       discountPercent: coupon.discountPercent.toString(),
     };
+
     reset({
       coupon: data.coupon,
       socialMedia: data.socialMedia,
       discountPercent: data.discountPercent,
-      startDate: data.startDate,
-      endDate: data.endDate,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      startDate: formatDateForInput(data.startDate),
+      endDate: formatDateForInput(data.endDate),
+      startTime: formatTimeForInput(data.startTime),
+      endTime: formatTimeForInput(data.endTime),
     });
   }, [coupon, isEditMode]);
 

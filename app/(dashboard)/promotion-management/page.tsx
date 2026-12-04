@@ -134,19 +134,31 @@ export default function PromotionManagementPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mt-5 flex w-[296px] border-2 border-gray-100 rounded-[8px]">
-        <Button
-          onClick={() => setActiveTab("Promo")}
-          className={`${activeTab === "Promo" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
-        >
-          Promo
-        </Button>
-        <Button
-          onClick={() => setActiveTab("Coupons")}
-          className={`${activeTab === "Coupons" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
-        >
-          Coupons
-        </Button>
+      <div className="mt-5 flex justify-between">
+        <div className="flex w-[296px] border-2 border-gray-100 rounded-[8px]">
+          <Button
+            onClick={() => setActiveTab("Promo")}
+            className={`${activeTab === "Promo" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
+          >
+            Promo
+          </Button>
+          <Button
+            onClick={() => setActiveTab("Coupons")}
+            className={`${activeTab === "Coupons" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
+          >
+            Coupons
+          </Button>
+        </div>
+
+        {activeTab === "Coupons" && (
+          <Button
+            onClick={() => router.push(`/promotion-management/create-coupon`)}
+            size="sm"
+            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
+          >
+            Create Coupon
+          </Button>
+        )}
       </div>
 
       {/* Search & Table */}

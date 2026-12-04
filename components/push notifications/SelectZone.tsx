@@ -12,6 +12,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { CreatePushNtfnData } from "./PushNotifications";
 import { useAllZones } from "@/lib/hooks/queries/useZone";
+import { Skeleton } from "../ui/skeleton";
 
 const SelectZone = () => {
   const { control, setValue } = useFormContext<CreatePushNtfnData>();
@@ -31,6 +32,19 @@ const SelectZone = () => {
               Customers in these zones receive the notification. You can then
               highlight vendors that recently joined it.
             </FieldDescription>
+
+            {isLoading && (
+              <div className="grid md:grid-cols-2 gap-3 mt-2.5">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px]"
+                  >
+                    <Skeleton className="h-5 w-3/4 rounded-md" />
+                  </div>
+                ))}
+              </div>
+            )}
 
             <RadioGroup
               name={field.name}

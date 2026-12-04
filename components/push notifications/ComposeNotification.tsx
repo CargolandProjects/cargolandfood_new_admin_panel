@@ -41,21 +41,21 @@ const ComposeNotification = () => {
   const zoneName = watch("zoneName");
   const vendorNames = watch("vendorName");
   const publishNow = watch("publishNow");
-  const isScheduled = watch("isScheduled");
+  const isSchedule = watch("isSchedule");
 
   // 2. Derive the selected value for the RadioGroup
-  const selectedOption = publishNow ? "now" : isScheduled ? "scheduled" : "";
+  const selectedOption = publishNow ? "now" : isSchedule ? "scheduled" : "";
 
   // 3. Handle the change by updating BOTH booleans to maintain exclusivity
   const handleValueChange = (value: string) => {
     if (value === "now") {
       setValue("publishNow", true, { shouldValidate: true });
-      setValue("isScheduled", false, { shouldValidate: true });
+      setValue("isSchedule", false, { shouldValidate: true });
       // Optional: clear the schedule date if they switch to "now"
       setValue("scheduleAt", "");
     } else if (value === "scheduled") {
       setValue("publishNow", false, { shouldValidate: true });
-      setValue("isScheduled", true, { shouldValidate: true });
+      setValue("isSchedule", true, { shouldValidate: true });
     }
   };
 
@@ -288,7 +288,7 @@ const ComposeNotification = () => {
                     Schedule
                   </FieldTitle>
                   <FieldDescription
-                    className={`${isScheduled ? "text-primary" : ""} text-xs font-normal leading-[16.8px]`}
+                    className={`${isSchedule ? "text-primary" : ""} text-xs font-normal leading-[16.8px]`}
                   >
                     Pick a future date and time.
                   </FieldDescription>
@@ -304,7 +304,7 @@ const ComposeNotification = () => {
           {errors.publishNow && <FieldError errors={[errors.publishNow]} />}
         </FieldSet>
 
-        {isScheduled && (
+        {isSchedule && (
           <Controller
             control={control}
             name="scheduleAt"

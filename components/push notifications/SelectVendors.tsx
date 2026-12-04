@@ -16,6 +16,7 @@ import Image from "next/image";
 import { menuImg } from "@/assets/images";
 import { formatDate3 } from "@/lib/utils";
 import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
   const { control, watch, setValue } = useFormContext<CreatePushNtfnData>();
@@ -50,6 +51,23 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
               Skip this step
             </Button>
           </div>
+
+          {isLoading && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 mt-2">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px] flex flex-col items-center gap-2"
+                >
+                  <Skeleton className="size-16 rounded-full" />
+                  <Skeleton className="h-4 w-[80%] mt-1" />
+                  <Skeleton className="h-3 w-[60%]" />
+                  <Skeleton className="h-4 w-10 mt-1.5 rounded-[4px]" />
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
             {vendors.map((vendor) => {
               const isSelected = field.value.includes(vendor.id);

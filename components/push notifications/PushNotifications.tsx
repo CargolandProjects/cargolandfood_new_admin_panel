@@ -18,6 +18,8 @@ import CampaignStep from "./CampaignStep";
 import SelectZone from "./SelectZone";
 import SelectVendors from "./SelectVendors";
 import ComposeNotification from "./ComposeNotification";
+import { useCreateCampaign } from "@/lib/hooks/mutations/useMutateCampaign";
+import { Loader } from "lucide-react";
 
 const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
 
@@ -36,12 +38,12 @@ export const createPushNtfn = z
     notificationMessage: z.string().min(1, "Notification message is required"),
     notificationImg: z.string(),
     publishNow: z.boolean(),
-    isScheduled: z.boolean(),
-    scheduleAt: z.string().min(1, "Schedule time is required"),
+    isSchedule: z.boolean(),
+    scheduleAt: z.string(),
   })
   .superRefine((data, ctx) => {
     // Rule 1: Ensure exactly one option is selected
-    if (data.publishNow === data.isScheduled) {
+    if (data.publishNow === data.isSchedule) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Please select a publishing option.",
@@ -50,7 +52,7 @@ export const createPushNtfn = z
     }
 
     // Rule 2: Ensure scheduleAt is provided if isScheduled is true
-    if (data.isScheduled) {
+    if (data.isSchedule) {
       if (!data.scheduleAt) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -60,7 +62,7 @@ export const createPushNtfn = z
       }
 
       // Rule 2: Ensure scheduleAt is provided and is in the future
-      if (data.isScheduled) {
+      if (data.isSchedule) {
         if (!data.scheduleAt) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
@@ -93,6 +95,7 @@ const PushNotifications = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
+  const { mutate: createCampaign, isPending } = useCreateCampaign();
   const [step, setStep] = useState(0);
 
   const form = useForm<CreatePushNtfnData>({
@@ -105,7 +108,7 @@ const PushNotifications = ({
       zoneName: "",
       menuId: "",
       campaignName: "",
-      isScheduled: false,
+      isSchedule: false,
       notificationImg: "",
       notificationMessage: "",
       notificationTitle: "",
@@ -123,7 +126,7 @@ const PushNotifications = ({
     [
       "menuId",
       "campaignName",
-      "isScheduled",
+      "isSchedule",
       "notificationImg",
       "notificationMessage",
       "notificationTitle",
@@ -154,6 +157,18 @@ const PushNotifications = ({
 
   const onSubmit = (data: CreatePushNtfnData) => {
     console.log("Submit data:", data);
+    const payload = { ...data };
+
+    if (payload.isSchedule && payload.scheduleAt) {
+      // Converts the local input (e.g., "2024-05-20T14:30") to a UTC ISO string
+      payload.scheduleAt = new Date(payload.scheduleAt).toISOString();
+    }
+    createCampaign(payload, {
+      onSuccess: () => {
+        form.reset();
+        onOpenChange(false);
+      },
+    });
   };
 
   const campaignStep = () => {
@@ -228,9 +243,10 @@ const PushNotifications = ({
                 {step === 3 && (
                   <Button
                     type="submit"
+                    disabled={isPending}
                     className="self-end h-auto px-3 py-2.5 rounded-[4px]"
                   >
-                    Schedule Campaign
+                    {isPending ? "Scheduling Campaign" : "Schedule Campaign"}
                   </Button>
                 )}
               </div>

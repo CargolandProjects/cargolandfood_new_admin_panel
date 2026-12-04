@@ -1,3 +1,4 @@
+import { CreatePushNtfnData } from "@/components/push notifications/PushNotifications";
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { ApiResponse } from "./vendor.service";
@@ -22,6 +23,14 @@ export const campaign = {
     const res = await apiCall<CampaignVendorsRes>(
       API_ROUTES.campaigns.allNotifications,
     );
+    return res;
+  },
+
+  async createPushNotif(data: CreatePushNtfnData) {
+    const res = await apiCall(API_ROUTES.campaigns.createpushhNotif, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
     return res;
   },
 };
