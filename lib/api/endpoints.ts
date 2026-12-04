@@ -47,4 +47,12 @@ export const API_ROUTES = {
     getCouponById: (couponId: string) =>
       `/promotions/get-coupon-by-id/coupons/${couponId}`,
   },
+  campaigns: {
+    getVendors: (zoneId: string) => `/campaigns/vendors-in-zone/${zoneId}`,
+    allNotifications: "/campaigns/zones-push-notifications",
+    createpushhNotif: "/campaigns/create-push-notification",
+  },
+  zone: {
+    getAllZones: "/zones",
+  },
 };

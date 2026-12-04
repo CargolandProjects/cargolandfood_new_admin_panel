@@ -6,7 +6,6 @@ import { ImageIcon, Loader2, X } from "lucide-react";
 import { useDeleteImage, useUploadImage } from "@/lib/hooks/mutations/useImage";
 import { cn } from "@/lib/utils";
 import { type UploadedImage } from "@/lib/services/image.service";
-import { toast } from "sonner";
 import { useSession } from "@/lib/providers/SessionProvider";
 
 interface ImageUploadFieldProps {
@@ -16,10 +15,11 @@ interface ImageUploadFieldProps {
   onError?: (message: string | null) => void;
   onBlur?: () => void;
   invalid?: boolean;
+  plain?: boolean;
+  maxSize?: number;
 }
 
 const ALLOWED = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-const MAX_SIZE = 5 * 1024 * 1024;
 
 export default function ImageUploadField({
   value,
@@ -28,6 +28,8 @@ export default function ImageUploadField({
   onError,
   onBlur,
   invalid,
+  maxSize = 5,
+  plain = true,
 }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -42,6 +44,8 @@ export default function ImageUploadField({
   const session = useSession();
 
   const isAction = isPending || isDeleting;
+  const MAX_SIZE = maxSize * 1024 * 1024;
+
   // Report the merged error up to the parent whenever it changes
   useEffect(() => {
     onError?.(errorMessage);
@@ -95,17 +99,18 @@ export default function ImageUploadField({
     if (publicId) {
       removeFromStorage(publicId, {
         onSuccess: () => {
-          onChange(undefined);
-          setLocalPreview(null);
-          setFileName(null);
-          setValidationError(null);
           reset();
         },
-        onError: () => {
-          toast.error("Failed to delete image");
-        },
+        // onError: () => {
+        //   toast.error("Failed to delete image");
+        // },
       });
     }
+
+    onChange(undefined);
+    setLocalPreview(null);
+    setFileName(null);
+    setValidationError(null);
   };
 
   return (
@@ -148,7 +153,7 @@ export default function ImageUploadField({
         </div>
       )}
 
-      {!displayUrl && (
+      {!displayUrl && !plain && (
         <div className="px-10 lg:px-12.5 py-8 lg:py-11.25 border border-[#FDE7DA] rounded-sm">
           <div
             onClick={() => !isPending && inputRef.current?.click()}
@@ -186,6 +191,36 @@ export default function ImageUploadField({
               }}
             />
           </div>
+        </div>
+      )}
+
+      {!displayUrl && (
+        <div
+          onClick={() => !isPending && inputRef.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            handleFile(e.dataTransfer.files?.[0]);
+            onBlur?.();
+          }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && inputRef.current?.click()}
+          className={cn(
+            "form-input",
+            invalid || errorMessage ? "border-red-400 bg-red-50/40" : "",
+          )}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            // accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              handleFile(e.target.files?.[0]);
+              onBlur?.();
+            }}
+          />
         </div>
       )}
     </>

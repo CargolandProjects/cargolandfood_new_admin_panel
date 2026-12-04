@@ -8,7 +8,7 @@ type CouponData = Omit<CreateCouponData, "discountPercent"> & {
 };
 
 type CouponType = "Discount" | "Free Delivery";
-type SocialMediaType = "Facebook" | "Instagram"
+type SocialMediaType = "Facebook" | "Instagram";
 
 export interface Coupon {
   id: string;
@@ -41,10 +41,11 @@ type CouponResponse = ApiResponse<
 >;
 
 type CouponByIdRes = ApiResponse<Coupon>;
+type CreateCouponRes = ApiResponse<Coupon>;
 
 export const coupon = {
   async createCoupon(data: CouponData) {
-    const res = await apiCall(API_ROUTES.coupon.createCoupon, {
+    const res = await apiCall<CreateCouponRes>(API_ROUTES.coupon.createCoupon, {
       method: "POST",
       body: JSON.stringify(data),
     });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -14,22 +14,77 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Separator } from "../ui/separator";
 import CampaignType from "./CampaignType";
 import { Button } from "../ui/button";
+import CampaignStep from "./CampaignStep";
+import SelectZone from "./SelectZone";
+import SelectVendors from "./SelectVendors";
+import ComposeNotification from "./ComposeNotification";
+import { useCreateCampaign } from "@/lib/hooks/mutations/useMutateCampaign";
+import { Loader } from "lucide-react";
 
 const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
 
-export const createPushNtfn = z.object({
-  campaignTpe: z.enum(campaignType, { message: "Campaign type is required" }),
-  zoneId: z.array(z.string(), { message: "Zone Id is required" }),
-  vendorId: z.array(z.string(), { message: "Vendor Id is required" }),
-  menuId: z.string().min(1, "Menu id is required"),
-  campaignName: z.string().min(1, "Campaign name is required"),
-  notificationTitle: z.string().min(1, "Notification title is required"),
-  notificationMessage: z.string().min(1, "Notification message is required"),
-  notificationImg: z.string().min(1, "Notification image is required"),
-  publishNow: z.boolean(),
-  isScheduled: z.boolean(),
-  scheduleAt: z.string().min(1, "Schedule time is required"),
-});
+export type CampaignType = (typeof campaignType)[number];
+
+export const createPushNtfn = z
+  .object({
+    campaignTpe: z.enum(campaignType, { message: "Campaign type is required" }),
+    zoneId: z.array(z.string()).min(1, "Zone Id is required"),
+    vendorId: z.array(z.string()),
+    vendorName: z.array(z.string()),
+    menuId: z.string(),
+    zoneName: z.string().min(1, "zone name is required"),
+    campaignName: z.string().min(1, "Campaign name is required"),
+    notificationTitle: z.string().min(1, "Notification title is required"),
+    notificationMessage: z.string().min(1, "Notification message is required"),
+    notificationImg: z.string(),
+    publishNow: z.boolean(),
+    isSchedule: z.boolean(),
+    scheduleAt: z.string(),
+  })
+  .superRefine((data, ctx) => {
+    // Rule 1: Ensure exactly one option is selected
+    if (data.publishNow === data.isSchedule) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please select a publishing option.",
+        path: ["publishNow"], // Attaches to publishNow
+      });
+    }
+
+    // Rule 2: Ensure scheduleAt is provided if isScheduled is true
+    if (data.isSchedule) {
+      if (!data.scheduleAt) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Schedule time is required",
+          path: ["scheduleAt"], // Attaches to scheduleAt
+        });
+      }
+
+      // Rule 2: Ensure scheduleAt is provided and is in the future
+      if (data.isSchedule) {
+        if (!data.scheduleAt) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Schedule time is required",
+            path: ["scheduleAt"],
+          });
+        } else {
+          const selectedDate = new Date(data.scheduleAt);
+          const now = new Date();
+
+          // Check if the selected date is in the past
+          if (selectedDate < now) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Schedule time must be in the future.",
+              path: ["scheduleAt"],
+            });
+          }
+        }
+      }
+    }
+  });
 
 export type CreatePushNtfnData = z.infer<typeof createPushNtfn>;
 
@@ -40,6 +95,7 @@ const PushNotifications = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
+  const { mutate: createCampaign, isPending } = useCreateCampaign();
   const [step, setStep] = useState(0);
 
   const form = useForm<CreatePushNtfnData>({
@@ -48,9 +104,11 @@ const PushNotifications = ({
       campaignTpe: undefined,
       zoneId: [],
       vendorId: [],
+      vendorName: [],
+      zoneName: "",
       menuId: "",
       campaignName: "",
-      isScheduled: false,
+      isSchedule: false,
       notificationImg: "",
       notificationMessage: "",
       notificationTitle: "",
@@ -68,7 +126,7 @@ const PushNotifications = ({
     [
       "menuId",
       "campaignName",
-      "isScheduled",
+      "isSchedule",
       "notificationImg",
       "notificationMessage",
       "notificationTitle",
@@ -76,6 +134,10 @@ const PushNotifications = ({
       "scheduleAt",
     ],
   ] as const;
+
+  useEffect(() => {
+    console.log("Form Errors:", form.formState.errors);
+  }, [form.formState.errors]);
 
   const handleNext = async () => {
     // 1. First, run the standard field validation for the current step
@@ -88,52 +150,44 @@ const PushNotifications = ({
     }
 
     // 2. Get current form values
-    const data = form.getValues();
-
-    // 3. Step 0 specific cross-field validations
-    if (step === 0) {
-      let hasError = false;
-
-      if (!data.campaignTpe || data.campaignTpe.trim() === "") {
-        form.setError("campaignTpe", {
-          type: "manual",
-          message: "Campaign type is required",
-        });
-      }
-
-      if (hasError) {
-        // Focus on the first error field
-        const firstError = Object.keys(
-          form.formState.errors,
-        )[0] as keyof CreatePushNtfnData;
-        if (firstError) {
-          const element = document.querySelector(
-            `[name="${firstError}"]`,
-          ) as HTMLElement;
-          if (element) element.focus();
-        }
-        return;
-      }
-    }
+    // const data = form.getValues();
 
     setStep((step) => step + 1);
   };
 
   const onSubmit = (data: CreatePushNtfnData) => {
     console.log("Submit data:", data);
+    const payload = { ...data };
+
+    if (payload.isSchedule && payload.scheduleAt) {
+      // Converts the local input (e.g., "2024-05-20T14:30") to a UTC ISO string
+      payload.scheduleAt = new Date(payload.scheduleAt).toISOString();
+    }
+    createCampaign(payload, {
+      onSuccess: () => {
+        form.reset();
+        onOpenChange(false);
+      },
+    });
   };
 
   const campaignStep = () => {
     switch (step) {
       case 0:
         return <CampaignType />;
+      case 1:
+        return <SelectZone />;
+      case 2:
+        return <SelectVendors handleNext={handleNext} />;
+      case 3:
+        return <ComposeNotification />;
     }
   };
 
   return (
     <div>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! pb-3.5 pt-5 px-0 gap-0">
+        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! max-h-[520px] pb-3.5 pt-5 px-0 gap-0 overflow-auto hide-scrollbar">
           <DialogHeader className="px-6 gap-0.5">
             <DialogTitle className="text-[17px] font-bold text-gray-900">
               Create Push Notification
@@ -145,7 +199,9 @@ const PushNotifications = ({
             </DialogDescription>
           </DialogHeader>
 
-          <Separator className="mt-7 mb-5.5" />
+          {step === 0 && <Separator className="mt-7 mb-5.5" />}
+
+          {step > 0 && <CampaignStep currentStep={step} setStep={setStep} />}
 
           <FormProvider {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -154,15 +210,27 @@ const PushNotifications = ({
               <Separator className="mt-6.5 mb-3.5" />
 
               <div className="px-6 flex justify-between">
-                <Button
-                  onClick={() => onOpenChange(false)}
-                  variant="ghost"
-                  className="self-end h-auto px-3.75 py-2"
-                >
-                  Cancel
-                </Button>
+                {step === 0 && (
+                  <Button
+                    onClick={() => onOpenChange(false)}
+                    variant="ghost"
+                    className="self-end h-auto px-3.75 py-2"
+                  >
+                    Cancel
+                  </Button>
+                )}
 
-                {step < 4 && (
+                {step > 0 && (
+                  <Button
+                    onClick={() => setStep(step - 1)}
+                    variant="ghost"
+                    className="self-end h-auto px-3.75 py-2"
+                  >
+                    Back
+                  </Button>
+                )}
+
+                {step < 3 && (
                   <Button
                     type="button"
                     onClick={handleNext}
@@ -172,12 +240,13 @@ const PushNotifications = ({
                   </Button>
                 )}
 
-                {step === 4 && (
+                {step === 3 && (
                   <Button
                     type="submit"
+                    disabled={isPending}
                     className="self-end h-auto px-3 py-2.5 rounded-[4px]"
                   >
-                    Schedule Campaign
+                    {isPending ? "Scheduling Campaign" : "Schedule Campaign"}
                   </Button>
                 )}
               </div>

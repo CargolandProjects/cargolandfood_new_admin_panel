@@ -1,5 +1,5 @@
 export { cn } from "cn";
-import { format, isValid, parse } from "date-fns";
+import { format, isValid, parse, parseISO } from "date-fns";
 
 export function formatDate(date: Date | string) {
   if (!date) return null;
@@ -49,4 +49,24 @@ export const formatNumber = (value: string) => {
   if (!value) return "";
   const number = value.replace(/\D/g, ""); // remove non-digits
   return new Intl.NumberFormat("en-US").format(Number(number));
+};
+
+export const formatDateForInput = (dateString: string) => {
+  if (!dateString) return "";
+  // If it's already exactly YYYY-MM-DD, return it as is
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString;
+
+  const parsed = parseISO(dateString);
+  return isValid(parsed) ? format(parsed, "yyyy-MM-dd") : "";
+};
+
+export const formatTimeForInput = (timeString: string) => {
+  if (!timeString) return "";
+  // If backend sends a simple time string like "14:30:00", just slice it
+  if (/^\d{2}:\d{2}(:\d{2})?$/.test(timeString)) {
+    return timeString.slice(0, 5);
+  }
+
+  const parsed = parseISO(timeString);
+  return isValid(parsed) ? format(parsed, "HH:mm") : "";
 };
