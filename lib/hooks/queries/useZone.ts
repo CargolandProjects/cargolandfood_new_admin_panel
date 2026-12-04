@@ -5,6 +5,6 @@ export const useAllZones = () => {
     return useQuery({
         queryKey: ["allZones"],
         queryFn: zone.getAllZones,
-        select: (res) => res.data
+        select: (res) => res.data.data
     })
 }

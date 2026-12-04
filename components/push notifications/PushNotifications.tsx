@@ -15,13 +15,14 @@ import { Separator } from "../ui/separator";
 import CampaignType from "./CampaignType";
 import { Button } from "../ui/button";
 import CampaignStep from "./CampaignStep";
+import SelectZone from "./SelectZone";
 
 const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
 
 export const createPushNtfn = z.object({
   campaignTpe: z.enum(campaignType, { message: "Campaign type is required" }),
-  zoneId: z.array(z.string(), { message: "Zone Id is required" }),
-  vendorId: z.array(z.string(), { message: "Vendor Id is required" }),
+  zoneId: z.array(z.string()).min(1, "Zone Id is required"),
+  vendorId: z.array(z.string()).min(1, "Vendor Id is required"),
   menuId: z.string().min(1, "Menu id is required"),
   campaignName: z.string().min(1, "Campaign name is required"),
   notificationTitle: z.string().min(1, "Notification title is required"),
@@ -117,6 +118,35 @@ const PushNotifications = ({
       }
     }
 
+    if (step === 1) {
+      let hasError = false;
+      console.log("I started validation");
+
+      if (data.zoneId.length === 0) {
+        form.setError("zoneId", {
+          type: "manual",
+          message: "Select at least one zone",
+        });
+      }
+
+      console.log("I finished validation");
+
+      if (hasError) {
+        // Focus on the first error field
+        const firstError = Object.keys(
+          form.formState.errors,
+        )[0] as keyof CreatePushNtfnData;
+        if (firstError) {
+          const element = document.querySelector(
+            `[name="${firstError}"]`,
+          ) as HTMLElement;
+          if (element) element.focus();
+        }
+        console.log("Execution reached here");
+        return;
+      }
+    }
+
     setStep((step) => step + 1);
   };
 
@@ -129,14 +159,14 @@ const PushNotifications = ({
       case 0:
         return <CampaignType />;
       case 1:
-        return " ";
+        return <SelectZone />;
     }
   };
 
   return (
     <div>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! pb-3.5 pt-5 px-0 gap-0">
+        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! max-h-[520px] pb-3.5 pt-5 px-0 gap-0 overflow-auto hide-scrollbar">
           <DialogHeader className="px-6 gap-0.5">
             <DialogTitle className="text-[17px] font-bold text-gray-900">
               Create Push Notification
@@ -159,13 +189,25 @@ const PushNotifications = ({
               <Separator className="mt-6.5 mb-3.5" />
 
               <div className="px-6 flex justify-between">
-                <Button
-                  onClick={() => onOpenChange(false)}
-                  variant="ghost"
-                  className="self-end h-auto px-3.75 py-2"
-                >
-                  Cancel
-                </Button>
+                {step === 0 && (
+                  <Button
+                    onClick={() => onOpenChange(false)}
+                    variant="ghost"
+                    className="self-end h-auto px-3.75 py-2"
+                  >
+                    Cancel
+                  </Button>
+                )}
+
+                {step > 0 && (
+                  <Button
+                    onClick={() => setStep(step - 1)}
+                    variant="ghost"
+                    className="self-end h-auto px-3.75 py-2"
+                  >
+                    Back
+                  </Button>
+                )}
 
                 {step < 4 && (
                   <Button

@@ -24,7 +24,11 @@ export interface Zone {
   averageEtaMinutes: number;
 }
 
-type AllZonesRes = ApiResponse<Zone[]>;
+type AllZonesRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: Zone[];
+}>;
 
 export const zone = {
   async getAllZones() {

@@ -48,6 +48,6 @@ export const API_ROUTES = {
       `/promotions/get-coupon-by-id/coupons/${couponId}`,
   },
   zone: {
-    getAllZones: "/zone/get-zones",
+    getAllZones: "/zones",
   },
 };

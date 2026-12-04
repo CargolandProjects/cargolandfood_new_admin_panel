@@ -1,0 +1,140 @@
+import { Controller, useFormContext } from "react-hook-form";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "../ui/field";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import { CreatePushNtfnData } from "./PushNotifications";
+import { useAllZones } from "@/lib/hooks/queries/useZone";
+
+const SelectZone = () => {
+  const { control } = useFormContext<CreatePushNtfnData>();
+  const { data: zones = [], isLoading } = useAllZones();
+
+  return (
+    <div>
+      <Controller
+        control={control}
+        name="zoneId"
+        render={({ field, fieldState }) => (
+          <FieldSet>
+            <FieldLegend className="font-bold">
+              Select delivery zone
+            </FieldLegend>
+            <FieldDescription className="font-bold">
+              Select delivery zone
+            </FieldDescription>
+
+            <RadioGroup
+              name={field.name}
+              value={field.value?.[0] || ""}
+              onValueChange={(value) => field.onChange([value])}
+              className="grid md:grid-cols-2 gap-3 mt-2.5"
+            >
+              {zones.map((zone) => (
+                <FieldLabel
+                  key={zone.id}
+                  htmlFor={`zone-radiogroup-${zone.id}`}
+                  className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary cursor-pointer"
+                >
+                  <Field
+                    orientation="horizontal"
+                    data-invalid={fieldState.invalid}
+                    className="p-0!"
+                  >
+                    <FieldContent className="gap-0.75 min-w-full">
+                      <FieldTitle className="text-base font-bold">
+                        {zone.zoneName}
+                      </FieldTitle>
+                    </FieldContent>
+                    <RadioGroupItem
+                      aria-invalid={fieldState.invalid}
+                      value={zone.id}
+                      id={`zone-radiogroup-${zone.id}`}
+                      className="size-5 border-2 border-neutral-400 sr-only"
+                    />
+                  </Field>
+                </FieldLabel>
+              ))}
+            </RadioGroup>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </FieldSet>
+        )}
+      />
+
+      {/* Multi select version */}
+      {/* <Controller
+        control={control}
+        name="zoneId"
+        render={({ field, fieldState }) => (
+          <FieldSet>
+            <FieldLegend className="font-bold">
+              Select delivery zone(s)
+            </FieldLegend>
+            <FieldDescription className="leading-5">
+              Customers in these zones receive the notification. You can then
+              highlight vendors that recently joined it.
+            </FieldDescription>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+              {zones.map((zone) => {
+                const isSelected = field.value.includes(zone.id);
+
+                return (
+                  <FieldLabel
+                    key={zone.id}
+                    htmlFor={`zone-checkbox-${zone.id}`}
+                    className={`p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! cursor-pointer transition-colors ${
+                      isSelected
+                        ? "border-orange-500 bg-orange-50/50 border-primary!"
+                        : "border-neutral-200 hover:border-neutral-300"
+                    }`}
+                  >
+                    <Field
+                      orientation="horizontal"
+                      data-invalid={fieldState.invalid}
+                      className="p-0!"
+                    >
+                      <FieldContent className="gap-0.75 min-w-full">
+                        <FieldTitle className="text-base font-bold">
+                          {zone.zoneName}
+                        </FieldTitle>
+                      </FieldContent>
+
+                      <Checkbox
+                        id={`zone-checkbox-${zone.id}`}
+                        checked={isSelected}
+                        onCheckedChange={(checked) => {
+                          // If checked, add to array. If unchecked, remove from array.
+                          if (checked) {
+                            field.onChange([...field.value, zone.id]);
+                          } else {
+                            field.onChange(
+                              field.value.filter((id) => id !== zone.id),
+                            );
+                          }
+                        }}
+                        aria-invalid={fieldState.invalid}
+                        className="size-5 border-2 border-neutral-400 sr-only"
+                      />
+                    </Field>
+                  </FieldLabel>
+                );
+              })}
+            </div>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </FieldSet>
+        )}
+      /> */}
+    </div>
+  );
+};
+
+export default SelectZone;
