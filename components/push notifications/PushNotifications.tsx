@@ -168,6 +168,7 @@ const PushNotifications = ({
       onSuccess: () => {
         form.reset();
         onOpenChange(false);
+        setStep(0);
       },
     });
   };
