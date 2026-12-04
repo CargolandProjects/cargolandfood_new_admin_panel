@@ -24,12 +24,12 @@ import Image from "next/image";
 import { MenuAction } from "../menu/VendorMenuPageContent";
 import MenuRowSkeleton from "../menu/MenuRowSkeleton";
 import { Promotion, PromotionStatus } from "@/lib/services/promo.service";
-import menuImg from "@/assets/images/menuImg.jpg";
 import { Switch } from "@/components/ui/switch";
 import { useTogglePromoStatus } from "@/lib/hooks/mutations/useMutatePromo";
 import PromoDetailsModal from "./PromoDetailsModal";
 import { useRouter } from "next/navigation";
 import TableError from "../VendorTableError";
+import { menuImg } from "@/assets/images";
 
 interface VendorPromoTableProps {
   items: Promotion[];

@@ -4,7 +4,6 @@ import {
   FieldContent,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSet,
@@ -25,11 +24,12 @@ const SelectZone = () => {
         name="zoneId"
         render={({ field, fieldState }) => (
           <FieldSet>
-            <FieldLegend className="font-bold">
+            <FieldLegend className="font-bold leading-5.5">
               Select delivery zone
             </FieldLegend>
-            <FieldDescription className="font-bold">
-              Select delivery zone
+            <FieldDescription className="leading-5">
+              Customers in these zones receive the notification. You can then
+              highlight vendors that recently joined it.
             </FieldDescription>
 
             <RadioGroup

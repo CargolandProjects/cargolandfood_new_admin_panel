@@ -1,0 +1,21 @@
+import { apiCall } from "../api/client";
+import { API_ROUTES } from "../api/endpoints";
+import { ApiResponse } from "./vendor.service";
+
+interface CampaignVendors {
+  id: string;
+  profileImg: string;
+  businessName: string;
+  createdAt: string;
+}
+
+type CampaignVendorsRes = ApiResponse<{ vendors: CampaignVendors[] }>;
+
+export const campaign = {
+  async getVendors(zoneId: string) {
+    const res = await apiCall<CampaignVendorsRes>(
+      API_ROUTES.campaigns.getVendors(zoneId),
+    );
+    return res;
+  },
+};

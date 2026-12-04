@@ -16,13 +16,14 @@ import CampaignType from "./CampaignType";
 import { Button } from "../ui/button";
 import CampaignStep from "./CampaignStep";
 import SelectZone from "./SelectZone";
+import SelectVendors from "./SelectVendors";
 
 const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
 
 export const createPushNtfn = z.object({
   campaignTpe: z.enum(campaignType, { message: "Campaign type is required" }),
   zoneId: z.array(z.string()).min(1, "Zone Id is required"),
-  vendorId: z.array(z.string()).min(1, "Vendor Id is required"),
+  vendorId: z.array(z.string()),
   menuId: z.string().min(1, "Menu id is required"),
   campaignName: z.string().min(1, "Campaign name is required"),
   notificationTitle: z.string().min(1, "Notification title is required"),
@@ -90,62 +91,7 @@ const PushNotifications = ({
     }
 
     // 2. Get current form values
-    const data = form.getValues();
-
-    // 3. Step 0 specific cross-field validations
-    if (step === 0) {
-      let hasError = false;
-
-      if (!data.campaignTpe || data.campaignTpe.trim() === "") {
-        form.setError("campaignTpe", {
-          type: "manual",
-          message: "Campaign type is required",
-        });
-      }
-
-      if (hasError) {
-        // Focus on the first error field
-        const firstError = Object.keys(
-          form.formState.errors,
-        )[0] as keyof CreatePushNtfnData;
-        if (firstError) {
-          const element = document.querySelector(
-            `[name="${firstError}"]`,
-          ) as HTMLElement;
-          if (element) element.focus();
-        }
-        return;
-      }
-    }
-
-    if (step === 1) {
-      let hasError = false;
-      console.log("I started validation");
-
-      if (data.zoneId.length === 0) {
-        form.setError("zoneId", {
-          type: "manual",
-          message: "Select at least one zone",
-        });
-      }
-
-      console.log("I finished validation");
-
-      if (hasError) {
-        // Focus on the first error field
-        const firstError = Object.keys(
-          form.formState.errors,
-        )[0] as keyof CreatePushNtfnData;
-        if (firstError) {
-          const element = document.querySelector(
-            `[name="${firstError}"]`,
-          ) as HTMLElement;
-          if (element) element.focus();
-        }
-        console.log("Execution reached here");
-        return;
-      }
-    }
+    // const data = form.getValues();
 
     setStep((step) => step + 1);
   };
@@ -160,6 +106,8 @@ const PushNotifications = ({
         return <CampaignType />;
       case 1:
         return <SelectZone />;
+      case 2:
+        return <SelectVendors handleNext={handleNext} />;
     }
   };
 

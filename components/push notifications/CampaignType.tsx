@@ -24,7 +24,7 @@ const CampaignType = () => {
         name="campaignTpe"
         render={({ field, fieldState }) => (
           <FieldSet>
-            <FieldLegend className="font-bold">Campaign type</FieldLegend>
+            <FieldLegend className="font-bold leading-5.5">Campaign type</FieldLegend>
 
             <RadioGroup
               name={field.name}
@@ -34,7 +34,7 @@ const CampaignType = () => {
             >
               <FieldLabel
                 htmlFor="general-campaign"
-                className="p-4 md:p-4.25 border border-neutral-200 rounded-[16px] cursor-pointer"
+                className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary  cursor-pointer"
               >
                 <Field
                   orientation="horizontal"
@@ -62,7 +62,7 @@ const CampaignType = () => {
 
               <FieldLabel
                 htmlFor="vendor-menu-promotion"
-                className="p-4 md:p-4.25 border border-neutral-200 rounded-[16px] cursor-pointer"
+                className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary  cursor-pointer"
               >
                 <Field
                   orientation="horizontal"
