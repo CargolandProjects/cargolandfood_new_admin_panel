@@ -39,7 +39,7 @@ export const createPushNtfn = z
     notificationImg: z.string(),
     publishNow: z.boolean(),
     isSchedule: z.boolean(),
-    scheduleAt: z.string(),
+    scheduleAt: z.string().or(z.literal(null)),
   })
   .superRefine((data, ctx) => {
     // Rule 1: Ensure exactly one option is selected
@@ -113,7 +113,7 @@ const PushNotifications = ({
       notificationMessage: "",
       notificationTitle: "",
       publishNow: false,
-      scheduleAt: "",
+      scheduleAt: null,
     },
   });
 
@@ -163,6 +163,7 @@ const PushNotifications = ({
       // Converts the local input (e.g., "2024-05-20T14:30") to a UTC ISO string
       payload.scheduleAt = new Date(payload.scheduleAt).toISOString();
     }
+
     createCampaign(payload, {
       onSuccess: () => {
         form.reset();

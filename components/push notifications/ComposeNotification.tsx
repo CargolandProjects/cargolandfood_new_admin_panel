@@ -52,7 +52,7 @@ const ComposeNotification = () => {
       setValue("publishNow", true, { shouldValidate: true });
       setValue("isSchedule", false, { shouldValidate: true });
       // Optional: clear the schedule date if they switch to "now"
-      setValue("scheduleAt", "");
+      setValue("scheduleAt", null);
     } else if (value === "scheduled") {
       setValue("publishNow", false, { shouldValidate: true });
       setValue("isSchedule", true, { shouldValidate: true });
@@ -315,6 +315,7 @@ const ComposeNotification = () => {
                 </FieldLabel>
                 <Input
                   {...field}
+                  value={field.value ?? ""}
                   id={field.name}
                   type="datetime-local"
                   min={minDateTime}
