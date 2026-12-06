@@ -10,10 +10,10 @@ export const useCampaignVendors = (zoneId: string) => {
   });
 };
 
-export const useAllCampaigns = () => {
+export const useAllPushNotifs = (page: number = 1, limit: number = 10) => {
   return useQuery({
-    queryKey: ["all-campaigns"],
-    queryFn: () => campaign.getAllNotifications,
-    // select: (res) => res.data,
+    queryKey: ["all-push-campaigns", page, limit],
+    queryFn: () => campaign.getAllNotifications(page, limit),
+    select: (res) => res.data,
   });
 };

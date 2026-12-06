@@ -187,7 +187,7 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
             items={filteredItems}
             isLoading={isLoading}
             deletingId={deletingId}
-            selectedId={selectedId}
+            selectedId={selectedId} 
             setSelectedId={setSelectedId}
             isSuccess={isSuccess}
             isError={isError}

@@ -229,7 +229,6 @@ const PushNotifications = ({
 
     if (isVendorMenu) {
       if (step === 2) return <SelectVendors handleNext={handleNext} />;
-      // REPLACE THIS DIV WITH YOUR ACTUAL FOOD ITEM COMPONENT
       if (step === 3) return <SelectFoodItem />;
       if (step === 4) return <ComposeNotification />;
     } else {
