@@ -38,7 +38,15 @@ interface VendorsTableProps {
 
 const formatNaira = (value: number) => `₦${value.toLocaleString()}`;
 
-const StatusBadge = ({ active }: { active: boolean }) => {
+export const StatusBadge = ({
+  active,
+  activeText = "Active",
+  inactiveText = "Inactive",
+}: {
+  active: boolean;
+  activeText?: string;
+  inactiveText?: string;
+}) => {
   return (
     <span
       className={cn(
@@ -52,7 +60,7 @@ const StatusBadge = ({ active }: { active: boolean }) => {
           active ? "bg-emerald-500" : "bg-gray-400",
         )}
       />
-      {active ? "Active" : "Inactive"}
+      {active ? activeText : inactiveText}
     </span>
   );
 };

@@ -10,9 +10,9 @@ export const useCampaignVendors = (zoneId: string) => {
   });
 };
 
-export const useNotifications = () => {
+export const useAllCampaigns = () => {
   return useQuery({
-    queryKey: ["notifications"],
+    queryKey: ["all-campaigns"],
     queryFn: () => campaign.getAllNotifications,
     // select: (res) => res.data,
   });

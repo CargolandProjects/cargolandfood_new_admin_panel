@@ -1,19 +1,25 @@
 import { Check } from "lucide-react";
 
-const steps = [
-  "Campaign type",
-  "Delivery zone",
-  "Newly joined vendors",
-  "Compose",
-];
-
 const CampaignStep = ({
   currentStep,
+  isVendorMenu,
   setStep,
 }: {
   currentStep: number;
+  isVendorMenu: boolean;
   setStep: (value: number) => void;
 }) => {
+  // Dynamically build the steps based on campaign type
+  const steps = isVendorMenu
+    ? [
+        "Campaign type",
+        "Delivery zone",
+        "Newly joined vendors",
+        "Food item",
+        "Compose",
+      ]
+    : ["Campaign type", "Delivery zone", "Newly joined vendors", "Compose"];
+
   return (
     <section className="my-5.5 py-3 px-6 flex gap-1.75 border-y border-neutral-300 bg-gray-50 overflow-auto hide-scrollbar">
       {steps.map((step, idx) => {

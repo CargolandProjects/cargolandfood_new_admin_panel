@@ -55,7 +55,7 @@ const SelectZone = () => {
                   zones.find((z) => z.id === value)?.zoneName ?? "";
                 setValue("zoneName", zoneName);
               }}
-              className="grid md:grid-cols-2 gap-3 mt-2.5"
+              className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5"
             >
               {zones.map((zone) => (
                 <FieldLabel
