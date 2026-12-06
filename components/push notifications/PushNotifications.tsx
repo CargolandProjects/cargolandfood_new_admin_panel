@@ -19,10 +19,9 @@ import SelectZone from "./SelectZone";
 import SelectVendors from "./SelectVendors";
 import ComposeNotification from "./ComposeNotification";
 import { useCreateCampaign } from "@/lib/hooks/mutations/useMutateCampaign";
-import { Loader } from "lucide-react";
+import SelectFoodItem from "./SelectFoodItem";
 
-const campaignType = ["GeneralCampaign", "Vendor/Menu"] as const;
-
+const campaignType = ["GeneralCampaign", "VendorMenuPromotion"] as const;
 export type CampaignType = (typeof campaignType)[number];
 
 export const createPushNtfn = z
@@ -31,7 +30,7 @@ export const createPushNtfn = z
     zoneId: z.array(z.string()).min(1, "Zone Id is required"),
     vendorId: z.array(z.string()),
     vendorName: z.array(z.string()),
-    menuId: z.string(),
+    menuId: z.string(), // Ensure menuId is required if needed
     zoneName: z.string().min(1, "zone name is required"),
     campaignName: z.string().min(1, "Campaign name is required"),
     notificationTitle: z.string().min(1, "Notification title is required"),
@@ -42,45 +41,30 @@ export const createPushNtfn = z
     scheduleAt: z.string().or(z.literal(null)),
   })
   .superRefine((data, ctx) => {
-    // Rule 1: Ensure exactly one option is selected
     if (data.publishNow === data.isSchedule) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Please select a publishing option.",
-        path: ["publishNow"], // Attaches to publishNow
+        path: ["publishNow"],
       });
     }
 
-    // Rule 2: Ensure scheduleAt is provided if isScheduled is true
     if (data.isSchedule) {
       if (!data.scheduleAt) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Schedule time is required",
-          path: ["scheduleAt"], // Attaches to scheduleAt
+          path: ["scheduleAt"],
         });
-      }
-
-      // Rule 2: Ensure scheduleAt is provided and is in the future
-      if (data.isSchedule) {
-        if (!data.scheduleAt) {
+      } else {
+        const selectedDate = new Date(data.scheduleAt);
+        const now = new Date();
+        if (selectedDate < now) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Schedule time is required",
+            message: "Schedule time must be in the future.",
             path: ["scheduleAt"],
           });
-        } else {
-          const selectedDate = new Date(data.scheduleAt);
-          const now = new Date();
-
-          // Check if the selected date is in the past
-          if (selectedDate < now) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Schedule time must be in the future.",
-              path: ["scheduleAt"],
-            });
-          }
         }
       }
     }
@@ -117,50 +101,115 @@ const PushNotifications = ({
     },
   });
 
-  const campaignType = form.watch("campaignTpe");
-
-  const stepFields = [
-    ["campaignTpe"],
-    ["zoneId"],
-    ["vendorId"],
-    [
-      "menuId",
-      "campaignName",
-      "isSchedule",
-      "notificationImg",
-      "notificationMessage",
-      "notificationTitle",
-      "publishNow",
-      "scheduleAt",
-    ],
-  ] as const;
+  const currentCampaignType = form.watch("campaignTpe");
+  const isVendorMenu = currentCampaignType === "VendorMenuPromotion";
 
   useEffect(() => {
-    console.log("Form Errors:", form.formState.errors);
+    console.log("Form Errors: ", form.formState.errors);
   }, [form.formState.errors]);
 
-  const handleNext = async () => {
-    // 1. First, run the standard field validation for the current step
+  // 1. Define the fields to validate for each step dynamically
+  const stepFields = isVendorMenu
+    ? [
+        ["campaignTpe"],
+        ["zoneId"],
+        ["vendorId"],
+        ["menuId"], // Food item step validation
+        [
+          "campaignName",
+          "isSchedule",
+          "notificationImg",
+          "notificationMessage",
+          "notificationTitle",
+          "publishNow",
+          "scheduleAt",
+        ],
+      ]
+    : [
+        ["campaignTpe"],
+        ["zoneId"],
+        ["vendorId"],
+        [
+          "campaignName",
+          "isSchedule",
+          "notificationImg",
+          "notificationMessage",
+          "notificationTitle",
+          "publishNow",
+          "scheduleAt",
+        ],
+      ];
 
-    const isValid = await form.trigger(stepFields[step]);
+  const totalSteps = stepFields.length;
+  const isLastStep = step === totalSteps - 1;
+
+  // 2. Safety mechanism: If user goes back, changes campaign type, and steps decrease
+  useEffect(() => {
+    if (step >= totalSteps) {
+      setStep(totalSteps - 1);
+    }
+  }, [totalSteps, step]);
+
+  const handleNext = async () => {
+    const isValid = await form.trigger(stepFields[step] as any);
     if (!isValid) {
       console.log("form errors", form.formState.errors);
-      console.log("IsValid? ", isValid);
       return;
     }
 
-    // 2. Get current form values
-    // const data = form.getValues();
+    // Get current form values
+    const data = form.getValues();
 
-    setStep((step) => step + 1);
+    if (isVendorMenu) {
+      let hasError = false;
+
+      if (step === 2) {
+        if (!data.vendorId || data.vendorId.length === 0) {
+          form.setError("vendorId", {
+            type: "manual",
+            message: "Vendor is required",
+          });
+          hasError = true;
+        }
+        if (!data.vendorName || data.vendorName.length === 0) {
+          form.setError("vendorId", {
+            type: "manual",
+            message: "Vendor name is required",
+          });
+          hasError = true;
+        }
+      }
+
+      if (step === 3 && !data.menuId && data.menuId.trim() === "") {
+        form.setError("menuId", {
+          type: "manual",
+          message: "Menu id is required",
+        });
+        hasError = true;
+      }
+
+      if (hasError) {
+        // Focus on the first error field
+        const firstError = Object.keys(
+          form.formState.errors,
+        )[0] as keyof CreatePushNtfnData;
+        if (firstError) {
+          const element = document.querySelector(
+            `[name="${firstError}"]`,
+          ) as HTMLElement;
+          if (element) element.focus();
+        }
+        return;
+      }
+    }
+
+    setStep((prev) => prev + 1);
   };
 
   const onSubmit = (data: CreatePushNtfnData) => {
-    console.log("Submit data:", data);
     const payload = { ...data };
 
     if (payload.isSchedule && payload.scheduleAt) {
-      // Converts the local input (e.g., "2024-05-20T14:30") to a UTC ISO string
       payload.scheduleAt = new Date(payload.scheduleAt).toISOString();
     }
 
@@ -173,16 +222,19 @@ const PushNotifications = ({
     });
   };
 
+  // 3. Render the correct component based on step and campaign type
   const campaignStep = () => {
-    switch (step) {
-      case 0:
-        return <CampaignType />;
-      case 1:
-        return <SelectZone />;
-      case 2:
-        return <SelectVendors handleNext={handleNext} />;
-      case 3:
-        return <ComposeNotification />;
+    if (step === 0) return <CampaignType />;
+    if (step === 1) return <SelectZone />;
+
+    if (isVendorMenu) {
+      if (step === 2) return <SelectVendors handleNext={handleNext} />;
+      // REPLACE THIS DIV WITH YOUR ACTUAL FOOD ITEM COMPONENT
+      if (step === 3) return <SelectFoodItem />;
+      if (step === 4) return <ComposeNotification />;
+    } else {
+      if (step === 2) return <SelectVendors handleNext={handleNext} />;
+      if (step === 3) return <ComposeNotification />;
     }
   };
 
@@ -195,15 +247,23 @@ const PushNotifications = ({
               Create Push Notification
             </DialogTitle>
             <DialogDescription className="text-xs">
-              {step > 0 &&
-                campaignType === "GeneralCampaign" &&
-                "General Campaign"}
+              {step > 0
+                ? currentCampaignType === "GeneralCampaign"
+                  ? "General Campaign"
+                  : "Vendor & Menu Promotion"
+                : ""}
             </DialogDescription>
           </DialogHeader>
 
           {step === 0 && <Separator className="mt-7 mb-5.5" />}
 
-          {step > 0 && <CampaignStep currentStep={step} setStep={setStep} />}
+          {step > 0 && (
+            <CampaignStep
+              isVendorMenu={isVendorMenu}
+              currentStep={step}
+              setStep={setStep}
+            />
+          )}
 
           <FormProvider {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -224,6 +284,7 @@ const PushNotifications = ({
 
                 {step > 0 && (
                   <Button
+                    type="button"
                     onClick={() => setStep(step - 1)}
                     variant="ghost"
                     className="self-end h-auto px-3.75 py-2"
@@ -232,7 +293,7 @@ const PushNotifications = ({
                   </Button>
                 )}
 
-                {step < 3 && (
+                {!isLastStep && (
                   <Button
                     type="button"
                     onClick={handleNext}
@@ -242,7 +303,7 @@ const PushNotifications = ({
                   </Button>
                 )}
 
-                {step === 3 && (
+                {isLastStep && (
                   <Button
                     type="submit"
                     disabled={isPending}

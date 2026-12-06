@@ -81,7 +81,7 @@ const CampaignType = () => {
                 </FieldContent>
                 <RadioGroupItem
                   aria-invalid={fieldState.invalid}
-                  value="Vendor/Menu"
+                  value="VendorMenuPromotion"
                   id="vendor-menu-promotion"
                   className="size-5 border-2 border-neutral-400 sr-only"
                 />

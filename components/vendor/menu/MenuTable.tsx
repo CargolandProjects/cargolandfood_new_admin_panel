@@ -39,7 +39,7 @@ interface MenuTableProps {
   onAction?: (action: MenuAction, id: string) => void;
 }
 
-const getMenuCode = (id: string) => `CLF-${id.slice(-4).toUpperCase()}`;
+const getMenuCode = (id: string) => `${id.slice(-8).toUpperCase()}`;
 
 export default function MenuTable({
   items,

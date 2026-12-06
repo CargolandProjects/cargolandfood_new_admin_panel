@@ -12,17 +12,16 @@ import {
   FieldTitle,
 } from "../ui/field";
 import { Separator } from "../ui/separator";
-// import { useNotifications } from "@/lib/hooks/queries/useCampaign";
 import { Input } from "../ui/input";
 import ImageUploadField from "../vendor/menu/ImageUploadField";
 import { UploadedImage } from "@/lib/services/image.service";
 import { useCallback, useMemo, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import { toISODate } from "../vendor/promotion/CreatePromoPageContent";
+import { useVendorMenu } from "@/lib/hooks/queries/useVendor";
 
 const campaignType: Record<CampaignType, string> = {
   GeneralCampaign: "General Campaign",
-  "Vendor/Menu": "Vendor/menu Campaign",
+  "VendorMenuPromotion": "Vendor & Menu Promotion",
 };
 
 const ComposeNotification = () => {
@@ -35,7 +34,13 @@ const ComposeNotification = () => {
     formState: { errors },
   } = useFormContext<CreatePushNtfnData>();
   const [publicId, setPublicId] = useState("");
-  //   const {} = useNotifications();
+
+  const vId = watch("vendorId")?.[0] ?? "";
+  const menuId = watch("menuId");
+
+  const { data } = useVendorMenu(vId);
+  const menu = data?.data ?? [];
+  const menuName = menu.find((m) => m.id === menuId)?.name || "";
 
   const campaignTpe = watch("campaignTpe");
   const zoneName = watch("zoneName");
@@ -131,6 +136,13 @@ const ComposeNotification = () => {
               ))}
             </p>
           )}
+        </div>
+
+        <Separator />
+
+        <div className="flex justify-between py-2.25">
+          <p className="text-neutral-600">Selected food item</p>
+          <p>{menuName}</p>
         </div>
       </div>
 
