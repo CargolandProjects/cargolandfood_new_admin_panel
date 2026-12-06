@@ -38,7 +38,6 @@ export default function PromotionManagementPage() {
   const coupons = couponsData?.data ?? [];
   const items = data?.data ?? [];
   const pagination = couponsData?.pagination;
-  const page = pagination?.page || 1;
   const totalPages = pagination?.totalPages || 1;
 
   const handleAction = (action: PromoAction, vendor?: VendorWithPromotions) => {
@@ -53,15 +52,15 @@ export default function PromotionManagementPage() {
     }
   };
 
-  const handleCouponAction = (action: CouponAction, coupon?: Coupon) => {
-    if (action === "edit") {
-      router.push(
-        `promotion-management/create-coupon?action=edit&couponId=${coupon?.id}`,
-      );
-    }
+    const handleCouponAction = (action: CouponAction, coupon?: Coupon) => {
+      if (action === "edit") {
+        router.push(
+          `promotion-management/create-coupon?action=edit&couponId=${coupon?.id}`,
+        );
+      }
 
-    if (action === "delete") return;
-  };
+      if (action === "delete") return;
+    };
 
   const handleRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}/promotion`);
@@ -244,7 +243,7 @@ export default function PromotionManagementPage() {
             {totalPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
-                  currentPage={page}
+                  currentPage={currentPage}
                   totalPages={totalPages}
                   onPageChange={setCurrentPage}
                 />

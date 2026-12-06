@@ -3,6 +3,15 @@ import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { ApiResponse } from "./vendor.service";
 
+export type Pagination = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+};
+
 interface CampaignVendors {
   id: string;
   profileImg: string;
@@ -10,6 +19,38 @@ interface CampaignVendors {
   createdAt: string;
 }
 
+export type CampaignTypeEnum = "GeneralCampaign" | "VendorMenuPromotion";
+export type CampaignStatus = "SCHEDULED" | "SENT"; // Adjust based on your backend
+
+export interface PushNotification {
+  id: string;
+  campaignTpe: CampaignTypeEnum;
+  zoneId: string[];
+  vendorId: string[];
+  vendorName: string[];
+  menuId: string;
+  campaignName: string;
+  zoneName: string;
+  notificationTitle: string;
+  notificationMessage: string;
+  notificationImg: string;
+  publishNow: boolean;
+  isSchedule: boolean;
+  scheduleAt: string | null;
+  status: CampaignStatus; // Example shows "SCHEDULED"
+  sentAt: string | null;
+  recipientCount: number;
+  successCount: number;
+  failureCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+type AllPushNotifsRes = ApiResponse<{
+  message: string;
+  data: PushNotification[];
+  pagination: Pagination;
+}>;
 type CampaignVendorsRes = ApiResponse<{ vendors: CampaignVendors[] }>;
 
 export const campaign = {
@@ -19,9 +60,12 @@ export const campaign = {
     );
     return res;
   },
-  async getAllNotifications() {
-    const res = await apiCall<CampaignVendorsRes>(
-      API_ROUTES.campaigns.allNotifications,
+
+  async getAllNotifications(page: number, limit: number) {
+    const params = `page=${page}&limit=${limit}`;
+
+    const res = await apiCall<AllPushNotifsRes>(
+      `${API_ROUTES.campaigns.allNotifications}?${params}`,
     );
     return res;
   },
