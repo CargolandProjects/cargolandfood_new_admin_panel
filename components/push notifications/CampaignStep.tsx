@@ -28,7 +28,7 @@ const CampaignStep = ({
         const pending = !activeStep && !finishedStep;
 
         return (
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div key={idx} className="flex items-center gap-1.5 shrink-0">
             {activeStep && (
               <div className="size-5 flex justify-center items-center rounded-full text-[11px] text-white bg-primary shrink-0">
                 {idx + 1}

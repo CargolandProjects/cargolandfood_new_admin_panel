@@ -26,9 +26,9 @@ import {
   CampaignTypeEnum,
   PushNotification,
 } from "@/lib/services/campaign.service";
-import { StatusBadge } from "../vendor/VendorsTable";
 import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils";
 import TableError from "../vendor/VendorTableError";
+import PushNotifTableSkeleton from "./PushNotifTableSkeleton";
 
 interface MenuTableProps {
   pNotifs: PushNotification[];
@@ -138,7 +138,7 @@ export default function PushNotificationsTable({
       </TableHeader>
 
       <TableBody>
-        {isLoading && "Loading"}
+        {isLoading && <PushNotifTableSkeleton />}
 
         {isError && (
           <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
@@ -179,10 +179,10 @@ export default function PushNotificationsTable({
                   </TableCell>
                   <TableCell className="py-4">
                     <div className="min-w-0 leading-tight">
-                      <p className="truncate text-sm font-medium text-gray-900">
+                      <p className="line-clamp-2 whitespace-normal text-sm font-medium text-gray-900 min-w-[200px] max-w-[220px]">
                         {notif.notificationTitle}
                       </p>
-                      <p className="mt-0.5 text-xs text-gray-400 line-clamp-1">
+                      <p className="mt-0.5 line-clamp-2 whitespace-normal text-xs text-gray-400 line-clamp-1 min-w-[200px] max-w-[220px]">
                         {notif.notificationMessage}
                       </p>
                     </div>

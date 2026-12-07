@@ -18,8 +18,15 @@ import { Button } from "../ui/button";
 const SelectZone = () => {
   const { control, setValue } = useFormContext<CreatePushNtfnData>();
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteZones(10);
+  const {
+    data,
+    isLoading,
+    isSuccess,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteZones(10);
 
   const zones = data?.data ?? [];
 
@@ -39,8 +46,8 @@ const SelectZone = () => {
             </FieldDescription>
 
             {isLoading && (
-              <div className="grid md:grid-cols-2 gap-3 mt-2.5">
-                {Array.from({ length: 4 }).map((_, index) => (
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
+                {Array.from({ length: 5 }).map((_, index) => (
                   <div
                     key={index}
                     className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px]"
@@ -49,6 +56,16 @@ const SelectZone = () => {
                   </div>
                 ))}
               </div>
+            )}
+
+            {isError && (
+              <p className="text-red-600 italic">
+                Failed to fetch zones
+              </p>
+            )}
+
+            {isSuccess && zones?.length === 0 && (
+              <p className="text-gray-500 italic">No zones found</p>
             )}
 
             <RadioGroup
@@ -62,31 +79,32 @@ const SelectZone = () => {
               }}
               className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5"
             >
-              {zones.map((zone) => (
-                <FieldLabel
-                  key={zone.id}
-                  htmlFor={`zone-radiogroup-${zone.id}`}
-                  className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary cursor-pointer"
-                >
-                  <Field
-                    orientation="horizontal"
-                    data-invalid={fieldState.invalid}
-                    className="p-0!"
+              {isSuccess &&
+                zones.map((zone) => (
+                  <FieldLabel
+                    key={zone.id}
+                    htmlFor={`zone-radiogroup-${zone.id}`}
+                    className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary has-data-checked:bg-[#FEF3EB] dark:has-data-checked:bg-[#FEF3EB] cursor-pointer"
                   >
-                    <FieldContent className="gap-0.75 min-w-full">
-                      <FieldTitle className="text-base font-bold">
-                        {zone.zoneName}
-                      </FieldTitle>
-                    </FieldContent>
-                    <RadioGroupItem
-                      aria-invalid={fieldState.invalid}
-                      value={zone.id}
-                      id={`zone-radiogroup-${zone.id}`}
-                      className="size-5 border-2 border-neutral-400 sr-only"
-                    />
-                  </Field>
-                </FieldLabel>
-              ))}
+                    <Field
+                      orientation="horizontal"
+                      data-invalid={fieldState.invalid}
+                      className="p-0!"
+                    >
+                      <FieldContent className="gap-0.75 min-w-full">
+                        <FieldTitle className="text-base font-bold">
+                          {zone.zoneName}
+                        </FieldTitle>
+                      </FieldContent>
+                      <RadioGroupItem
+                        aria-invalid={fieldState.invalid}
+                        value={zone.id}
+                        id={`zone-radiogroup-${zone.id}`}
+                        className="size-5 border-2 border-neutral-400 sr-only"
+                      />
+                    </Field>
+                  </FieldLabel>
+                ))}
             </RadioGroup>
 
             {hasNextPage && (

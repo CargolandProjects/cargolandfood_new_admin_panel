@@ -125,16 +125,16 @@ const ComposeNotification = () => {
             <p className="text-gray-500 italic">No vendors selected</p>
           )}
           {vendorNames?.length > 0 && (
-            <p className="pl-5 justify-end flex flex-wrap">
+            <div className="pl-5 justify-end flex flex-wrap">
               {vendorNames.map((name, idx) => (
                 <p key={idx} className="flex">
                   {name}
                   {idx < vendorNames.length - 1 && (
-                    <p className="mr-1 text-gray-500"> ,</p>
+                    <span className="mr-1 text-gray-500"> ,</span>
                   )}
                 </p>
               ))}
-            </p>
+            </div>
           )}
         </div>
 

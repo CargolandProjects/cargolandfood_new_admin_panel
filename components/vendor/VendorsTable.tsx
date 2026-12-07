@@ -56,7 +56,7 @@ export const StatusBadge = ({
     >
       <span
         className={cn(
-          "h-1.5 w-1.5 rounded-full",
+          "h-1.5 w-1.5 rounded-full shrink-0",
           active ? "bg-emerald-500" : "bg-gray-400",
         )}
       />

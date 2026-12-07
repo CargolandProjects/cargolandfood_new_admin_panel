@@ -25,7 +25,7 @@ const SelectFoodItem = () => {
   const vId = watch("vendorId")?.[0] ?? "";
   const vName = watch("vendorName")?.[0] ?? "";
 
-  const { data, isLoading } = useVendorMenu(vId);
+  const { data, isLoading, isError } = useVendorMenu(vId);
   const menu = data?.data ?? [];
 
   return (
@@ -43,16 +43,46 @@ const SelectFoodItem = () => {
           </FieldDescription>
 
           {isLoading && (
-            <div className="grid md:grid-cols-2 gap-3 mt-2.5">
-              {Array.from({ length: 4 }).map((_, index) => (
+            <div className="grid gap-0 mt-2.5 border rounded-md">
+              {Array.from({ length: 4 }).map((_, idx) => (
                 <div
-                  key={index}
-                  className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px]"
+                  key={idx}
+                  className={`p-4 md:p-4.25 flex justify-between items-center ${
+                    idx === 0 ? "rounded-t-md" : ""
+                  } ${idx === 3 ? "rounded-b-md border-b-0" : "border-b"}`}
                 >
-                  <Skeleton className="h-5 w-3/4 rounded-md" />
+                  {/* Left Side: Radio, Index, Image, Text */}
+                  <div className="flex items-center">
+                    {/* Radio Skeleton */}
+                    <Skeleton className="size-5 rounded-full shrink-0" />
+
+                    {/* Index Skeleton */}
+                    <Skeleton className="ml-3 h-3 w-4 rounded-sm" />
+
+                    {/* Image & Text Skeleton */}
+                    <div className="ml-5 flex gap-3 items-center">
+                      <Skeleton className="size-11 rounded-md shrink-0" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-28 rounded-md" />
+                        <Skeleton className="h-3 w-16 rounded-md" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Side: Price & Badge */}
+                  <div className="flex gap-3.5 items-center">
+                    <Skeleton className="h-3 w-12 rounded-md" />
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                  </div>
                 </div>
               ))}
             </div>
+          )}
+
+          {isError && (
+            <p className="text-red-600 italic">
+              Failed to fetch menu items
+            </p>
           )}
 
           <RadioGroup
@@ -65,7 +95,7 @@ const SelectFoodItem = () => {
               <FieldLabel
                 key={item.id}
                 htmlFor={`menu-radiogroup-${item.id}`}
-                className={`${idx === 0 ? "rounded-t-md! rounded-b-none!" : "rounded-none!"} ${idx === menu.length - 1 ? "rounded-b-md! rounded-t-none! border border-b-0!" : "rounded-none! border border-b!"} border-muted p-4 md:p-4.25 has-data-checked:border-transparent dark:has-data-checked:border-primary cursor-pointer`}
+                className={`${idx === 0 ? "rounded-t-md! rounded-b-none!" : "rounded-none!"} ${idx === menu.length - 1 ? "rounded-b-md! rounded-t-none! border border-b-0!" : "rounded-none! border border-b!"} border-muted p-4 md:p-4.25 has-data-checked:border-transparent dark:has-data-checked:border-primary has-data-checked:bg-[#FEF3EB] dark:has-data-checked:bg-[#FEF3EB] cursor-pointer`}
               >
                 <Field
                   orientation="horizontal"
