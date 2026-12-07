@@ -28,11 +28,22 @@ type AllZonesRes = ApiResponse<{
   status: string;
   message: string;
   data: Zone[];
+  meta: {
+    totalItems: number;
+    itemCount: number;
+    itemsPerPage: number;
+    totalPages: number;
+    currentPage: number;
+  };
 }>;
 
 export const zone = {
-  async getAllZones() {
-    const res = await apiCall<AllZonesRes>(API_ROUTES.zone.getAllZones);
+  async getAllZones(page: number, limit: number) {
+    const params = `page=${page}&limit=${limit}`;
+  
+    const res = await apiCall<AllZonesRes>(
+      `${API_ROUTES.zone.getAllZones}?${params}`,
+    );
     return res;
   },
 };

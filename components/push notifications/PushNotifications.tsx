@@ -240,7 +240,7 @@ const PushNotifications = ({
   return (
     <div>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! max-h-[520px] pb-3.5 pt-5 px-0 gap-0 overflow-auto hide-scrollbar">
+        <DialogContent className="max-w-[calc(100vw-2rem)]! lg:max-w-[940px]! max-h-[calc(100vh-6rem)] md:max-h-[520px] pb-3.5 pt-5 px-0 gap-0 overflow-auto hide-scrollbar">
           <DialogHeader className="px-6 gap-0.5">
             <DialogTitle className="text-[17px] font-bold text-gray-900">
               Create Push Notification
