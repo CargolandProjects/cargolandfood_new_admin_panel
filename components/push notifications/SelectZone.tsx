@@ -11,12 +11,17 @@ import {
 } from "../ui/field";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { CreatePushNtfnData } from "./PushNotifications";
-import { useAllZones } from "@/lib/hooks/queries/useZone";
+import { useInfiniteZones } from "@/lib/hooks/queries/useZone";
 import { Skeleton } from "../ui/skeleton";
+import { Button } from "../ui/button";
 
 const SelectZone = () => {
   const { control, setValue } = useFormContext<CreatePushNtfnData>();
-  const { data: zones = [], isLoading } = useAllZones();
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteZones(10);
+
+  const zones = data?.data ?? [];
 
   return (
     <div>
@@ -83,6 +88,20 @@ const SelectZone = () => {
                 </FieldLabel>
               ))}
             </RadioGroup>
+
+            {hasNextPage && (
+              <div className="flex justify-center mt-4">
+                <Button
+                  type="button"
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  variant="outline"
+                  className="h-fit py-2! px-5 rounded-md"
+                >
+                  {isFetchingNextPage ? "Loading..." : "Show more"}
+                </Button>
+              </div>
+            )}
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </FieldSet>
         )}

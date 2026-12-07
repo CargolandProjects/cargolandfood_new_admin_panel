@@ -21,7 +21,7 @@ import { useVendorMenu } from "@/lib/hooks/queries/useVendor";
 
 const campaignType: Record<CampaignType, string> = {
   GeneralCampaign: "General Campaign",
-  "VendorMenuPromotion": "Vendor & Menu Promotion",
+  VendorMenuPromotion: "Vendor & Menu Promotion",
 };
 
 const ComposeNotification = () => {
@@ -140,10 +140,12 @@ const ComposeNotification = () => {
 
         <Separator />
 
-        <div className="flex justify-between py-2.25">
-          <p className="text-neutral-600">Selected food item</p>
-          <p>{menuName}</p>
-        </div>
+        {campaignTpe === "VendorMenuPromotion" && (
+          <div className="flex justify-between py-2.25">
+            <p className="text-neutral-600">Selected food item</p>
+            <p>{menuName}</p>
+          </div>
+        )}
       </div>
 
       <FieldGroup>
