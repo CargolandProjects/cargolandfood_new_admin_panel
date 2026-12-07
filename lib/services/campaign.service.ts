@@ -16,6 +16,9 @@ interface CampaignVendors {
   id: string;
   profileImg: string;
   businessName: string;
+  isOnline: boolean;
+  businessCategory: string;
+  cuisineType: string;
   createdAt: string;
 }
 
@@ -51,7 +54,10 @@ type AllPushNotifsRes = ApiResponse<{
   data: PushNotification[];
   pagination: Pagination;
 }>;
-type CampaignVendorsRes = ApiResponse<{ vendors: CampaignVendors[] }>;
+type CampaignVendorsRes = ApiResponse<{
+  vendors: CampaignVendors[];
+  totalVendors: number;
+}>;
 
 export const campaign = {
   async getVendors(zoneId: string) {

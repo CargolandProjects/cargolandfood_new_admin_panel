@@ -14,16 +14,17 @@ import { Checkbox } from "../ui/checkbox";
 import { useCampaignVendors } from "@/lib/hooks/queries/useCampaign";
 import Image from "next/image";
 import { menuImg } from "@/assets/images";
-import { formatDate3 } from "@/lib/utils";
+import { cn, formatDate3 } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Star } from "lucide-react";
+import { StatusBadge } from "../vendor/VendorsTable";
 
 const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
   const { control, watch, setValue } = useFormContext<CreatePushNtfnData>();
   const zoneId = watch("zoneId")[0];
-  const { data, isLoading } = useCampaignVendors(zoneId);
+  const { data, isLoading, isSuccess, isError } = useCampaignVendors(zoneId);
   const vendors = data?.vendors || [];
 
   const vendorCount = watch("vendorId").length;
@@ -50,19 +51,44 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
               </div>
 
               {isLoading && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 mt-2">
-                  {Array.from({ length: 5 }).map((_, index) => (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mt-2">
+                  {Array.from({ length: 8 }).map((_, index) => (
                     <div
                       key={index}
-                      className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px] flex flex-col items-center gap-2"
+                      className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px] flex gap-3"
                     >
-                      <Skeleton className="size-16 rounded-full" />
-                      <Skeleton className="h-4 w-[80%] mt-1" />
-                      <Skeleton className="h-3 w-[60%]" />
-                      <Skeleton className="h-4 w-10 mt-1.5 rounded-[4px]" />
+                      {/* Avatar Skeleton */}
+                      <Skeleton className="size-9.5 rounded-full shrink-0" />
+
+                      {/* Content Skeleton */}
+                      <div className="flex flex-col gap-2 w-full mt-0.5">
+                        {/* Business Name */}
+                        <Skeleton className="h-3 w-[80%] rounded-md" />
+
+                        {/* Rating Line */}
+                        <Skeleton className="h-2.5 w-[60%] rounded-md" />
+
+                        {/* Cuisine & Category Line */}
+                        <Skeleton className="h-2 w-[70%] rounded-md" />
+
+                        {/* Status Badge */}
+                        <Skeleton className="h-4 w-24 rounded-[4px] mt-1" />
+                      </div>
                     </div>
                   ))}
                 </div>
+              )}
+
+              {isError && (
+                <p className="text-red-600 italic">
+                  Failed to fetch vendors for this zone
+                </p>
+              )}
+
+              {isSuccess && vendors?.length === 0 && (
+                <p className="text-gray-500 italic">
+                  No vendors found for this zone
+                </p>
               )}
 
               <RadioGroup
@@ -74,21 +100,21 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                     vendors.find((v) => v.id === value)?.businessName || "";
                   setValue("vendorName", [vName]);
                 }}
-                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 mt-2"
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mt-2"
               >
                 {vendors.map((vendor) => (
                   <FieldLabel
                     key={vendor.id}
                     htmlFor={`vendor-radio-${vendor.id}`}
-                    className={`p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary cursor-pointer transition-colors`}
+                    className={`p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-black dark:has-data-checked:border-primary has-data-checked:bg-[#FEF3EB] dark:has-data-checked:bg-[#FEF3EB] cursor-pointer transition-colors`}
                   >
                     <Field
                       orientation="horizontal"
                       data-invalid={fieldState.invalid}
                       className="p-0!"
                     >
-                      <FieldContent className="flex-row gap-0.75">
-                        <div className="relative size-9.5 rounded-full bg-amber-100 overflow-hidden shrink-0">
+                      <FieldContent className="flex-row gap-3 min-w-full ">
+                        <div className="relative size-9.5 rounded-full overflow-hidden shrink-0">
                           <Image
                             src={(vendor.profileImg || undefined) ?? menuImg}
                             alt={vendor.businessName}
@@ -96,7 +122,7 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                             fill
                           />
                         </div>
-                        <div className="">
+                        <div>
                           <FieldTitle className="text-sm font-medium leading-[18.2px] line-clamp-1! break-all">
                             {vendor.businessName}
                           </FieldTitle>
@@ -110,16 +136,39 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                               </p>
                             </div>
                           </div>
+
                           {/* cuisine type & address */}
-                          {/* <div className="text-xs flex items-center gap-1">
-                            <p className="font-normal text-neutral-500 line-clamp-1 ">
-                              Grill
+                          <div className="mt-0.75 text-xs flex items-center gap-1">
+                            {vendor.cuisineType && (
+                              <>
+                                <p className="font-normal text-neutral-500 line-clamp-1  capitalize">
+                                  {vendor.cuisineType}
+                                </p>
+                                <div className="size-0.5 bg-neutral-400 rounded-full " />
+                              </>
+                            )}
+                            <p className="font-normal text-neutral-500 line-clamp-1 capitalize">
+                              {vendor.businessCategory}
                             </p>
-                            <div className="size-0.5 bg-neutral-400 rounded-full " />
-                            <p className="font-normal text-neutral-500 line-clamp-1 ">
-                              Lekki
-                            </p>
-                          </div> */}
+                          </div>
+
+                          {/* status badge */}
+                          <span
+                            className={`${
+                              vendor.isOnline
+                                ? "bg-[#E6F4EA] text-[#328420]"
+                                : "bg-gray-100 text-gray-600"
+                            } mt-1.5 inline-flex items-center gap-1.5 rounded-[4px] px-1.5 py-1 text-[10px] font-medium`}
+                          >
+                            <span
+                              className={`${
+                                vendor.isOnline ? "bg-[#1FA84A]" : "bg-gray-400"
+                              } h-1.5 w-1.5 rounded-full shrink-0`}
+                            />
+                            {vendor.isOnline
+                              ? "Accepting  orders"
+                              : "Unavailable"}
+                          </span>
                         </div>
                       </FieldContent>
 
@@ -181,6 +230,18 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                 </div>
               )}
 
+              {isError && (
+                <p className="text-red-600 italic">
+                  Failed to fetch vendors for this zone
+                </p>
+              )}
+
+              {isSuccess && vendors?.length === 0 && (
+                <p className="text-gray-500 italic">
+                  No vendors found for this zone
+                </p>
+              )}
+
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
                 {vendors.map((vendor) => {
                   const isSelected = field.value.includes(vendor.id);
@@ -191,7 +252,7 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                       htmlFor={`zone-checkbox-${vendor.id}`}
                       className={`p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! cursor-pointer transition-colors ${
                         isSelected
-                          ? "border-orange-500 bg-orange-50/50 border-primary!"
+                          ? "border-orange-500 bg-[#FEF3EB]! border-primary!"
                           : "border-neutral-200 hover:border-neutral-300"
                       }`}
                     >

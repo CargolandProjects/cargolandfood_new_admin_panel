@@ -35,7 +35,7 @@ const CampaignType = () => {
           >
             <FieldLabel
               htmlFor="general-campaign"
-              className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary  cursor-pointer"
+              className="p-4 md:p-4.25 border-[1.5px]! rounded-[16px]! border-neutral-200 has-data-checked:border-primary dark:has-data-checked:border-primary has-data-checked:bg-[#FEF3EB] dark:has-data-checked:bg-[#FEF3EB] cursor-pointer"
             >
               <Field
                 orientation="horizontal"

@@ -20,6 +20,7 @@ import SelectVendors from "./SelectVendors";
 import ComposeNotification from "./ComposeNotification";
 import { useCreateCampaign } from "@/lib/hooks/mutations/useMutateCampaign";
 import SelectFoodItem from "./SelectFoodItem";
+import { useIsMutating } from "@tanstack/react-query";
 
 const campaignType = ["GeneralCampaign", "VendorMenuPromotion"] as const;
 export type CampaignType = (typeof campaignType)[number];
@@ -72,6 +73,12 @@ export const createPushNtfn = z
 
 export type CreatePushNtfnData = z.infer<typeof createPushNtfn>;
 
+const buttonLabels = {
+  schedule: { idle: "Schedule Campaign", pending: "Scheduling Campaign" },
+  publish: { idle: "Publish Now", pending: "Publishing Now" },
+  default: { idle: "Submit", pending: "Submitting..." },
+};
+
 const PushNotifications = ({
   open,
   onOpenChange,
@@ -101,8 +108,11 @@ const PushNotifications = ({
     },
   });
 
-  const currentCampaignType = form.watch("campaignTpe");
-  const isVendorMenu = currentCampaignType === "VendorMenuPromotion";
+  const isUploadingImg = useIsMutating({ mutationKey: ["upload-image"] }) > 0;
+  const campaignType = form.watch("campaignTpe");
+  const isSchedule = form.watch("isSchedule");
+  const isPublish = form.watch("publishNow");
+  const isVendorMenu = campaignType === "VendorMenuPromotion";
 
   useEffect(() => {
     console.log("Form Errors: ", form.formState.errors);
@@ -237,6 +247,15 @@ const PushNotifications = ({
     }
   };
 
+  const submitIntent = isSchedule
+    ? "schedule"
+    : isPublish
+      ? "publish"
+      : "default";
+
+  const currentLabel = buttonLabels[submitIntent];
+  const isSubmitDisabled = isPending || isUploadingImg;
+
   return (
     <div>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -247,7 +266,7 @@ const PushNotifications = ({
             </DialogTitle>
             <DialogDescription className="text-xs">
               {step > 0
-                ? currentCampaignType === "GeneralCampaign"
+                ? campaignType === "GeneralCampaign"
                   ? "General Campaign"
                   : "Vendor & Menu Promotion"
                 : ""}
@@ -305,10 +324,10 @@ const PushNotifications = ({
                 {isLastStep && (
                   <Button
                     type="submit"
-                    disabled={isPending}
+                    disabled={isSubmitDisabled}
                     className="self-end h-auto px-3 py-2.5 rounded-[4px]"
                   >
-                    {isPending ? "Scheduling Campaign" : "Schedule Campaign"}
+                    {isPending ? currentLabel.pending : currentLabel.idle}
                   </Button>
                 )}
               </div>

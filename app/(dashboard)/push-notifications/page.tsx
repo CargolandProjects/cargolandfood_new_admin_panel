@@ -157,7 +157,7 @@ export default function PushNotificationsPage() {
             />
           </div>
 
-          <div className="mt-10 mb-4 flex justify-between">
+          <div className="mt-10 mb-4 flex justify-between gap-4">
             <MenuTabs
               tabs={dynamicMenuTabs}
               onChange={(tabId) => {
