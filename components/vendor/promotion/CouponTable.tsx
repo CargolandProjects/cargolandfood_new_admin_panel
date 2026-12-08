@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, formatDate3, formatTime2, getInitials } from "@/lib/utils";
+import { cn, formatDate3, formatISOTimeStr, formatTime2, getInitials } from "@/lib/utils";
 import VendorRowSkeleton from "../VendorRowSkeleton";
 import TableError from "../VendorTableError";
 import { CouponAction } from "@/app/(dashboard)/promotion-management/page";
@@ -158,8 +158,8 @@ export default function CouponTable({
                 {/* Time Duration */}
                 <TableCell className="max-w-55 py-4">
                   <p className="line-clamp-2 text-sm whitespace-normal truncate font-medium text-gray-500">
-                    {formatTime2(coupon.startTime ?? "")} -{" "}
-                    {formatTime2(coupon.endTime ?? "")}
+                    {formatISOTimeStr(coupon.startTime ?? "")} -{" "}
+                    {formatISOTimeStr(coupon.endTime ?? "")}
                   </p>
                 </TableCell>
                 {/* Date duration */}

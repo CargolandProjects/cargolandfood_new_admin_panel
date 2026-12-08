@@ -51,6 +51,7 @@ export const API_ROUTES = {
     getVendors: (zoneId: string) => `/campaigns/vendors-in-zone/${zoneId}`,
     allNotifications: "/campaigns/get-all-push-notifications",
     createpushhNotif: "/campaigns/create-push-notification",
+    campaignStats: "/campaigns/get-campaign-stats-notifications",
   },
   zone: {
     getAllZones: "/zones",

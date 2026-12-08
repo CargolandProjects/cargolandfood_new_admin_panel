@@ -19,7 +19,8 @@ export type CouponAction = "edit" | "delete";
 export default function PromotionManagementPage() {
   const [activeTab, setActiveTab] = useState<"Promo" | "Coupons">("Promo");
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentCpPage, setCurrentCpPage] = useState(1);
+  const [currentPromoPage, setCurrentPromoPage] = useState(1);
   const { data, isLoading, isError, isSuccess, refetch } =
     useActvePromoVendors();
   const {
@@ -28,7 +29,7 @@ export default function PromotionManagementPage() {
     isError: isCouponsError,
     isSuccess: isCouponsSuccess,
     refetch: couponsRefetch,
-  } = useCoupons(currentPage);
+  } = useCoupons(currentCpPage);
   // currentPage,
   // 10,
   // searchQuery || undefined,
@@ -39,6 +40,7 @@ export default function PromotionManagementPage() {
   const items = data?.data ?? [];
   const pagination = couponsData?.pagination;
   const totalPages = pagination?.totalPages || 1;
+  const totalPromoPages =  1;
 
   const handleAction = (action: PromoAction, vendor?: VendorWithPromotions) => {
     if (action === "view") {
@@ -215,12 +217,12 @@ export default function PromotionManagementPage() {
               onRowClick={handleRowClick}
             />
 
-            {totalPages > 1 && (
+            {totalPromoPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
+                  currentPage={currentPromoPage}
+                  totalPages={totalPromoPages}
+                  onPageChange={setCurrentPromoPage}
                 />
               </div>
             )}
@@ -243,9 +245,9 @@ export default function PromotionManagementPage() {
             {totalPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
-                  currentPage={currentPage}
+                  currentPage={currentCpPage}
                   totalPages={totalPages}
-                  onPageChange={setCurrentPage}
+                  onPageChange={setCurrentCpPage}
                 />
               </div>
             )}

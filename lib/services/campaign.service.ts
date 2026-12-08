@@ -20,6 +20,8 @@ interface CampaignVendors {
   businessCategory: string;
   cuisineType: string;
   createdAt: string;
+  totalReviews: number
+  averageRating: number
 }
 
 export type CampaignTypeEnum = "GeneralCampaign" | "VendorMenuPromotion";
@@ -49,11 +51,20 @@ export interface PushNotification {
   updatedAt: string;
 }
 
+interface CampaignStats {
+  totalCampaigns: number;
+  totalPublished: number;
+  totalScheduled: number;
+  totalGeneralCampaigns: number;
+  totalVendorMenuPromotions: number;
+}
+
 type AllPushNotifsRes = ApiResponse<{
   message: string;
   data: PushNotification[];
   pagination: Pagination;
 }>;
+
 type CampaignVendorsRes = ApiResponse<{
   vendors: CampaignVendors[];
   totalVendors: number;
@@ -81,6 +92,13 @@ export const campaign = {
       method: "POST",
       body: JSON.stringify(data),
     });
+    return res;
+  },
+
+  async getCampaignStats() {
+    const res = await apiCall<ApiResponse<CampaignStats>>(
+      API_ROUTES.campaigns.campaignStats,
+    );
     return res;
   },
 };
