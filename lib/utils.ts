@@ -26,7 +26,6 @@ export function formatTime2(time: string) {
 
   // parse the time string against a "today" anchor Date
   const parsed = parse(time.trim(), "HH:mm", new Date());
-  console.log("parsed", parsed, isValid(parsed));
   if (!isValid(parsed)) return null;
 
   return `${format(parsed, "h:mm a")}`;
@@ -71,3 +70,21 @@ export const formatTimeForInput = (timeString: string) => {
   const parsed = parseISO(timeString);
   return isValid(parsed) ? format(parsed, "HH:mm") : "";
 };
+
+/**
+ * Formats a time string that could be either a simple time (e.g., "14:30")
+ * OR a full ISO string from the backend (e.g., "2026-12-08T13:56:00.000Z")
+ */
+export function formatISOTimeStr(timeStr: string | null | undefined) {
+  if (!timeStr) return null;
+
+  // 1. Handle full ISO strings from the backend (contains 'T')
+  if (timeStr.includes("T")) {
+    const parsed = parseISO(timeStr);
+    return isValid(parsed) ? format(parsed, "h:mm a") : null;
+  }
+
+  // 2. Handle simple time strings from your form inputs (e.g., "14:30")
+  const parsed = parse(timeStr.trim(), "HH:mm", new Date());
+  return isValid(parsed) ? format(parsed, "h:mm a") : null;
+}

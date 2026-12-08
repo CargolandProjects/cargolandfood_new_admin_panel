@@ -7,8 +7,13 @@ type CouponData = Omit<CreateCouponData, "discountPercent"> & {
   discountPercent: number;
 };
 
-type CouponType = "Discount" | "Free Delivery";
-type SocialMediaType = "Facebook" | "Instagram";
+type CouponType = "Discount";
+type SocialMediaType =
+  | "Facebook"
+  | "Instagram"
+  | "Google"
+  | "TikTok"
+  | "YouTube";
 
 export interface Coupon {
   id: string;

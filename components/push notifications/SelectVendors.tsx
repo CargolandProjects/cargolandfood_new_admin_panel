@@ -14,12 +14,11 @@ import { Checkbox } from "../ui/checkbox";
 import { useCampaignVendors } from "@/lib/hooks/queries/useCampaign";
 import Image from "next/image";
 import { menuImg } from "@/assets/images";
-import { cn, formatDate3 } from "@/lib/utils";
+import { formatDate3 } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Star } from "lucide-react";
-import { StatusBadge } from "../vendor/VendorsTable";
 
 const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
   const { control, watch, setValue } = useFormContext<CreatePushNtfnData>();
@@ -130,9 +129,11 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                           <div className="flex gap-1">
                             <Star className="text-amber-400 fill-amber-400 size-4" />
                             <div className="text-xs flex gap-1">
-                              <p className="font-medium">4.6</p>
+                              <p className="font-medium">
+                                {vendor.averageRating}
+                              </p>
                               <p className="font-normal text-neutral-400 line-clamp-1 ">
-                                (125 reviews)
+                                ({vendor.totalReviews} reviews)
                               </p>
                             </div>
                           </div>

@@ -17,3 +17,11 @@ export const useAllPushNotifs = (page: number = 1, limit: number = 10) => {
     select: (res) => res.data,
   });
 };
+
+export const useCampaignStats = () => {
+  return useQuery({
+    queryKey: ["campaign-stats"],
+    queryFn: campaign.getCampaignStats,
+    select: (res) => res.data,
+  });
+};

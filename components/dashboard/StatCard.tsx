@@ -7,7 +7,7 @@ interface StatCardProps {
   subtext?: string;
   trend?: string;
   color: string;
-  footerLabel: string;
+  footerLabel?: string;
   loading?: boolean;
 }
 

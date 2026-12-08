@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react"; // Import useMemo
+import { useEffect, useMemo, useRef, useState } from "react"; // Import useMemo
 import { motion } from "motion/react";
 import StatCard from "@/components/dashboard/StatCard";
 import MenuTabs, { MenuTab } from "@/components/vendor/menu/MenuTabs"; // Assuming MenuTab type is exported here
@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react"; // Fixed Search import
 import Pagination from "@/components/vendor/Pagination";
 import PushNotifications from "@/components/push notifications/PushNotifications";
-import { useAllPushNotifs } from "@/lib/hooks/queries/useCampaign";
+import {
+  useAllPushNotifs,
+  useCampaignStats,
+} from "@/lib/hooks/queries/useCampaign";
 import PushNotificationsTable from "@/components/push notifications/PushNotificationsTable";
 
 const tabs = [
@@ -25,36 +28,16 @@ export default function PushNotificationsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const isFirstRender = useRef(true);
 
+  const { data: stats, isLoading: isStatsLoading } = useCampaignStats();
   const { data, isLoading, isError, isSuccess, refetch } =
     useAllPushNotifs(currentPage);
 
   const pagination = data?.pagination;
   const totalPages = pagination?.totalPages ?? 1;
   const pushNotifs = data?.data ?? [];
-
-  // ── 1. DYNAMIC STAT CARDS ──
-  const stats = useMemo(() => {
-    let sent = 0;
-    let scheduled = 0;
-    let general = 0;
-    let vendorMenu = 0;
-
-    pushNotifs.forEach((notif) => {
-      if (notif.status === "SENT") sent++;
-      if (notif.status === "SCHEDULED") scheduled++;
-      if (notif.campaignTpe === "GeneralCampaign") general++;
-      if (notif.campaignTpe === "VendorMenuPromotion") vendorMenu++;
-    });
-
-    return {
-      total: pagination?.total ?? pushNotifs.length, // Use backend total if available
-      sent,
-      scheduled,
-      general,
-      vendorMenu,
-    };
-  }, [pushNotifs, pagination?.total]);
 
   // ── 2. DYNAMIC MENU TABS ──
   const dynamicMenuTabs: MenuTab[] = useMemo(() => {
@@ -80,11 +63,28 @@ export default function PushNotificationsPage() {
   // ── 3. OPTIONAL: Filter Table by Active Tab ──
   const filteredPushNotifs = useMemo(() => {
     if (activeTab === "all") return pushNotifs;
-    if (activeTab === "Published") return pushNotifs.filter((n) => n.status === "SENT");
-    if (activeTab === "Scheduled") return pushNotifs.filter((n) => n.status === "SCHEDULED");
-    if (activeTab === "Canceled") return pushNotifs.filter((n) => (n.status as string) === "CANCELED");
+    if (activeTab === "Published")
+      return pushNotifs.filter((n) => n.status === "SENT");
+    if (activeTab === "Scheduled")
+      return pushNotifs.filter((n) => n.status === "SCHEDULED");
+    if (activeTab === "Canceled")
+      return pushNotifs.filter((n) => (n.status as string) === "CANCELED");
     return pushNotifs;
   }, [pushNotifs, activeTab]);
+
+  // 2. Scroll to top when page changes
+  useEffect(() => {
+    // Skip the first render so it doesn't auto-scroll when the page first loads
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    // Smoothly scroll to the table
+    if (tableRef.current) {
+      tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [currentPage]);
 
   return (
     <div className="">
@@ -99,7 +99,9 @@ export default function PushNotificationsPage() {
                 aria-selected={isActive}
                 onClick={() => setActiveView(tab.id)}
                 className={`relative pb-3 text-lg font-medium transition-colors ${
-                  isActive ? "text-orange-500" : "text-gray-500 hover:text-gray-700"
+                  isActive
+                    ? "text-orange-500"
+                    : "text-gray-500 hover:text-gray-700"
                 }`}
               >
                 {tab.label}
@@ -117,43 +119,38 @@ export default function PushNotificationsPage() {
       </div>
 
       {activeView === "campaigns" && (
-        <div>
+        <div className="mt-5.5">
           {/* Stat cards mapped to dynamic data */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             <StatCard
               title="Total Campaigns"
-              loading={isLoading}
-              value={String(stats.total)}
+              loading={isStatsLoading}
+              value={String(stats?.totalCampaigns)}
               color="text-green-500"
-              footerLabel="Total Size"
             />
             <StatCard
               title="Published"
-              loading={isLoading}
-              value={String(stats.sent)}
+              loading={isStatsLoading}
+              value={String(stats?.totalPublished)}
               color="text-green-500"
-              footerLabel="Joined this month"
             />
             <StatCard
               title="Scheduled"
-              loading={isLoading}
-              value={String(stats.scheduled)}
+              loading={isStatsLoading}
+              value={String(stats?.totalScheduled)}
               color="text-green-500"
-              footerLabel="Total Size"
             />
             <StatCard
               title="General campaigns"
-              loading={isLoading}
-              value={String(stats.general)}
+              loading={isStatsLoading}
+              value={String(stats?.totalGeneralCampaigns)}
               color="text-green-500"
-              footerLabel="Total Size"
             />
             <StatCard
               title="Vendor & menu promotions"
-              loading={isLoading}
-              value={String(stats.vendorMenu)}
+              loading={isStatsLoading}
+              value={String(stats?.totalVendorMenuPromotions)}
               color="text-green-500"
-              footerLabel="Total Size"
             />
           </div>
 
@@ -176,7 +173,7 @@ export default function PushNotificationsPage() {
           </div>
 
           {/* Toolbar */}
-          <div className="border rounded-[16px]">
+          <div ref={tableRef} className="border rounded-[16px] scroll-mt-4">
             <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
               <div className="relative w-full md:max-w-91">
                 {/* Fixed lowercase <search> tag to <Search /> */}
@@ -194,13 +191,22 @@ export default function PushNotificationsPage() {
               </div>
 
               <div className="flex gap-2">
-                <Button variant="ghost" className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100">
+                <Button
+                  variant="ghost"
+                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                >
                   <SlidersHorizontal className="size-4" /> Filter
                 </Button>
-                <Button variant="ghost" className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100">
+                <Button
+                  variant="ghost"
+                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                >
                   <SortDesc className="size-4" /> Sort By
                 </Button>
-                <Button variant="ghost" className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100">
+                <Button
+                  variant="ghost"
+                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                >
                   <Download className="size-4" /> Export
                 </Button>
               </div>

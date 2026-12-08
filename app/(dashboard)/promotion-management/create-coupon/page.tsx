@@ -17,10 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import CouponSuccessModal from "@/components/vendor/promotion/CouponModal";
 import { toISODate } from "@/components/vendor/promotion/CreatePromoPageContent";
 import { useCreateCoupon } from "@/lib/hooks/mutations/useMutateCoupon";
 import { useCouponById } from "@/lib/hooks/queries/useCoupons";
 import { useSession } from "@/lib/providers/SessionProvider";
+import { Coupon } from "@/lib/services/coupon.service";
 import {
   formatDateForInput,
   formatNumber,
@@ -29,19 +31,19 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 
 const socialMedia = [
   "Facebook",
   "Instagram",
-  //   "twitter",
-  //   "linkedin",
-  //   "tiktok",
+  "Google",
+  "TikTok",
+  "YouTube",
 ] as const;
 
-const couponType = ["Discount", "Free Delivery"] as const;
+const couponType = ["Discount"] as const;
 
 export const createCouponSchema = z
   .object({
@@ -109,8 +111,16 @@ const SUBMIT_LABELS = {
 } as const;
 
 type ActionMode = keyof typeof SUBMIT_LABELS;
+interface CreatedCoupon {
+  open: boolean;
+  coupon: Coupon | null;
+}
 
 function CouponPageContent() {
+  const [couponData, setCouponData] = useState<CreatedCoupon>({
+    open: false,
+    coupon: null,
+  });
   const { mutate: createCoupon, isPending: isCreating } = useCreateCoupon();
   const { control, handleSubmit, watch, reset } = useForm<CreateCouponData>({
     resolver: zodResolver(createCouponSchema),
@@ -178,10 +188,18 @@ function CouponPageContent() {
       createdBy: session.id,
     };
     createCoupon(payload, {
-      onSuccess: () => {
+      onSuccess: (res) => {
         reset();
+        setCouponData({ open: true, coupon: res.data });
       },
     });
+  };
+
+  const handleOpenChange = (v: boolean) => {
+    setCouponData((prev) => ({
+      ...prev,
+      open: v,
+    }));
   };
 
   const isAction = isCreating;
@@ -194,7 +212,7 @@ function CouponPageContent() {
     <>
       <LoadingOverlay loading={isLoading} />
 
-      <div className="mx-auto max-w-275 md:pb-10">
+      <div className="mx-auto max-w-275">
         {/* Top bar */}
         <div className="mb-6 flex items-center gap-6">
           <Button
@@ -229,11 +247,7 @@ function CouponPageContent() {
                         aria-invalid={fieldState.invalid}
                         className="form-input !h-14 relative"
                       >
-                        <SelectValue
-                          placeholder={
-                            field.value || "Discount / Free Delivery"
-                          }
-                        />
+                        <SelectValue placeholder={field.value || "Discount"} />
                       </SelectTrigger>
 
                       <SelectContent>
@@ -460,6 +474,12 @@ function CouponPageContent() {
           </div>
         </form>
       </div>
+
+      <CouponSuccessModal
+        open={couponData.open}
+        onOpenChange={handleOpenChange}
+        coupon={couponData.coupon}
+      />
     </>
   );
 }
