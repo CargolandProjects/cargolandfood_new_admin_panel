@@ -33,6 +33,7 @@ export function formatTime2(time: string) {
 }
 
 export function formatTime3(date: Date | string) {
+  if (!date) return null;
   return `${format(date, "h:mm a")}`;
 }
 
