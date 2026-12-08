@@ -29,6 +29,7 @@ import {
 import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils";
 import TableError from "../vendor/VendorTableError";
 import PushNotifTableSkeleton from "./PushNotifTableSkeleton";
+import PushNotifModal from "./PushNotifModal";
 
 interface MenuTableProps {
   pNotifs: PushNotification[];
@@ -40,16 +41,18 @@ interface MenuTableProps {
   setSelectedId: (v: string | null) => void;
   onAction?: (action: MenuAction, id: string) => void;
 }
-const campaignType: Record<CampaignTypeEnum, { title: string; style: string }> =
-  {
-    GeneralCampaign: { title: "General", style: "text-[#B64504] bg-[#FEF3EB]" },
-    VendorMenuPromotion: {
-      title: "Vendor & Menu",
-      style: "text-[#328420] bg-[#E6F4EA]",
-    },
-  };
+export const campaignType: Record<
+  CampaignTypeEnum,
+  { title: string; style: string }
+> = {
+  GeneralCampaign: { title: "General", style: "text-[#B64504] bg-[#FEF3EB]" },
+  VendorMenuPromotion: {
+    title: "Vendor & Menu",
+    style: "text-[#328420] bg-[#E6F4EA]",
+  },
+};
 
-const campaignStatus: Record<
+export const campaignStatus: Record<
   CampaignStatus,
   { title: string; style: string; dot: string }
 > = {
@@ -203,16 +206,16 @@ export default function PushNotificationsTable({
                   {/* if ever line-clamp doesn't work, add whitespace-normal, it likely inhenrited no-wrap from the parent*/}
                   <TableCell className="max-w-55 py-4">
                     {notif.vendorName?.length > 0 && (
-                      <p className="pl-5 justify- flex flex-wrap">
+                      <div className="pl-5 flex flex-wrap">
                         {notif.vendorName.map((name, idx) => (
                           <p key={idx} className="flex">
                             {name}
                             {idx < notif.vendorName.length - 1 && (
-                              <p className="mr-1"> ,</p>
+                              <span className="mr-1"> ,</span>
                             )}
                           </p>
                         ))}
-                      </p>
+                      </div>
                     )}
 
                     {/* {notif.campaignTpe === "VendorMenuPromotion" && (
@@ -253,11 +256,11 @@ export default function PushNotificationsTable({
                   </TableCell>
                 </TableRow>
 
-                {/* <MenuDetailsModal
-                  open={selectedId === item.id}
+                <PushNotifModal
+                  open={selectedId === notif.id}
                   onOpenChange={handleSelect}
-                  menu={item}
-                /> */}
+                  notif={notif}
+                />
               </React.Fragment>
             );
           })}
