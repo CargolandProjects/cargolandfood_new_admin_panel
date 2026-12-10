@@ -28,15 +28,12 @@ import {
 import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
 import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
-import {
-  getVendorColor,
-  TransactionData,
-} from "@/app/(dashboard)/transaction-management/page";
-import { statusStyles } from "@/lib/utils";
+import { getVendorColor, statusStyles } from "@/lib/utils";
+import { OrdersGenerated } from "@/lib/services/transaction.service";
 // import PushNotifModal from "./PushNotifModal";
 
 interface MenuTableProps {
-  ordersGen: TransactionData[];
+  data: OrdersGenerated[];
   isLoading?: boolean;
   //   selectedId?: string | null;
   isSuccess?: boolean;
@@ -73,7 +70,7 @@ export const campaignStatus: Record<
 };
 
 export default function OrdersGeneratedTable({
-  ordersGen,
+  data,
   isLoading,
   isSuccess,
   isError,
@@ -81,12 +78,13 @@ export default function OrdersGeneratedTable({
 }: MenuTableProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  const allSelected =
-    ordersGen.length > 0 && selected.size === ordersGen.length;
+  const allSelected = data.length > 0 && selected.size === data.length;
   const someSelected = selected.size > 0 && !allSelected;
 
   const toggleAll = () => {
-    setSelected(allSelected ? new Set() : new Set(ordersGen.map((i) => i.id)));
+    setSelected(
+      allSelected ? new Set() : new Set(data.map((i) => i.orderNumber)),
+    );
   };
 
   const toggleOne = (id: string) => {
@@ -143,7 +141,7 @@ export default function OrdersGeneratedTable({
           <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
         )}
 
-        {isSuccess && ordersGen.length === 0 && (
+        {isSuccess && data.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell
               colSpan={8}
@@ -156,11 +154,11 @@ export default function OrdersGeneratedTable({
 
         {!isLoading &&
           isSuccess &&
-          ordersGen.map((orders) => {
-            const isSelected = selected.has(orders.id);
+          data.map((order) => {
+            const isSelected = selected.has(order.orderNumber);
 
             return (
-              <React.Fragment key={orders.id}>
+              <React.Fragment key={order.orderNumber}>
                 <TableRow
                   data-state={isSelected ? "selected" : undefined}
                   className={` border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
@@ -171,45 +169,48 @@ export default function OrdersGeneratedTable({
                   >
                     <Checkbox
                       checked={isSelected}
-                      onCheckedChange={() => toggleOne(orders.id)}
-                      aria-label={`Select ${orders.vendor}`}
+                      onCheckedChange={() => toggleOne(order.orderNumber)}
+                      aria-label={`Select ${order.orderNumber}`}
                     />
                   </TableCell>
-                  <TableCell className="py-4 text-sm">{orders.id}</TableCell>
                   <TableCell className="py-4 text-sm">
-                    {orders.vendor}
+                    {order.orderNumber}
                   </TableCell>
+
                   <TableCell className="py-4">
                     <span
-                      className={`${getVendorColor(orders.vendor)} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
+                      className={`${getVendorColor(order.vendorName)} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
                     >
-                      {orders.vendor}
+                      {order.vendorName}
                     </span>
                   </TableCell>
+
+                  <TableCell className="py-4 text-sm">
+                    {order.customerName}
+                  </TableCell>
                   <TableCell className="py-4 text-sm text-center">
-                    {orders.items}
+                    {order.totalItems}
                   </TableCell>
                   <TableCell className="py-4 text-sm">
-                    {orders.orderValue}
+                    {order.totalOrderValue}
                   </TableCell>
-                  <TableCell className="py-4 text-sm">{orders.time}</TableCell>
+                  <TableCell className="py-4">
+                    <p className="line-clamp-2 text-sm whitespace-normal truncate font-medium text-gray-400">
+                      {formatDate3(order.createdAt ?? "")},{" "}
+                      {formatTime3(order.createdAt ?? "")}
+                    </p>
+                  </TableCell>
                   {/* status */}
                   <TableCell className="py-4">
                     <span
-                      className={`${statusStyles[orders.status]?.containerStyles} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
+                      className={`${statusStyles[order.status]?.containerStyles} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
                     >
                       <span
-                        className={`${statusStyles[orders.status]?.bgcolor} h-1.5 w-1.5 rounded-full`}
+                        className={`${statusStyles[order.status]?.bgcolor} h-1.5 w-1.5 rounded-full`}
                       />
-                      {orders.status}
+                      {order.status}
                     </span>
                   </TableCell>
-                  {/* <TableCell className="py-4">
-                    <p className="line-clamp-2 text-sm whitespace-normal truncate font-medium text-gray-400">
-                      {formatDate3(orders.time ?? "")},{" "}
-                      {formatTime3(orders.time ?? "")}
-                    </p>
-                  </TableCell> */}
                 </TableRow>
 
                 {/* <PushNotifModal

@@ -13,6 +13,22 @@ export type ApiResponse<T> = {
   timestamp: string;
 };
 
+export interface PaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// This represents the inner "data" object from your API response
+export interface PaginatedRes<T> {
+  status: string;
+  message: string;
+  data: T; // T will be your array, e.g., OrdersGenerated[]
+  meta: PaginationMeta;
+  timestamp: string;
+}
+
 export interface VendorStats {
   totalVendor: number;
   totalActiveVendor: number;
