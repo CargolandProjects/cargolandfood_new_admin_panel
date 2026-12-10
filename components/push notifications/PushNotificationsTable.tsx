@@ -26,7 +26,7 @@ import {
   CampaignTypeEnum,
   PushNotification,
 } from "@/lib/services/campaign.service";
-import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils";
+import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
 import PushNotifTableSkeleton from "./PushNotifTableSkeleton";
 import PushNotifModal from "./PushNotifModal";

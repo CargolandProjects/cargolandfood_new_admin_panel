@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, formatDate3, formatISOTimeStr, formatTime2, getInitials } from "@/lib/utils";
+import { formatDate3, formatISOTimeStr } from "@/lib/utils/formatTime";
 import VendorRowSkeleton from "../VendorRowSkeleton";
 import TableError from "../VendorTableError";
 import { CouponAction } from "@/app/(dashboard)/promotion-management/page";

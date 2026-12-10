@@ -23,11 +23,8 @@ import { useCreateCoupon } from "@/lib/hooks/mutations/useMutateCoupon";
 import { useCouponById } from "@/lib/hooks/queries/useCoupons";
 import { useSession } from "@/lib/providers/SessionProvider";
 import { Coupon } from "@/lib/services/coupon.service";
-import {
-  formatDateForInput,
-  formatNumber,
-  formatTimeForInput,
-} from "@/lib/utils";
+import { formatDateForInput, formatTimeForInput } from "@/lib/utils/formatTime";
+import { formatNumber } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";

@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Coupon } from "@/lib/services/coupon.service";
-import { formatDate3, formatISOTimeStr } from "@/lib/utils";
+import { formatDate3, formatISOTimeStr } from "@/lib/utils/formatTime";
 
 interface CouponSuccessModalProps {
   open: boolean;

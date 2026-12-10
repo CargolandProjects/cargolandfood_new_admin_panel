@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDate3, formatTime3 } from "@/lib/utils";
+import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
 import TransactionRowSkeleton from "./TransactionRowSkeleton";
 import {
   TransactionType,
