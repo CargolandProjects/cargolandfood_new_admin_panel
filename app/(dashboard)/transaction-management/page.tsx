@@ -5,6 +5,7 @@ import OrdersGeneratedTable from "@/components/transaction management/OrdersGene
 import { Button } from "@/components/ui/button";
 import MenuTabs from "@/components/vendor/menu/MenuTabs";
 import Pagination from "@/components/vendor/Pagination";
+import { useTransactionStats } from "@/lib/hooks/queries/useTransactions";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -251,11 +252,11 @@ export default function TransactionManagementPage() {
   );
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const { data: stats, isLoading: isStatsLoading } = useTransactionStats();
 
   const tableRef = useRef<HTMLDivElement>(null);
   const isFirstRender = useRef(true);
 
-  const isStatsLoading = false;
   const isLoading = false;
   const isSuccess = true;
   const isError = false;
@@ -313,33 +314,33 @@ export default function TransactionManagementPage() {
           {/* Stat cards mapped to dynamic data */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             <StatCard
-              title="Total Campaigns"
+              title="Total orders generated"
               loading={isStatsLoading}
-              value={"25"}
+              value={String(stats?.totalOrder)}
               color="text-green-500"
             />
             <StatCard
-              title="Published"
+              title="Total vendor payouts"
               loading={isStatsLoading}
-              value={"100"}
+              value={`₦${stats?.totalVendorPayout.toLocaleString()}`}
               color="text-green-500"
             />
             <StatCard
-              title="Scheduled"
+              title="Total services charges"
               loading={isStatsLoading}
-              value={"2500"}
+              value={`₦${Number(stats?.totalServiceCharge).toLocaleString() ?? "0"}`}
               color="text-green-500"
             />
             <StatCard
-              title="General campaigns"
+              title="Total discounts spent"
               loading={isStatsLoading}
-              value={"1500"}
+              value={`₦${Number(stats?.totalDiscountSpent).toLocaleString()}`}
               color="text-green-500"
             />
             <StatCard
-              title="Vendor & menu promotions"
+              title="Total free delivery expenses"
               loading={isStatsLoading}
-              value={"3500"}
+              value={`₦${Number(stats?.totalFreeDelivery).toLocaleString()}`}
               color="text-green-500"
             />
           </div>
