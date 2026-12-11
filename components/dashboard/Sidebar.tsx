@@ -220,7 +220,7 @@ const sidebarData = [
   },
   {
     name: "Transaction Management",
-    icon: "/images/icons/restaurant-2-line.svg",
+    icon: "/images/icons/Calculator.png",
     href: "/transaction-management",
   },
 
@@ -245,16 +245,16 @@ const sidebarData = [
   //   ],
   // },
 
-  {
-    name: "Transaction Management",
-    icon: "/images/icons/Calculator.png",
-    children: [
-      { name: "Collect cash" },
-      { name: "Request withdrawals" },
-      { name: "Delivery Payments" },
-      { name: "Withdrawal method" },
-    ],
-  },
+  // {
+  //   name: "Transaction Management",
+  //   icon: "/images/icons/Calculator.png",
+  //   children: [
+  //     { name: "Collect cash" },
+  //     { name: "Request withdrawals" },
+  //     { name: "Delivery Payments" },
+  //     { name: "Withdrawal method" },
+  //   ],
+  // },
 
   // {
   //   name: "Report Management",
