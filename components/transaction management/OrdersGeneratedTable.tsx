@@ -1,9 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { MoreVertical, Search } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 // import {
 //   DropdownMenu,
@@ -21,19 +18,17 @@ import {
 } from "@/components/ui/table";
 
 import { MenuAction } from "../vendor/menu/VendorMenuPageContent";
-import {
-  CampaignStatus,
-  CampaignTypeEnum,
-} from "@/lib/services/campaign.service";
-import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils/formatTime";
+
+import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
 import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
 import { getVendorColor, statusStyles } from "@/lib/utils";
 import { OrdersGenerated } from "@/lib/services/transaction.service";
-// import PushNotifModal from "./PushNotifModal";
+import { formatStatusLabel } from "@/app/(dashboard)/transaction-management/page";
 
 interface MenuTableProps {
   data: OrdersGenerated[];
+  activeTab: string;
   isLoading?: boolean;
   //   selectedId?: string | null;
   isSuccess?: boolean;
@@ -42,35 +37,10 @@ interface MenuTableProps {
   //   setSelectedId?: (v: string | null) => void;
   onAction?: (action: MenuAction, id: string) => void;
 }
-export const campaignType: Record<
-  CampaignTypeEnum,
-  { title: string; style: string }
-> = {
-  GeneralCampaign: { title: "General", style: "text-[#B64504] bg-[#FEF3EB]" },
-  VendorMenuPromotion: {
-    title: "Vendor & Menu",
-    style: "text-[#328420] bg-[#E6F4EA]",
-  },
-};
-
-export const campaignStatus: Record<
-  CampaignStatus,
-  { title: string; style: string; dot: string }
-> = {
-  SCHEDULED: {
-    title: "Schedued",
-    style: "text-[#B64504] bg-[#FEF3EB]",
-    dot: "bg-[#B64504]",
-  },
-  SENT: {
-    title: "Published",
-    style: "text-[#328420] bg-[#E6F4EA]",
-    dot: "bg-[#1FA84A]",
-  },
-};
 
 export default function OrdersGeneratedTable({
   data,
+  activeTab,
   isLoading,
   isSuccess,
   isError,
@@ -144,10 +114,10 @@ export default function OrdersGeneratedTable({
         {isSuccess && data.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell
-              colSpan={8}
+              colSpan={7}
               className="h-40 text-center text-sm text-gray-500"
             >
-              No push notifications campaigns yet.
+              {activeTab ? `No ${formatStatusLabel(activeTab)} orders` : "No orders generated data yet."}
             </TableCell>
           </TableRow>
         )}
@@ -161,7 +131,7 @@ export default function OrdersGeneratedTable({
               <React.Fragment key={order.orderNumber}>
                 <TableRow
                   data-state={isSelected ? "selected" : undefined}
-                  className={` border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
+                  className={`border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
                 >
                   <TableCell
                     className="pl-6 pt-5"
@@ -173,11 +143,11 @@ export default function OrdersGeneratedTable({
                       aria-label={`Select ${order.orderNumber}`}
                     />
                   </TableCell>
-                  <TableCell className="py-4 text-sm">
+                  <TableCell className="py-4 text-sm font-medium">
                     {order.orderNumber}
                   </TableCell>
 
-                  <TableCell className="py-4">
+                  <TableCell className="py-4 ">
                     <span
                       className={`${getVendorColor(order.vendorName)} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
                     >
@@ -185,18 +155,18 @@ export default function OrdersGeneratedTable({
                     </span>
                   </TableCell>
 
-                  <TableCell className="py-4 text-sm">
+                  <TableCell className="py-4 text-sm font-medium">
                     {order.customerName}
                   </TableCell>
-                  <TableCell className="py-4 text-sm text-center">
+                  <TableCell className="py-4 text-sm font-medium text-neutral-500">
                     {order.totalItems}
                   </TableCell>
-                  <TableCell className="py-4 text-sm">
-                    {order.totalOrderValue}
+                  <TableCell className="py-4 text-sm font-medium text-neutral-500">
+                    {Number(order.totalOrderValue).toLocaleString()}
                   </TableCell>
-                  <TableCell className="py-4">
+                  <TableCell className="py-4 font-medium">
+                    {formatDate3(order.createdAt ?? "")}
                     <p className="line-clamp-2 text-sm whitespace-normal truncate font-medium text-gray-400">
-                      {formatDate3(order.createdAt ?? "")},{" "}
                       {formatTime3(order.createdAt ?? "")}
                     </p>
                   </TableCell>

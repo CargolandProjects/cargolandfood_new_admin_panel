@@ -1,7 +1,10 @@
 "use client";
 
 import StatCard from "@/components/dashboard/StatCard";
+import DiscountsSpentTable from "@/components/transaction management/DiscountsSpentTable";
+import FreeDeliveryExpTable from "@/components/transaction management/FreeDeliveryExpTable";
 import OrdersGeneratedTable from "@/components/transaction management/OrdersGeneratedTable";
+import ServiceChargeTable from "@/components/transaction management/ServiceChargeTable";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -19,7 +22,11 @@ import {
   useTransactionStats,
 } from "@/lib/hooks/queries/useTransactions";
 import {
+  DiscountsSpent,
+  FreeDeliveryExpenses,
   OrdersGenerated,
+  OrderStatus,
+  ServiceCharges,
   TransactionFilter,
 } from "@/lib/services/transaction.service";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
@@ -44,16 +51,41 @@ const txFilters: { label: string; value: TransactionFilter }[] = [
   { label: "Orders generated", value: "orders_generated" },
   { label: "Discounts spent", value: "discounts_spent" },
   { label: "Service charges", value: "service_charges" },
-  { label: "Vendor Payouts", value: "vendor_payouts" },
+  //   { label: "Vendor Payouts", value: "vendor_payouts" },
   { label: "Free delivery expenses", value: "free_delivery_expenses" },
 ];
+
+// 1. Define all possible statuses in an array so we can map over them
+const ORDER_STATUSES: OrderStatus[] = [
+  "NEW",
+  "ACCEPTED",
+  "PREPARING",
+  "READY",
+  "ASSIGN_TO_RIDER",
+  "RIDER_ACCEPTED",
+  "PICKUP_ORDER",
+  "RIDER_OUTSIDE",
+  "PICKUP",
+  "DELIVERED",
+  "CANCELLED",
+];
+
+// Helper to make the enums look nice (e.g., "PICKUP_ORDER" -> "Pickup Order")
+export const formatStatusLabel = (status: string) => {
+  return status
+    .split("_")
+    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
+    .join(" ");
+};
+
+type StatusFilter = "all" | OrderStatus;
 
 export default function TransactionManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeView, setActiveView] = useState<Tab["id"]>(
     "transaction-management",
   );
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [txType, setTxType] = useState<TransactionFilter>("orders_generated");
   const { data: stats, isLoading: isStatsLoading } = useTransactionStats();
@@ -81,6 +113,25 @@ export default function TransactionManagementPage() {
       tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [currentPage]);
+
+  // 2. Calculate the filtered data
+  const filteredTxData = txData.filter((order) => {
+    if (txType !== "orders_generated") return true;
+    if (activeTab === "all") return true;
+    return order.status === activeTab;
+  });
+
+  // 3. Generate the dynamic tabs with counts based on the CURRENT PAGE data
+  // (Note: If you want global counts across all pages, your backend needs to provide them)
+  const dynamicMenuTabs = [
+    { id: "all", name: "All", count: txData.length },
+    ...ORDER_STATUSES.map((status) => ({
+      id: status,
+      name: formatStatusLabel(status),
+      // Count how many orders on this page have this status
+      count: txData.filter((order) => order.status === status).length,
+    })),
+  ];
 
   return (
     <div>
@@ -153,9 +204,9 @@ export default function TransactionManagementPage() {
           {txType === "orders_generated" && (
             <div className="mb-4 flex justify-between gap-4">
               <MenuTabs
-                tabs={menuTabs}
+                tabs={dynamicMenuTabs}
                 onChange={(tabId) => {
-                  setActiveTab(tabId);
+                  setActiveTab(tabId as StatusFilter);
                 }}
                 activeTab={activeTab}
               />
@@ -172,7 +223,7 @@ export default function TransactionManagementPage() {
           {/* Toolbar */}
           <div ref={tableRef} className="border rounded-[16px] scroll-mt-4">
             <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
-              <div className="">
+              <div className="max-md:flex justify-between">
                 <Select
                   value={txType ?? undefined}
                   onValueChange={(v) => {
@@ -193,11 +244,32 @@ export default function TransactionManagementPage() {
                     ))}
                   </SelectContent>
                 </Select>
+
+                <div className="md:hidden flex gap-2">
+                  <Button
+                    variant="ghost"
+                    className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                  >
+                    <SlidersHorizontal className="size-4" /> Filter
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                  >
+                    <SortDesc className="size-4" /> Sort By
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                  >
+                    <Download className="size-4" /> Export
+                  </Button>
+                </div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-5">
                 {/* search bar */}
-                <div className="relative mr-5 w-full min-w-[298px]! md:max-w-91">
+                <div className="relative w-full min-w-[298px]! md:max-w-91">
                   {/* Fixed lowercase <search> tag to <Search /> */}
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
                   <input
@@ -211,24 +283,26 @@ export default function TransactionManagementPage() {
                     className="w-full pl-11 pr-4 h-8 bg-white border border-black/20 rounded-full text-[13px] text-black placeholder:text-black/40 focus:outline-none focus:border-black/40"
                   />
                 </div>
-                <Button
-                  variant="ghost"
-                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-                >
-                  <SlidersHorizontal className="size-4" /> Filter
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-                >
-                  <SortDesc className="size-4" /> Sort By
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-                >
-                  <Download className="size-4" /> Export
-                </Button>
+                <div className="max-md:hidden flex gap-2">
+                  <Button
+                    variant="ghost"
+                    className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                  >
+                    <SlidersHorizontal className="size-4" /> Filter
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                  >
+                    <SortDesc className="size-4" /> Sort By
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+                  >
+                    <Download className="size-4" /> Export
+                  </Button>
+                </div>
               </div>
             </div>
 
@@ -236,7 +310,38 @@ export default function TransactionManagementPage() {
             <div>
               {txType === "orders_generated" && (
                 <OrdersGeneratedTable
-                  data={txData as OrdersGenerated[]} // Pass the filtered data here!
+                  data={filteredTxData as OrdersGenerated[]} // Pass the filtered data here!
+                  isLoading={isLoading}
+                  isSuccess={isSuccess}
+                  isError={isError}
+                  onRetry={refetch}
+                  activeTab={activeTab}
+                />
+              )}
+
+              {txType === "service_charges" && (
+                <ServiceChargeTable
+                  data={txData as ServiceCharges[]} // Pass the filtered data here!
+                  isLoading={isLoading}
+                  isSuccess={isSuccess}
+                  isError={isError}
+                  onRetry={refetch}
+                />
+              )}
+
+              {txType === "discounts_spent" && (
+                <DiscountsSpentTable
+                  data={txData as DiscountsSpent[]} // Pass the filtered data here!
+                  isLoading={isLoading}
+                  isSuccess={isSuccess}
+                  isError={isError}
+                  onRetry={refetch}
+                />
+              )}
+
+              {txType === "free_delivery_expenses" && (
+                <FreeDeliveryExpTable
+                  data={txData as FreeDeliveryExpenses[]} // Pass the filtered data here!
                   isLoading={isLoading}
                   isSuccess={isSuccess}
                   isError={isError}

@@ -1,3 +1,5 @@
+import { OrderStatus } from "./services/transaction.service";
+
 export { cn } from "cn";
 
 export const getInitials = (name: string) =>
@@ -41,7 +43,7 @@ export function getVendorColor(vendorName: string) {
 }
 
 export const statusStyles: Partial<
-  Record<string, { bgcolor: string; containerStyles: string }>
+  Record<OrderStatus, { bgcolor: string; containerStyles: string }>
 > = {
   NEW: {
     bgcolor: "bg-orange-500",
@@ -78,11 +80,15 @@ export const statusStyles: Partial<
     containerStyles: "border-slate-500 bg-slate-500/5 text-slate-500",
   },
 
-  // READY: {
-  //   bgcolor: "bg-cargo-success",
-  //   containerStyles:
-  //     "border-cargo-success bg-cargo-success/5 text-cargo-success",
-  // },
+  READY: {
+    bgcolor: "bg-lime-500",
+    containerStyles: "border-lime-500 bg-lime-500/5 text-lime-600",
+  },
+
+  PREPARING: {
+    bgcolor: "bg-fuchsia-500",
+    containerStyles: "border-fuchsia-500 bg-fuchsia-500/5 text-fuchsia-600",
+  },
 
   DELIVERED: {
     bgcolor: "bg-green-500",
@@ -91,6 +97,6 @@ export const statusStyles: Partial<
 
   CANCELLED: {
     bgcolor: "bg-red-500",
-    containerStyles: "border-primary bg-red-500/5 text-red-500",
+    containerStyles: "border-red-500 bg-red-500/5 text-red-500",
   },
 };

@@ -9,6 +9,20 @@ export type TransactionFilter =
   | "discounts_spent"
   | "free_delivery_expenses";
 
+// Enums for status fields
+export type OrderStatus =
+  | "NEW"
+  | "ACCEPTED"
+  | "PREPARING"
+  | "READY"
+  | "ASSIGN_TO_RIDER"
+  | "RIDER_ACCEPTED"
+  | "PICKUP_ORDER" // Rider picked up order
+  | "RIDER_OUTSIDE"
+  | "PICKUP" // completed for pickup
+  | "DELIVERED"
+  | "CANCELLED";
+  
 interface TransactionStats {
   totalOrder: number;
   totalOrderCompleted: number;
@@ -49,7 +63,7 @@ interface BaseTransaction {
   orderNumber: string;
   vendorName: string;
   createdAt: string;
-  status: string; // Could also be a union like "NEW" | "COMPLETED" | "CANCELLED"
+  status: OrderStatus; // Could also be a union like "NEW" | "COMPLETED" | "CANCELLED"
 }
 
 // 1. Orders Generated
@@ -86,14 +100,20 @@ export interface FreeDeliveryExpenses extends BaseTransaction {
   deliveryFeeWaived: string;
 }
 
-// This maps the string filter to the specific Type
-export type TransactionResponseMap = {
-  orders_generated: OrdersGenerated[];
-  vendor_payouts: VendorPayouts[];
-  service_charges: ServiceCharges[];
-  discounts_spent: DiscountsSpent[];
-  free_delivery_expenses: FreeDeliveryExpenses[];
-};
+// 1. Create a union of all possible arrays
+export type AnyTransactionData =
+  | OrdersGenerated[]
+  | VendorPayouts[]
+  | ServiceCharges[]
+  | DiscountsSpent[]
+  | FreeDeliveryExpenses[];
+
+type TransactionsDataRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: AnyTransactionData; // 3. The data is now a union of all arrays
+  meta: PaginationMeta;
+}>;
 
 export const transaction = {
   async getTransactionStats() {
@@ -103,29 +123,17 @@ export const transaction = {
     return res;
   },
 
-  // Added the generic <T> here to tie the filter to the response type
-  async getAllTransactions<T extends TransactionFilter>(
+  async getAllTransactions(
     page: number,
     limit: number,
-    type: T, // type is now strictly tied to the filter strings,
-  ): Promise<
-    ApiResponse<{
-      status: string;
-      message: string;
-      data: TransactionResponseMap[T];
-      meta: PaginationMeta;
-    }>
-  > {
+    type: TransactionFilter,
+  ) {
     const params = `page=${page}&limit=${limit}&type=${type}`;
 
-    const res = await apiCall<
-      ApiResponse<{
-        status: string;
-        message: string;
-        data: TransactionResponseMap[T];
-        meta: PaginationMeta;
-      }>
-    >(`${API_ROUTES.transactions.allTransactions}?${params}`);
+    const res = await apiCall<TransactionsDataRes>(
+      `${API_ROUTES.transactions.allTransactions}?${params}`,
+    );
+
     return res;
   },
 };
