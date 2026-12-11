@@ -14,7 +14,7 @@ import { Checkbox } from "../ui/checkbox";
 import { useCampaignVendors } from "@/lib/hooks/queries/useCampaign";
 import Image from "next/image";
 import { menuImg } from "@/assets/images";
-import { formatDate3 } from "@/lib/utils";
+import { formatDate3 } from "@/lib/utils/formatTime";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";

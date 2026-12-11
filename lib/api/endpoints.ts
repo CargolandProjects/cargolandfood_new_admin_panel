@@ -53,6 +53,10 @@ export const API_ROUTES = {
     createpushhNotif: "/campaigns/create-push-notification",
     campaignStats: "/campaigns/get-campaign-stats-notifications",
   },
+  transactions: {
+    transactionStats: "/campaigns/get-transaction-stats",
+    allTransactions: "/campaigns/get-transaction-management"
+  },
   zone: {
     getAllZones: "/zones",
   },

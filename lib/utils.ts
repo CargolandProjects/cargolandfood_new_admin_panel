@@ -1,40 +1,6 @@
+import { OrderStatus } from "./services/transaction.service";
+
 export { cn } from "cn";
-import { format, isValid, parse, parseISO } from "date-fns";
-
-export function formatDate(date: Date | string) {
-  if (!date) return null;
-  return `${format(date, "dd/MM/yyyy")}`;
-}
-
-export function formatDate2(date: Date | string) {
-  if (!date) return null;
-  return `${format(date, "y-M-dd")}`;
-}
-
-export function formatDate3(date: Date | string, wComma: boolean = true) {
-  if (!date) return null;
-  return `${format(date, `do LLL${wComma ? "," : ""} y`)}`;
-}
-
-export function formatTime(date: Date | string) {
-  if (!date) return null;
-  return `${format(date, "h:mm")}`;
-}
-
-export function formatTime2(time: string) {
-  if (!time) return null;
-
-  // parse the time string against a "today" anchor Date
-  const parsed = parse(time.trim(), "HH:mm", new Date());
-  if (!isValid(parsed)) return null;
-
-  return `${format(parsed, "h:mm a")}`;
-}
-
-export function formatTime3(date: Date | string) {
-  if (!date) return null;
-  return `${format(date, "h:mm a")}`;
-}
 
 export const getInitials = (name: string) =>
   name
@@ -51,40 +17,86 @@ export const formatNumber = (value: string) => {
   return new Intl.NumberFormat("en-US").format(Number(number));
 };
 
-export const formatDateForInput = (dateString: string) => {
-  if (!dateString) return "";
-  // If it's already exactly YYYY-MM-DD, return it as is
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString;
+// 1. Define a safe list of Tailwind colors (must be full strings so Tailwind doesn't purge them)
+const VENDOR_COLORS = [
+  "bg-pink-100 text-pink-700",
+  "bg-blue-100 text-blue-700",
+  "bg-orange-100 text-orange-700",
+  "bg-green-100 text-green-700",
+  "bg-purple-100 text-purple-700",
+  "bg-yellow-100 text-yellow-700",
+  "bg-teal-100 text-teal-700",
+  "bg-indigo-100 text-indigo-700",
+];
 
-  const parsed = parseISO(dateString);
-  return isValid(parsed) ? format(parsed, "yyyy-MM-dd") : "";
-};
-
-export const formatTimeForInput = (timeString: string) => {
-  if (!timeString) return "";
-  // If backend sends a simple time string like "14:30:00", just slice it
-  if (/^\d{2}:\d{2}(:\d{2})?$/.test(timeString)) {
-    return timeString.slice(0, 5);
+// 2. Create a hashing function
+export function getVendorColor(vendorName: string) {
+  let hash = 0;
+  for (let i = 0; i < vendorName.length; i++) {
+    // Simple string hash
+    hash = vendorName.charCodeAt(i) + ((hash << 5) - hash);
   }
 
-  const parsed = parseISO(timeString);
-  return isValid(parsed) ? format(parsed, "HH:mm") : "";
-};
-
-/**
- * Formats a time string that could be either a simple time (e.g., "14:30")
- * OR a full ISO string from the backend (e.g., "2026-12-08T13:56:00.000Z")
- */
-export function formatISOTimeStr(timeStr: string | null | undefined) {
-  if (!timeStr) return null;
-
-  // 1. Handle full ISO strings from the backend (contains 'T')
-  if (timeStr.includes("T")) {
-    const parsed = parseISO(timeStr);
-    return isValid(parsed) ? format(parsed, "h:mm a") : null;
-  }
-
-  // 2. Handle simple time strings from your form inputs (e.g., "14:30")
-  const parsed = parse(timeStr.trim(), "HH:mm", new Date());
-  return isValid(parsed) ? format(parsed, "h:mm a") : null;
+  // Use modulo to get a consistent index from the array
+  const index = Math.abs(hash) % VENDOR_COLORS.length;
+  return VENDOR_COLORS[index];
 }
+
+export const statusStyles: Partial<
+  Record<OrderStatus, { bgcolor: string; containerStyles: string }>
+> = {
+  NEW: {
+    bgcolor: "bg-orange-500",
+    containerStyles: "border-orange-500 bg-orange-500/5 text-orange-500",
+  },
+
+  RIDER_ACCEPTED: {
+    bgcolor: "bg-purple-500",
+    containerStyles: "border-purple-500 bg-purple-500/5 text-purple-500",
+  },
+
+  ACCEPTED: {
+    bgcolor: "bg-teal-500",
+    containerStyles: "border-teal-500 bg-teal-500/5 text-teal-500",
+  },
+
+  PICKUP: {
+    bgcolor: "bg-blue-500",
+    containerStyles: "border-blue-500 bg-blue-500/5 text-blue-500",
+  },
+
+  RIDER_OUTSIDE: {
+    bgcolor: "bg-indigo-500",
+    containerStyles: "border-indigo-500 bg-indigo-500/5 text-indigo-500",
+  },
+
+  ASSIGN_TO_RIDER: {
+    bgcolor: "bg-cyan-500",
+    containerStyles: "border-cyan-500 bg-cyan-500/5 text-cyan-500",
+  },
+
+  PICKUP_ORDER: {
+    bgcolor: "bg-slate-500",
+    containerStyles: "border-slate-500 bg-slate-500/5 text-slate-500",
+  },
+
+  READY: {
+    bgcolor: "bg-lime-500",
+    containerStyles: "border-lime-500 bg-lime-500/5 text-lime-600",
+  },
+
+  PREPARING: {
+    bgcolor: "bg-fuchsia-500",
+    containerStyles: "border-fuchsia-500 bg-fuchsia-500/5 text-fuchsia-600",
+  },
+
+  DELIVERED: {
+    bgcolor: "bg-green-500",
+    containerStyles: "border-green-500 bg-green-500/5 text-green-500",
+  },
+
+  CANCELLED: {
+    bgcolor: "bg-red-500",
+    containerStyles: "border-red-500 bg-red-500/5 text-red-500",
+  },
+};

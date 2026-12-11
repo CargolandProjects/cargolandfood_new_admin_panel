@@ -27,7 +27,8 @@ import { useVendorMenu } from "@/lib/hooks/queries/useVendor";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { MenuItem } from "@/lib/services/vendor.service";
 import MenuItemCombobox from "./MenuItemCombobox";
-import { formatDate2, formatNumber } from "@/lib/utils";
+import { formatDate2 } from "@/lib/utils/formatTime";
+import { formatNumber } from "@/lib/utils";
 import {
   useCreatePromo,
   useUpdatePromo,

@@ -10,8 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Promotion, PromotionItem } from "@/lib/services/promo.service";
-import { formatDate } from "@/lib/utils";
+import type { Promotion } from "@/lib/services/promo.service";
+import { formatDate } from "@/lib/utils/formatTime";
 import Link from "next/link";
 import { useState } from "react";
 

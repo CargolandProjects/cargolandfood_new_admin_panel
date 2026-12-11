@@ -1,0 +1,180 @@
+"use client";
+
+import React, { useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+// import {
+//   DropdownMenu,
+//   DropdownMenuContent,
+//   DropdownMenuItem,
+//   DropdownMenuTrigger,
+// } from "@/components/ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+import { MenuAction } from "../vendor/menu/VendorMenuPageContent";
+import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
+import TableError from "../vendor/VendorTableError";
+import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
+import { getVendorColor, statusStyles } from "@/lib/utils";
+import { ServiceCharges } from "@/lib/services/transaction.service";
+
+interface MenuTableProps {
+  data: ServiceCharges[];
+  isLoading?: boolean;
+  //   selectedId?: string | null;
+  isSuccess?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
+  //   setSelectedId?: (v: string | null) => void;
+  onAction?: (action: MenuAction, id: string) => void;
+}
+
+export default function ServiceChargeTable({
+  data,
+  isLoading,
+  isSuccess,
+  isError,
+  onRetry,
+}: MenuTableProps) {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const allSelected = data.length > 0 && selected.size === data.length;
+  const someSelected = selected.size > 0 && !allSelected;
+
+  const toggleAll = () => {
+    setSelected(
+      allSelected ? new Set() : new Set(data.map((i) => i.orderNumber)),
+    );
+  };
+
+  const toggleOne = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow className="border-b border-gray-100 bg-gray-100">
+          <TableHead className="w-12 pl-6">
+            <Checkbox
+              checked={allSelected}
+              indeterminate={someSelected}
+              onCheckedChange={toggleAll}
+              aria-label="Select all menu items"
+            />
+          </TableHead>
+          <TableHead className="py-3 text-xs font-medium text-gray-500">
+            ID
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
+            Vendor
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
+            Customer
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
+            Order Subtotal
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
+            Service Charge
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
+            Date and Time
+          </TableHead>
+
+          {/* <TableHead className="w-12 pr-6 text-right text-xs font-medium text-gray-500">
+            Actions
+          </TableHead> */}
+        </TableRow>
+      </TableHeader>
+
+      <TableBody>
+        {isLoading && <PushNotifTableSkeleton />}
+
+        {isError && (
+          <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
+        )}
+
+        {isSuccess && data.length === 0 && (
+          <TableRow className="hover:bg-transparent">
+            <TableCell
+              colSpan={6}
+              className="h-40 text-center text-sm text-gray-500"
+            >
+              No service charges data yet.
+            </TableCell>
+          </TableRow>
+        )}
+
+        {!isLoading &&
+          isSuccess &&
+          data.map((order) => {
+            const isSelected = selected.has(order.orderNumber);
+
+            return (
+              <React.Fragment key={order.orderNumber}>
+                <TableRow
+                  data-state={isSelected ? "selected" : undefined}
+                  className={` border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
+                >
+                  <TableCell
+                    className="pl-6 pt-5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleOne(order.orderNumber)}
+                      aria-label={`Select ${order.orderNumber}`}
+                    />
+                  </TableCell>
+                  <TableCell className="py-4 text-sm font-medium">
+                    {order.orderNumber}
+                  </TableCell>
+
+                  <TableCell className="py-4 font-medium">
+                    <span
+                      className={`${getVendorColor(order.vendorName)} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
+                    >
+                      {order.vendorName}
+                    </span>
+                  </TableCell>
+
+                  <TableCell className="py-4 text-sm font-medium">
+                    {order.userName}
+                  </TableCell>
+                  <TableCell className="py-4 text-sm font-medium text-neutral-500">
+                    ₦{Number(order.subtotal).toLocaleString()}
+                  </TableCell>
+                  <TableCell className="py-4 text-sm font-medium text-neutral-500">
+                    ₦{Number(order.serviceFee).toLocaleString()}
+                  </TableCell>
+                  <TableCell className="py-4 font-medium">
+                    {formatDate3(order.createdAt ?? "")}
+                    <p className="line-clamp-2 text-sm whitespace-normal truncate font-medium text-gray-400">
+                      {formatTime3(order.createdAt ?? "")}
+                    </p>
+                  </TableCell>
+                </TableRow>
+
+                {/* <PushNotifModal
+                  open={selectedId === notif.id}
+                  onOpenChange={handleSelect}
+                  notif={notif}
+                /> */}
+              </React.Fragment>
+            );
+          })}
+      </TableBody>
+    </Table>
+  );
+}

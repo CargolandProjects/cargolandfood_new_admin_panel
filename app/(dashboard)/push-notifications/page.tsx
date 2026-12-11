@@ -72,7 +72,7 @@ export default function PushNotificationsPage() {
     return pushNotifs;
   }, [pushNotifs, activeTab]);
 
-  // 2. Scroll to top when page changes
+  // 1. Scroll to top when page changes
   useEffect(() => {
     // Skip the first render so it doesn't auto-scroll when the page first loads
     if (isFirstRender.current) {

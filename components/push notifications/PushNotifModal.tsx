@@ -2,7 +2,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
@@ -13,8 +12,7 @@ import {
 import { campaignStatus, campaignType } from "./PushNotificationsTable";
 import { Separator } from "../ui/separator";
 import Image from "next/image";
-import { formatDate3, formatTime3 } from "@/lib/utils";
-import { Button } from "../ui/button";
+import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
 
 export const campaignTypTitle: Record<CampaignTypeEnum, { title: string }> = {
   GeneralCampaign: { title: "General Campaign" },
@@ -218,7 +216,7 @@ const PushNotifModal = ({
           </div>
         </div>
 
-        <DialogFooter className="mt-5 px-6 flex justify-between bg-transparent">
+        <div className="mt-5 px-6 flex justify-end">
           {/* <Button
             variant="outline"
             className="h-fit py-2! px-3.5 rounded-md border-muted"
@@ -229,7 +227,7 @@ const PushNotifModal = ({
           <DialogClose className="self-end h-auto px-3 py-2.5 rounded-[4px] bg-primary text-white">
             Close
           </DialogClose>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );

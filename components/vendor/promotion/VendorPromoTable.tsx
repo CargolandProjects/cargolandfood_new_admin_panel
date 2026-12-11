@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDate3, formatTime2 } from "@/lib/utils";
+import { formatDate3, formatTime2 } from "@/lib/utils/formatTime";
 import Image from "next/image";
 import { MenuAction } from "../menu/VendorMenuPageContent";
 import MenuRowSkeleton from "../menu/MenuRowSkeleton";
@@ -42,17 +42,6 @@ interface VendorPromoTableProps {
   setSelectedId: (v: string | null) => void;
   onAction?: (action: MenuAction, promo: Promotion) => void;
 }
-
-const statusStyles = {
-  ACTIVE: {
-    indicator: "bg-emerald-500 ",
-    styles: "bg-emerald-50 text-emerald-500",
-  },
-  INACTIVE: {
-    indicator: "bg-gray-500",
-    styles: "bg-gray-100 text-gray-500",
-  },
-};
 
 export default function VendorPromoTable({
   items,
