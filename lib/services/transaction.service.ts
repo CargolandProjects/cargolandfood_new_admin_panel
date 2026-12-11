@@ -22,12 +22,12 @@ export type OrderStatus =
   | "PICKUP" // completed for pickup
   | "DELIVERED"
   | "CANCELLED";
-  
+
 interface TransactionStats {
   totalOrder: number;
   totalOrderCompleted: number;
   totalOrderCancelled: number;
-  totalVendorPayout: number;
+  totalVendorPayout: string;
   totalVendorPendingPayout: number;
   totalServiceCharge: string;
   totalServiceChargesCollected: number;

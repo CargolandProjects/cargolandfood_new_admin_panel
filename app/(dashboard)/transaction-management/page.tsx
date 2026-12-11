@@ -172,31 +172,36 @@ export default function TransactionManagementPage() {
             <StatCard
               title="Total orders generated"
               loading={isStatsLoading}
-              value={String(stats?.totalOrder)}
+              value={String(stats?.totalOrder ?? 0)}
+              footerLabel={`${stats?.totalOrderCompleted.toLocaleString() ?? "0"} completed - ${stats?.totalOrderCancelled.toLocaleString() ?? "0"} cancelled`}
               color="text-green-500"
             />
             <StatCard
               title="Total vendor payouts"
               loading={isStatsLoading}
-              value={`₦${stats?.totalVendorPayout.toLocaleString()}`}
+              value={`₦${Number(stats?.totalVendorPayout ?? "0").toLocaleString()}`}
+              footerLabel={`₦${stats?.totalVendorPendingPayout.toLocaleString() ?? "0"} still pending`}
               color="text-green-500"
             />
             <StatCard
               title="Total services charges"
               loading={isStatsLoading}
-              value={`₦${Number(stats?.totalServiceCharge).toLocaleString() ?? "0"}`}
+              value={`₦${Number(stats?.totalServiceCharge ?? "0").toLocaleString()}`}
+              footerLabel={`Collected on ${stats?.totalServiceChargesCollected.toLocaleString() ?? "0"} completed`}
               color="text-green-500"
             />
             <StatCard
               title="Total discounts spent"
               loading={isStatsLoading}
-              value={`₦${Number(stats?.totalDiscountSpent).toLocaleString()}`}
+              value={`₦${Number(stats?.totalDiscountSpent ?? "0").toLocaleString()}`}
+              footerLabel={`Applied to ${stats?.totalAppliedDiscount.toLocaleString() ?? "0"} completed order`}
               color="text-green-500"
             />
             <StatCard
               title="Total free delivery expenses"
               loading={isStatsLoading}
-              value={`₦${Number(stats?.totalFreeDelivery).toLocaleString()}`}
+              value={`₦${Number(stats?.totalFreeDelivery ?? "0").toLocaleString()}`}
+              footerLabel={`Across ${stats?.totalFreeDeliveryAcrossOrders.toLocaleString() ?? "0"} completed orders`}
               color="text-green-500"
             />
           </div>
