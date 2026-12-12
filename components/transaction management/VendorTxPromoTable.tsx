@@ -254,7 +254,6 @@ export default function VendorTxPromoTable({
                       onCheckedChange={() =>
                         handleToggleStatus(vendor.id, promo.id, promo.status)
                       }
-                      className="data-checked:bg-green-400"
                       aria-label={`Toggle promo`}
                     />
                   </TableCell>
