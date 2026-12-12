@@ -43,7 +43,15 @@ export const useUpdatePromo = () => {
   });
 };
 
-export const useTogglePromoStatus = () => {
+export const useTogglePromoStatus = ({
+  page,
+  limit,
+  search,
+}: {
+  page?: number;
+  limit?: number;
+  search?: string;
+} = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["toggle-promo"],
@@ -58,6 +66,10 @@ export const useTogglePromoStatus = () => {
       await queryClient.cancelQueries({
         queryKey: ["vendor-promos", vendorId],
       });
+
+      await queryClient.cancelQueries({
+        queryKey: ["vendor-promo-data", page, limit, search],
+      });
     },
 
     onSuccess: (res, { vendorId }) => {
@@ -66,8 +78,14 @@ export const useTogglePromoStatus = () => {
         queryKey: ["vendor-promos", vendorId],
         refetchType: "none",
       });
+
       queryClient.removeQueries({
         queryKey: ["active-promo-vendors"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["vendor-promos", vendorId],
+        refetchType: "none",
       });
     },
 
@@ -76,6 +94,9 @@ export const useTogglePromoStatus = () => {
       if (queryClient.isMutating({ mutationKey: ["toggle-promo"] }) > 1) return;
 
       queryClient.refetchQueries({ queryKey: ["vendor-promos", vendorId] });
+      queryClient.refetchQueries({
+        queryKey: ["vendor-promo-data", page, limit, search],
+      });
     },
 
     onError: (res, { currentStatus }) => {

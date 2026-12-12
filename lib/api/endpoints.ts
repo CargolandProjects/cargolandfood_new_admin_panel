@@ -52,11 +52,12 @@ export const API_ROUTES = {
     allNotifications: "/campaigns/get-all-push-notifications",
     createpushhNotif: "/campaigns/create-push-notification",
     campaignStats: "/campaigns/get-campaign-stats-notifications",
-    vendorDiscountsStats: "/campaigns/get-vendor-promo-dashboard-stats",
   },
   transactions: {
     transactionStats: "/campaigns/get-transaction-stats",
     allTransactions: "/campaigns/get-transaction-management",
+    vendorPromoStats: "/campaigns/get-vendor-promo-dashboard-stats",
+    vendorPromoData: "/campaigns/get-active-vendor-promotions",
   },
   zone: {
     getAllZones: "/zones",

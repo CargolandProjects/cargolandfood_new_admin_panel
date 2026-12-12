@@ -24,10 +24,22 @@ export const useAllTransactions = (
   });
 };
 
-export const useVendorDiscountsStats = () => {
+export const useVendorPromoStats = () => {
   return useQuery({
     queryKey: ["vendor-promo-stats"],
-    queryFn: transaction.getVendorDiscountsStats,
+    queryFn: transaction.getVendorPromoStats,
+    select: (res) => res.data,
+  });
+};
+
+export const useVendorData = (
+  page: number = 1,
+  limit: number = 10,
+  search: string,
+) => {
+  return useQuery({
+    queryKey: ["vendor-promo-data", page, limit, search],
+    queryFn: () => transaction.getVendorPromoData(page, limit, search),
     select: (res) => res.data,
   });
 };

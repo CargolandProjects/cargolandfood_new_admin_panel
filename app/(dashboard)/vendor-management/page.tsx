@@ -46,6 +46,7 @@ export default function VendorManagementPage() {
   const onRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}`);
   };
+  
   const onAction = (action: VendorAction, vendorId: string) => {
     if (action === "view") router.push(`/vendor-management/${vendorId}`);
     if (action === "createMenu")

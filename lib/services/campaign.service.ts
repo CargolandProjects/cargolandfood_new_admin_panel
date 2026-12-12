@@ -79,10 +79,13 @@ export const campaign = {
   },
 
   async getAllNotifications(page: number, limit: number) {
-    const params = `page=${page}&limit=${limit}`;
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
 
     const res = await apiCall<AllPushNotifsRes>(
-      `${API_ROUTES.campaigns.allNotifications}?${params}`,
+      `${API_ROUTES.campaigns.allNotifications}?${params.toString()}`,
     );
     return res;
   },

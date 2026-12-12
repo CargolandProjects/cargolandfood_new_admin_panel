@@ -2,12 +2,6 @@
 
 import React, { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -18,25 +12,74 @@ import {
 } from "@/components/ui/table";
 
 import { MenuAction } from "../vendor/menu/VendorMenuPageContent";
-
 import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
-import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
 import { getVendorColor, statusStyles } from "@/lib/utils";
 import { OrdersGenerated } from "@/lib/services/transaction.service";
-import { formatStatusLabel } from "./TransactionManagment";  
+import { formatStatusLabel } from "./TransactionManagment";
+import { Skeleton } from "../ui/skeleton"; // <-- Import Skeleton
 
 interface MenuTableProps {
   data: OrdersGenerated[];
   activeTab: string;
   isLoading?: boolean;
-  //   selectedId?: string | null;
   isSuccess?: boolean;
   isError?: boolean;
   onRetry?: () => void;
-  //   setSelectedId?: (v: string | null) => void;
   onAction?: (action: MenuAction, id: string) => void;
 }
+
+// Replicating the exact same local skeleton pattern
+const TableLoadingSkeleton = () => {
+  return (
+    <>
+      {Array.from({ length: 5 }).map((_, index) => (
+        <TableRow key={index} className="border-b border-gray-50 align-top">
+          {/* 1. Checkbox */}
+          <TableCell className="pl-6 pt-5">
+            <Skeleton className="h-4 w-4 rounded-sm" />
+          </TableCell>
+
+          {/* 2. ID */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-16 rounded-md" />
+          </TableCell>
+
+          {/* 3. Vendor (Pill shape) */}
+          <TableCell className="py-4">
+            <Skeleton className="h-6 w-24 rounded-[4px]" />
+          </TableCell>
+
+          {/* 4. Customer */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-28 rounded-md" />
+          </TableCell>
+
+          {/* 5. Items */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-8 rounded-md" />
+          </TableCell>
+
+          {/* 6. Order Values */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-20 rounded-md" />
+          </TableCell>
+
+          {/* 7. Date and Time (Two lines) */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-24 rounded-md" />
+            <Skeleton className="h-3 w-16 rounded-md mt-1.5" />
+          </TableCell>
+
+          {/* 8. Status (Pill shape) */}
+          <TableCell className="py-4">
+            <Skeleton className="h-6 w-20 rounded-[4px]" />
+          </TableCell>
+        </TableRow>
+      ))}
+    </>
+  );
+};
 
 export default function OrdersGeneratedTable({
   data,
@@ -98,14 +141,12 @@ export default function OrdersGeneratedTable({
           <TableHead className="text-xs font-medium text-gray-500">
             Status
           </TableHead>
-          {/* <TableHead className="w-12 pr-6 text-right text-xs font-medium text-gray-500">
-            Actions
-          </TableHead> */}
         </TableRow>
       </TableHeader>
 
       <TableBody>
-        {isLoading && <PushNotifTableSkeleton />}
+        {/* Use the local skeleton here */}
+        {isLoading && <TableLoadingSkeleton />}
 
         {isError && (
           <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
@@ -114,10 +155,12 @@ export default function OrdersGeneratedTable({
         {isSuccess && data.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell
-              colSpan={7}
+              colSpan={9}
               className="h-40 text-center text-sm text-gray-500"
             >
-              {activeTab ? `No ${formatStatusLabel(activeTab)} orders` : "No orders generated data yet."}
+              {activeTab
+                ? `No ${formatStatusLabel(activeTab)} orders`
+                : "No orders generated data yet."}
             </TableCell>
           </TableRow>
         )}
@@ -182,12 +225,6 @@ export default function OrdersGeneratedTable({
                     </span>
                   </TableCell>
                 </TableRow>
-
-                {/* <PushNotifModal
-                  open={selectedId === notif.id}
-                  onOpenChange={handleSelect}
-                  notif={notif}
-                /> */}
               </React.Fragment>
             );
           })}

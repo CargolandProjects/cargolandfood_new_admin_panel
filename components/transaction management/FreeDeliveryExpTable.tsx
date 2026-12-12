@@ -2,12 +2,6 @@
 
 import React, { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -20,20 +14,65 @@ import {
 import { MenuAction } from "../vendor/menu/VendorMenuPageContent";
 import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
-import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
 import { getVendorColor } from "@/lib/utils";
 import { FreeDeliveryExpenses } from "@/lib/services/transaction.service";
+import { Skeleton } from "../ui/skeleton"; // <-- Import Skeleton
 
 interface MenuTableProps {
   data: FreeDeliveryExpenses[];
   isLoading?: boolean;
-  //   selectedId?: string | null;
   isSuccess?: boolean;
   isError?: boolean;
   onRetry?: () => void;
-  //   setSelectedId?: (v: string | null) => void;
   onAction?: (action: MenuAction, id: string) => void;
 }
+
+// Local skeleton component
+const TableLoadingSkeleton = () => {
+  return (
+    <>
+      {Array.from({ length: 5 }).map((_, index) => (
+        <TableRow key={index} className="border-b border-gray-50 align-top">
+          {/* 1. Checkbox */}
+          <TableCell className="pl-6 pt-5">
+            <Skeleton className="h-4 w-4 rounded-sm" />
+          </TableCell>
+
+          {/* 2. ID */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-16 rounded-md" />
+          </TableCell>
+
+          {/* 3. Vendor (Pill shape) */}
+          <TableCell className="py-4">
+            <Skeleton className="h-6 w-24 rounded-[4px]" />
+          </TableCell>
+
+          {/* 4. Delivery Zone */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-20 rounded-md" />
+          </TableCell>
+
+          {/* 5. Order Subtotal */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-20 rounded-md" />
+          </TableCell>
+
+          {/* 6. Delivery Fee Waived */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-16 rounded-md" />
+          </TableCell>
+
+          {/* 7. Date and Time (Two lines) */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-24 rounded-md" />
+            <Skeleton className="h-3 w-16 rounded-md mt-1.5" />
+          </TableCell>
+        </TableRow>
+      ))}
+    </>
+  );
+};
 
 export default function FreeDeliveryExpTable({
   data,
@@ -91,15 +130,12 @@ export default function FreeDeliveryExpTable({
           <TableHead className="text-xs font-medium text-gray-500">
             Date and Time
           </TableHead>
-
-          {/* <TableHead className="w-12 pr-6 text-right text-xs font-medium text-gray-500">
-            Actions
-          </TableHead> */}
         </TableRow>
       </TableHeader>
 
       <TableBody>
-        {isLoading && <PushNotifTableSkeleton />}
+        {/* Use the local skeleton here */}
+        {isLoading && <TableLoadingSkeleton />}
 
         {isError && (
           <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
@@ -108,7 +144,7 @@ export default function FreeDeliveryExpTable({
         {isSuccess && data.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell
-              colSpan={8}
+              colSpan={7} // Note: Updated to 7 to match your actual column count
               className="h-40 text-center text-sm text-gray-500"
             >
               No free delivery expense data yet.
@@ -165,12 +201,6 @@ export default function FreeDeliveryExpTable({
                     </p>
                   </TableCell>
                 </TableRow>
-
-                {/* <PushNotifModal
-                  open={selectedId === notif.id}
-                  onOpenChange={handleSelect}
-                  notif={notif}
-                /> */}
               </React.Fragment>
             );
           })}
