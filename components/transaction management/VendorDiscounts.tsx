@@ -6,9 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { TransactionFilter } from "@/lib/services/transaction.service";
 import {
   useAllTransactions,
-  useTransactionStats,
+  useVendorData,
 } from "@/lib/hooks/queries/useTransactions";
-import { useVendorDiscountsStats } from "@/lib/hooks/queries/useTransactions";
+import { useVendorPromoStats } from "@/lib/hooks/queries/useTransactions";
+import VendorTxPromoTable from "./VendorTxPromoTable";
+import { useRouter } from "next/navigation";
 
 // Helper to make the enums look nice (e.g., "PICKUP_ORDER" -> "Pickup Order")
 export const formatStatusLabel = (status: string) => {
@@ -18,21 +20,24 @@ export const formatStatusLabel = (status: string) => {
     .join(" ");
 };
 
+const limit = 10;
+
 const VendorDiscounts = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [txType, setTxType] = useState<TransactionFilter>("orders_generated");
-  const { data: stats, isLoading: isStatsLoading } = useVendorDiscountsStats();
-  const { data, isLoading, isSuccess, isError, refetch } = useAllTransactions(
-    txType,
+  const { data: stats, isLoading: isStatsLoading } = useVendorPromoStats();
+  const { data, isLoading, isSuccess, isError, refetch } = useVendorData(
     currentPage,
+    limit,
+    searchQuery,
   );
 
   const tableRef = useRef<HTMLDivElement>(null);
   const isFirstRender = useRef(true);
+  const router = useRouter();
 
-  const txData = data?.data ?? [];
-  const totalPages = data?.meta?.totalPages ?? 1;
+  const promoData = data?.data ?? [];
+  const totalPages = data?.pagination?.totalPages ?? 1;
 
   // 1. Scroll to top when page changes
   useEffect(() => {
@@ -47,6 +52,12 @@ const VendorDiscounts = () => {
       tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [currentPage]);
+
+  const onRowClick = (vendorId: string) => {
+    router.push(`/vendor-management/${vendorId}/promotion`);
+  };
+
+  const queryData = { currentPage, limit, searchQuery };
 
   return (
     <div className="mt-5.5">
@@ -109,15 +120,15 @@ const VendorDiscounts = () => {
 
         {/* Table */}
         <div>
-          {/* <OrdersGeneratedTable
-              data={filteredTxData as OrdersGenerated[]} // Pass the filtered data here!
-              isLoading={isLoading}
-              isSuccess={isSuccess}
-              isError={isError}
-              onRetry={refetch}
-              activeTab={activeTab}
-            />
-         */}
+          <VendorTxPromoTable
+            data={promoData}
+            queryData={queryData}
+            isLoading={isLoading}
+            isSuccess={isSuccess}
+            isError={isError}
+            onRetry={refetch}
+            onRowClick={onRowClick}
+          />
 
           {isSuccess && totalPages > 1 && (
             <div className="px-4 py-3">

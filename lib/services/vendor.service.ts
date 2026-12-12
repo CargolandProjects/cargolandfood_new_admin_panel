@@ -295,13 +295,18 @@ export const vendor = {
     status?: string,
     zoneId?: string,
   ) {
-    const searchParams = search ? `&search=${search}` : "";
-    const statusParams = status ? `&status=${status}` : "";
-    const zoneIdParams = zoneId ? `&zoneId=${zoneId}` : "";
-    const params = `page=${page}&limit=${limit}${searchParams}${statusParams}${zoneIdParams}`;
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    // 2. Conditionally append optional params
+    if (search) params.append("search", search);
+    if (status) params.append("status", status);
+    if (zoneId) params.append("zoneId", zoneId);
 
     const res = await apiCall<VendorListRes>(
-      `${API_ROUTES.vendor.getVendors}?${params}`,
+      `${API_ROUTES.vendor.getVendors}?${params.toString()}`,
       {
         method: "GET",
       },

@@ -69,7 +69,7 @@ export default function PromoTable({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+          "inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium",
           active
             ? "bg-emerald-50 text-emerald-700"
             : "bg-gray-100 text-gray-600",
@@ -77,8 +77,8 @@ export default function PromoTable({
       >
         <span
           className={cn(
-            "h-1.5 w-1.5 rounded-full",
-            active ? "bg-emerald-500" : "bg-gray-400",
+            "size-2 rounded-full",
+            active ? "bg-emerald-600" : "bg-gray-400",
           )}
         />
         {active ? "Active" : "Inactive"}
@@ -112,10 +112,10 @@ export default function PromoTable({
           </TableHead>
 
           <TableHead className="text-xs font-medium text-gray-500">
-            Rating
+            Status
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
-            Status
+            Rating
           </TableHead>
           <TableHead className="w-12 pr-6 text-right text-xs font-medium text-gray-500">
             Action

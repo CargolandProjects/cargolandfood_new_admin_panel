@@ -1,5 +1,7 @@
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
+import { Pagination } from "./campaign.service";
+import { PromotionStatus } from "./promo.service";
 import { ApiResponse, PaginatedRes, PaginationMeta } from "./vendor.service";
 
 export type TransactionFilter =
@@ -108,6 +110,49 @@ export type AnyTransactionData =
   | DiscountsSpent[]
   | FreeDeliveryExpenses[];
 
+export interface PromotionItem {
+  id: string;
+  menuItemId: string;
+}
+
+// 2. The promotion object
+export interface VendorPromotion {
+  id: string;
+  isDiscount: boolean;
+  percentageValue: number;
+  status: PromotionStatus;
+  startDate: string;
+  endDate: string;
+  activatedAt: string;
+  items: PromotionItem[];
+}
+
+// 3. The main Vendor object
+export interface ActivePromoVendor {
+  id: string;
+  firstName: string;
+  lastName: string;
+  mobileNumber: string;
+  businessCategory: string;
+  businessAddress: string;
+  businessName: string;
+  profileImg: string;
+  businessEmail: string;
+  zoneId: string;
+  isActive: boolean;
+  createdAt: string; // ISO Date String
+  promotions: VendorPromotion[];
+  ratings: number;
+  totalReviews: number;
+}
+
+type VendorPromoDataRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: ActivePromoVendor[];
+  pagination: Pagination
+}>;
+
 type TransactionsDataRes = ApiResponse<{
   status: string;
   message: string;
@@ -133,19 +178,39 @@ export const transaction = {
     limit: number,
     type: TransactionFilter,
   ) {
-    const params = `page=${page}&limit=${limit}&type=${type}`;
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (type) params.append("type", type);
 
     const res = await apiCall<TransactionsDataRes>(
-      `${API_ROUTES.transactions.allTransactions}?${params}`,
+      `${API_ROUTES.transactions.allTransactions}?${params.toString()}`,
     );
 
     return res;
   },
 
-  async getVendorDiscountsStats() {
+  async getVendorPromoStats() {
     const res = await apiCall<ApiResponse<VendorPromoStats>>(
-      API_ROUTES.campaigns.vendorDiscountsStats,
+      API_ROUTES.transactions.vendorPromoStats,
     );
+    return res;
+  },
+
+  async getVendorPromoData(page: number, limit: number, search: string) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+
+    const res = await apiCall<VendorPromoDataRes>(
+      `${API_ROUTES.transactions.vendorPromoData}?${params.toString()}`,
+    );
+
     return res;
   },
 };

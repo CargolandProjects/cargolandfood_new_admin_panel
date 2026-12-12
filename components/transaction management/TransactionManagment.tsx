@@ -114,7 +114,7 @@ const TransactionManagment = () => {
   return (
     <div className="mt-5.5">
       {/* Stat cards mapped to dynamic data */}
-      <div className="mb-10 grid md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+      <div className="mb-10 grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
         <StatCard
           title="Total orders generated"
           loading={isStatsLoading}
