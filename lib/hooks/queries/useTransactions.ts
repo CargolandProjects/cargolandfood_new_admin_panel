@@ -23,3 +23,11 @@ export const useAllTransactions = (
     select: (res) => res.data,
   });
 };
+
+export const useVendorDiscountsStats = () => {
+  return useQuery({
+    queryKey: ["vendor-promo-stats"],
+    queryFn: transaction.getVendorDiscountsStats,
+    select: (res) => res.data,
+  });
+};

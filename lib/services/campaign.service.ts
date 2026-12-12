@@ -20,8 +20,8 @@ interface CampaignVendors {
   businessCategory: string;
   cuisineType: string;
   createdAt: string;
-  totalReviews: number
-  averageRating: number
+  totalReviews: number;
+  averageRating: number;
 }
 
 export type CampaignTypeEnum = "GeneralCampaign" | "VendorMenuPromotion";
