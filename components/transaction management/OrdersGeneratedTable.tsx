@@ -24,7 +24,7 @@ import TableError from "../vendor/VendorTableError";
 import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
 import { getVendorColor, statusStyles } from "@/lib/utils";
 import { OrdersGenerated } from "@/lib/services/transaction.service";
-import { formatStatusLabel } from "@/app/(dashboard)/transaction-management/page";
+import { formatStatusLabel } from "./TransactionManagment";  
 
 interface MenuTableProps {
   data: OrdersGenerated[];

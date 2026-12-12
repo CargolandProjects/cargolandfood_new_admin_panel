@@ -115,6 +115,11 @@ type TransactionsDataRes = ApiResponse<{
   meta: PaginationMeta;
 }>;
 
+type VendorPromoStats = {
+  totalActivePromo: number;
+  averagePromoPercent: number;
+};
+
 export const transaction = {
   async getTransactionStats() {
     const res = await apiCall<ApiResponse<TransactionStats>>(
@@ -134,6 +139,13 @@ export const transaction = {
       `${API_ROUTES.transactions.allTransactions}?${params}`,
     );
 
+    return res;
+  },
+
+  async getVendorDiscountsStats() {
+    const res = await apiCall<ApiResponse<VendorPromoStats>>(
+      API_ROUTES.campaigns.vendorDiscountsStats,
+    );
     return res;
   },
 };
