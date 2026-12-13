@@ -150,7 +150,7 @@ type VendorPromoDataRes = ApiResponse<{
   status: string;
   message: string;
   data: ActivePromoVendor[];
-  pagination: Pagination
+  pagination: Pagination;
 }>;
 
 type TransactionsDataRes = ApiResponse<{
@@ -164,6 +164,70 @@ type VendorPromoStats = {
   totalActivePromo: number;
   averagePromoPercent: number;
 };
+
+export type TrendType = "UP" | "DOWN" | "UNCHANGED";
+
+// 1. Define the Metric shapes for the Summary
+export interface MetricWithChange {
+  value: number;
+  change: number | null;
+  trend: TrendType | null;
+}
+
+export interface MetricWithChangeType extends MetricWithChange {
+  changeType: string; // e.g., "PERCENTAGE_POINTS"
+}
+
+export interface AnalyticsSummary {
+  completedOrderValue: MetricWithChange;
+  averageOrderValue: MetricWithChange;
+  cancellationRate: MetricWithChangeType;
+  discountRate: MetricWithChangeType;
+}
+
+// 2. Define the Chart Data shapes
+export interface OrderValueChartData {
+  date: string; // YYYY-MM-DD
+  discounts: number;
+  paidByCustomers: number;
+}
+
+export interface IncentiveSpendChartData {
+  date: string; // YYYY-MM-DD
+  discounts: number;
+  freeDelivery: number;
+}
+
+// 3. Define the Vendor Performance shapes
+export interface VendorPerformanceData {
+  vendorId: string;
+  vendorName: string;
+  orders: number;
+  completedOrders: number;
+  orderValue: number;
+  cancelRate: number;
+  discountRate: number;
+  freeDelivery: number;
+}
+
+export interface VendorPerformance {
+  data: VendorPerformanceData[];
+  pagination: Pagination;
+}
+
+// 4. The main Analytics Response Interface
+export interface AnalyticsData {
+  summary: AnalyticsSummary;
+  orderValueChart: OrderValueChartData[];
+  incentiveSpendChart: IncentiveSpendChartData[];
+  vendorPerformance: VendorPerformance;
+}
+
+type AnalyticsDataRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: AnalyticsData;
+}>;
 
 export const transaction = {
   async getTransactionStats() {
@@ -209,6 +273,38 @@ export const transaction = {
 
     const res = await apiCall<VendorPromoDataRes>(
       `${API_ROUTES.transactions.vendorPromoData}?${params.toString()}`,
+    );
+
+    return res;
+  },
+
+  async getAnalyticsData({
+    page,
+    limit,
+    date,
+    year,
+    month,
+    day,
+  }: {
+    page: number;
+    limit: number;
+    day?: string;
+    month?: string;
+    year?: string;
+    date?: string;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (day) params.append("search", day);
+    if (month) params.append("search", month);
+    if (year) params.append("search", year);
+    if (date) params.append("search", date);
+
+    const res = await apiCall<AnalyticsDataRes>(
+      `${API_ROUTES.transactions.analyticsData}?${params.toString()}`,
     );
 
     return res;

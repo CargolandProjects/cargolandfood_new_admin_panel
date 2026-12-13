@@ -58,6 +58,7 @@ export const API_ROUTES = {
     allTransactions: "/campaigns/get-transaction-management",
     vendorPromoStats: "/campaigns/get-vendor-promo-dashboard-stats",
     vendorPromoData: "/campaigns/get-active-vendor-promotions",
+    analyticsData: "/campaigns/get-vendor-analytics-dashboard",
   },
   zone: {
     getAllZones: "/zones",
