@@ -1,27 +1,24 @@
 "use client";
 
+import TransactionAnalytics from "@/components/transaction management/TransactionAnalytics";
 import TransactionManagment from "@/components/transaction management/TransactionManagment";
 import VendorDiscounts from "@/components/transaction management/VendorDiscounts";
 import { motion } from "motion/react";
 import { useState } from "react";
 
 const tabs = [
-  { id: "analytic", label: "Analytic" },
+  { id: "analytics", label: "Analytics" },
   { id: "transaction-management", label: "Transaction Management" },
   { id: "vendor-discounts", label: "Vendor Discounts" },
 ] as const;
 
 type Tab = (typeof tabs)[number];
 
-
-
-
-
 export default function TransactionManagementPage() {
   const [activeView, setActiveView] = useState<Tab["id"]>(
     "transaction-management",
   );
- 
+
   return (
     <div>
       <div className="flex w-full border-b border-gray-200">
@@ -54,14 +51,11 @@ export default function TransactionManagementPage() {
         </div>
       </div>
 
-      {activeView === "transaction-management" && (
-       <TransactionManagment />
-      )}
-      
-      {activeView === "vendor-discounts" && (
-       <VendorDiscounts />
-      )}
-      
+      {activeView === "transaction-management" && <TransactionManagment />}
+
+      {activeView === "vendor-discounts" && <VendorDiscounts />}
+
+      {activeView === "analytics" && <TransactionAnalytics />}
     </div>
   );
 }

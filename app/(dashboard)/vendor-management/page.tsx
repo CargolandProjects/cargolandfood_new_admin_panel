@@ -51,8 +51,8 @@ export default function VendorManagementPage() {
     if (action === "view") router.push(`/vendor-management/${vendorId}`);
     if (action === "createMenu")
       router.push(`/vendor-management/${vendorId}/menu/create-menu`);
-    if (action === "delete") {
-    }
+    // if (action === "delete") {
+    // }
   };
 
   return (
@@ -65,7 +65,6 @@ export default function VendorManagementPage() {
           value={String(stats?.totalVendor ?? 0)}
           subtext={"Vendors"}
           trend={`+${0}%`}
-          color="text-green-500"
           footerLabel="Total Size"
         />
         <StatCard
@@ -74,7 +73,6 @@ export default function VendorManagementPage() {
           value={String(stats?.totalActiveVendor ?? 0)}
           subtext={"Active"}
           trend={`+${0}%`}
-          color="text-green-500"
           footerLabel="Joined this month"
         />
         <StatCard
@@ -83,7 +81,6 @@ export default function VendorManagementPage() {
           value={String(stats?.pendingVendor ?? 0)}
           subtext={"Pending"}
           trend={`+${0}`}
-          color="text-green-500"
           footerLabel="Total Size"
         />
         <StatCard
@@ -92,7 +89,6 @@ export default function VendorManagementPage() {
           value={formatIncome(dashboard?.stats?.totalIncome.amount ?? 0)}
           subtext={dashboard?.stats?.totalIncome.label ?? ""}
           trend={`+${dashboard?.stats?.totalIncome.change ?? 0}%`}
-          color="text-green-500"
           footerLabel="Total Size"
         />
       </div>

@@ -6,8 +6,9 @@ interface StatCardProps {
   value: string;
   subtext?: string;
   trend?: string;
-  color: string;
+  color?: string;
   footerLabel?: string;
+  footerColor?: string;
   loading?: boolean;
 }
 
@@ -18,6 +19,7 @@ export default function StatCard({
   trend,
   color,
   footerLabel,
+  footerColor = "text-[#666666]",
   loading = false,
 }: StatCardProps) {
   return (
@@ -43,7 +45,7 @@ export default function StatCard({
       {/* FOOTER SECTION */}
       <div className="px-6 py-4 flex justify-between items-center mt-auto">
         {footerLabel && (
-          <span className="text-[14px] text-[#666666] font-medium">
+          <span className={`text-[14px] ${footerColor} font-medium`}>
             {footerLabel} {/* Changed from "Total Size" to dynamic prop */}
           </span>
         )}
