@@ -280,7 +280,7 @@ export const transaction = {
 
   async getAnalyticsData({
     page,
-    limit,
+    limit,  
     date,
     year,
     month,
@@ -298,10 +298,10 @@ export const transaction = {
       limit: String(limit),
     });
 
-    if (day) params.append("search", day);
-    if (month) params.append("search", month);
-    if (year) params.append("search", year);
-    if (date) params.append("search", date);
+    if (day) params.append("day", day);
+    if (month) params.append("month", month);
+    if (year) params.append("year", year);
+    if (date) params.append("date", date);
 
     const res = await apiCall<AnalyticsDataRes>(
       `${API_ROUTES.transactions.analyticsData}?${params.toString()}`,
