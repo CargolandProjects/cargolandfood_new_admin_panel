@@ -2,12 +2,8 @@ import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { Button } from "../ui/button";
 import Pagination from "../vendor/Pagination";
 import StatCard from "../dashboard/StatCard";
-import { useEffect, useRef, useState } from "react";
-import { TransactionFilter } from "@/lib/services/transaction.service";
-import {
-  useAllTransactions,
-  useVendorData,
-} from "@/lib/hooks/queries/useTransactions";
+import { useRef, useState } from "react";
+import { useVendorData } from "@/lib/hooks/queries/useTransactions";
 import { useVendorPromoStats } from "@/lib/hooks/queries/useTransactions";
 import VendorTxPromoTable from "./VendorTxPromoTable";
 import { useRouter } from "next/navigation";
@@ -26,32 +22,19 @@ const VendorDiscounts = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const { data: stats, isLoading: isStatsLoading } = useVendorPromoStats();
-  const { data, isLoading, isSuccess, isError, refetch } = useVendorData(
-    currentPage,
-    limit,
-    searchQuery,
-  );
+  const { data, isLoading, isSuccess, isError, refetch, isFetching } =
+    useVendorData(currentPage, limit, searchQuery);
 
   const tableRef = useRef<HTMLDivElement>(null);
-  const isFirstRender = useRef(true);
   const router = useRouter();
 
   const promoData = data?.data ?? [];
   const totalPages = data?.pagination?.totalPages ?? 1;
 
-  // 1. Scroll to top when page changes
-  useEffect(() => {
-    // Skip the first render so it doesn't auto-scroll when the page first loads
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    // Smoothly scroll to the table
-    if (tableRef.current) {
-      tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [currentPage]);
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const onRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}/promotion`);
@@ -119,7 +102,11 @@ const VendorDiscounts = () => {
         </div>
 
         {/* Table */}
-        <div>
+        <div
+          className={
+            isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+          }
+        >
           <VendorTxPromoTable
             data={promoData}
             queryData={queryData}
@@ -135,7 +122,8 @@ const VendorDiscounts = () => {
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
-                onPageChange={setCurrentPage}
+                isFetching={isFetching}
+                onPageChange={handlePageChange}
               />
             </div>
           )}

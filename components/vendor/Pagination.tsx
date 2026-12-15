@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 interface VendorsPaginationProps {
   currentPage: number;
   totalPages: number;
+  isFetching?: boolean;
   onPageChange: (page: number) => void;
 }
 
@@ -30,6 +31,7 @@ const getPageNumbers = (current: number, total: number): (number | "...")[] => {
 export default function Pagination({
   currentPage,
   totalPages,
+  isFetching,
   onPageChange,
 }: VendorsPaginationProps) {
   if (totalPages <= 1) return null;
@@ -41,7 +43,7 @@ export default function Pagination({
       <button
         type="button"
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
+        disabled={currentPage === 1 || isFetching}
         className="inline-flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -79,7 +81,7 @@ export default function Pagination({
       <button
         type="button"
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
+        disabled={currentPage === totalPages || isFetching}
         className="inline-flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Next

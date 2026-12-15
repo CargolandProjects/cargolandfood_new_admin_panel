@@ -65,7 +65,11 @@ export default function TransactionManagementPage() {
   return (
     <div>
       <div className="flex max-md:flex-col w-full border-b border-gray-200 justify-between md:items-center overflow-auto">
-        <div role="tablist" aria-label="Page sections" className="flex gap-1.5 min-w-[324px] hide-scrollbar">
+        <div
+          role="tablist"
+          aria-label="Page sections"
+          className="flex gap-1.5 min-w-[324px] hide-scrollbar"
+        >
           {tabs.map((tab) => {
             const isActive = activeView === tab.id;
             return (
@@ -144,16 +148,16 @@ export default function TransactionManagementPage() {
         )}
       </div>
 
-      {activeView === "transaction-management" && <TransactionManagment />}
-
-      {activeView === "vendor-discounts" && <VendorDiscounts />}
-
       {activeView === "analytics" && (
         <TransactionAnalytics
           period={analyticsPeriod}
           onPeriodChange={setAnalyticsPeriod}
         />
       )}
+
+      {activeView === "transaction-management" && <TransactionManagment />}
+
+      {activeView === "vendor-discounts" && <VendorDiscounts />}
     </div>
   );
 }

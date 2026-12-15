@@ -13,7 +13,7 @@ import {
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type VendorAction = "view" | "createMenu" | "delete";
 
@@ -33,6 +33,8 @@ export default function VendorManagementPage() {
   const { data: stats, isLoading } = useAllVendorsStats();
   const { data: dashboard, isLoading: isDashboardLoading } = useDashboard();
 
+  const tableRef = useRef<HTMLDivElement>(null);
+
   const vendors = data?.data;
   const pagination = data?.pagination;
   const totalPages = 5;
@@ -46,13 +48,18 @@ export default function VendorManagementPage() {
   const onRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}`);
   };
-  
+
   const onAction = (action: VendorAction, vendorId: string) => {
     if (action === "view") router.push(`/vendor-management/${vendorId}`);
     if (action === "createMenu")
       router.push(`/vendor-management/${vendorId}/menu/create-menu`);
     // if (action === "delete") {
     // }
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -149,7 +156,7 @@ export default function VendorManagementPage() {
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={setCurrentPage}
+              onPageChange={handlePageChange}
             />
           </div>
         </div>

@@ -14,7 +14,7 @@ import {
 } from "../ui/select";
 import MenuTabs from "../vendor/menu/MenuTabs";
 import StatCard from "../dashboard/StatCard";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   DiscountsSpent,
   FreeDeliveryExpenses,
@@ -36,7 +36,6 @@ const txFilters: { label: string; value: TransactionFilter }[] = [
   { label: "Free delivery expenses", value: "free_delivery_expenses" },
 ];
 
-// 1. Define all possible statuses in an array so we can map over them
 const ORDER_STATUSES: OrderStatus[] = [
   "NEW",
   "ACCEPTED",
@@ -53,7 +52,6 @@ const ORDER_STATUSES: OrderStatus[] = [
 
 type StatusFilter = "all" | OrderStatus;
 
-// Helper to make the enums look nice (e.g., "PICKUP_ORDER" -> "Pickup Order")
 export const formatStatusLabel = (status: string) => {
   return status
     .split("_")
@@ -67,53 +65,39 @@ const TransactionManagment = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [txType, setTxType] = useState<TransactionFilter>("orders_generated");
   const { data: stats, isLoading: isStatsLoading } = useTransactionStats();
-  const { data, isLoading, isSuccess, isError, refetch } = useAllTransactions(
-    txType,
-    currentPage,
-  );
+  const { data, isLoading, isSuccess, isError, refetch, isFetching } =
+    useAllTransactions(txType, currentPage);
 
   const tableRef = useRef<HTMLDivElement>(null);
-  const isFirstRender = useRef(true);
 
   const txData = data?.data ?? [];
   const totalPages = data?.meta?.totalPages ?? 1;
 
-  // 1. Scroll to top when page changes
-  useEffect(() => {
-    // Skip the first render so it doesn't auto-scroll when the page first loads
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
+  // Scroll only when the user explicitly changes page via Pagination
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-    // Smoothly scroll to the table
-    if (tableRef.current) {
-      tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [currentPage]);
-
-  // 2. Calculate the filtered data
+  // Filtered data for orders_generated status tabs
   const filteredTxData = txData.filter((order) => {
     if (txType !== "orders_generated") return true;
     if (activeTab === "all") return true;
     return order.status === activeTab;
   });
 
-  // 3. Generate the dynamic tabs with counts based on the CURRENT PAGE data
-  // (Note: If you want global counts across all pages, your backend needs to provide them)
   const dynamicMenuTabs = [
     { id: "all", name: "All", count: txData.length },
     ...ORDER_STATUSES.map((status) => ({
       id: status,
       name: formatStatusLabel(status),
-      // Count how many orders on this page have this status
       count: txData.filter((order) => order.status === status).length,
     })),
   ];
 
   return (
     <div className="mt-5.5">
-      {/* Stat cards mapped to dynamic data */}
+      {/* Stat cards */}
       <div className="mb-10 grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
         <StatCard
           title="Total orders generated"
@@ -158,16 +142,10 @@ const TransactionManagment = () => {
             tabs={dynamicMenuTabs}
             onChange={(tabId) => {
               setActiveTab(tabId as StatusFilter);
+              setCurrentPage(1); // Reset page when status filter changes
             }}
             activeTab={activeTab}
           />
-
-          {/* <Button
-            onClick={() => setOpen(true)}
-            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
-          >
-            Create Push Notification
-          </Button> */}
         </div>
       )}
 
@@ -221,7 +199,6 @@ const TransactionManagment = () => {
           <div className="flex gap-5">
             {/* search bar */}
             <div className="relative w-full min-w-[298px]! md:max-w-91">
-              {/* Fixed lowercase <search> tag to <Search /> */}
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
               <input
                 type="text"
@@ -258,10 +235,14 @@ const TransactionManagment = () => {
         </div>
 
         {/* Table */}
-        <div>
+        <div
+          className={
+            isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+          }
+        >
           {txType === "orders_generated" && (
             <OrdersGeneratedTable
-              data={filteredTxData as OrdersGenerated[]} // Pass the filtered data here!
+              data={filteredTxData as OrdersGenerated[]}
               isLoading={isLoading}
               isSuccess={isSuccess}
               isError={isError}
@@ -272,7 +253,7 @@ const TransactionManagment = () => {
 
           {txType === "service_charges" && (
             <ServiceChargeTable
-              data={txData as ServiceCharges[]} // Pass the filtered data here!
+              data={txData as ServiceCharges[]}
               isLoading={isLoading}
               isSuccess={isSuccess}
               isError={isError}
@@ -282,7 +263,7 @@ const TransactionManagment = () => {
 
           {txType === "discounts_spent" && (
             <DiscountsSpentTable
-              data={txData as DiscountsSpent[]} // Pass the filtered data here!
+              data={txData as DiscountsSpent[]}
               isLoading={isLoading}
               isSuccess={isSuccess}
               isError={isError}
@@ -292,7 +273,7 @@ const TransactionManagment = () => {
 
           {txType === "free_delivery_expenses" && (
             <FreeDeliveryExpTable
-              data={txData as FreeDeliveryExpenses[]} // Pass the filtered data here!
+              data={txData as FreeDeliveryExpenses[]}
               isLoading={isLoading}
               isSuccess={isSuccess}
               isError={isError}
@@ -305,7 +286,8 @@ const TransactionManagment = () => {
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
-                onPageChange={setCurrentPage}
+                isFetching={isFetching}
+                onPageChange={handlePageChange}
               />
             </div>
           )}
