@@ -29,10 +29,9 @@ export default function PushNotificationsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
-  const isFirstRender = useRef(true);
 
   const { data: stats, isLoading: isStatsLoading } = useCampaignStats();
-  const { data, isLoading, isError, isSuccess, refetch } =
+  const { data, isLoading, isError, isSuccess, refetch, isFetching } =
     useAllPushNotifs(currentPage);
 
   const pagination = data?.pagination;
@@ -72,19 +71,10 @@ export default function PushNotificationsPage() {
     return pushNotifs;
   }, [pushNotifs, activeTab]);
 
-  // 1. Scroll to top when page changes
-  useEffect(() => {
-    // Skip the first render so it doesn't auto-scroll when the page first loads
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    // Smoothly scroll to the table
-    if (tableRef.current) {
-      tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [currentPage]);
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="">
@@ -213,7 +203,11 @@ export default function PushNotificationsPage() {
             </div>
 
             {/* Table */}
-            <div>
+            <div
+              className={
+                isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+              }
+            >
               <PushNotificationsTable
                 pNotifs={filteredPushNotifs} // Pass the filtered data here!
                 isLoading={isLoading}
@@ -229,7 +223,8 @@ export default function PushNotificationsPage() {
                   <Pagination
                     currentPage={currentPage}
                     totalPages={totalPages}
-                    onPageChange={setCurrentPage}
+                    onPageChange={handlePageChange}
+                    isFetching={isFetching}
                   />
                 </div>
               )}

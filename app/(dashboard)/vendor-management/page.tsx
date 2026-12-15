@@ -91,10 +91,10 @@ export default function VendorManagementPage() {
           footerLabel="Total Size"
         />
         <StatCard
-          title="Total Income"
+          title="Newly Joined"
           loading={isDashboardLoading}
-          value={formatIncome(dashboard?.stats?.totalIncome.amount ?? 0)}
-          subtext={dashboard?.stats?.totalIncome.label ?? ""}
+          value={String(stats?.newlyJoinedVendor ?? 0)}
+          subtext={"Joined vendors"}
           trend={`+${dashboard?.stats?.totalIncome.change ?? 0}%`}
           footerLabel="Total Size"
         />

@@ -33,13 +33,13 @@ const TableLoadingSkeleton = () => {
       {Array.from({ length: 5 }).map((_, index) => (
         <TableRow key={index} className="border-b border-gray-50 align-top">
           {/* 1. Checkbox */}
-          <TableCell className="pl-6 pt-5">
+          <TableCell className="pl-6 pt-4">
             <Skeleton className="h-4 w-4 rounded-sm" />
           </TableCell>
 
-          {/* 2. ID */}
-          <TableCell className="py-4">
-            <Skeleton className="h-4 w-16 rounded-md" />
+          {/* 2. ID (truncated UUID) */}
+          <TableCell className="py-4 max-w-25 truncate">
+            <Skeleton className="h-4 w-20 rounded-md" />
           </TableCell>
 
           {/* 3. Vendor (Pill shape) */}
@@ -47,30 +47,34 @@ const TableLoadingSkeleton = () => {
             <Skeleton className="h-6 w-24 rounded-[4px]" />
           </TableCell>
 
-          {/* 4. Customer */}
-          <TableCell className="py-4">
-            <Skeleton className="h-4 w-28 rounded-md" />
-          </TableCell>
-
-          {/* 5. Items */}
+          {/* 4. Orders */}
           <TableCell className="py-4">
             <Skeleton className="h-4 w-8 rounded-md" />
           </TableCell>
 
-          {/* 6. Order Values */}
+          {/* 5. Order Value */}
           <TableCell className="py-4">
             <Skeleton className="h-4 w-20 rounded-md" />
           </TableCell>
 
-          {/* 7. Date and Time (Two lines) */}
+          {/* 6. Completed orders */}
           <TableCell className="py-4">
-            <Skeleton className="h-4 w-24 rounded-md" />
-            <Skeleton className="h-3 w-16 rounded-md mt-1.5" />
+            <Skeleton className="h-4 w-8 rounded-md" />
           </TableCell>
 
-          {/* 8. Status (Pill shape) */}
+          {/* 7. Cancel rate */}
           <TableCell className="py-4">
-            <Skeleton className="h-6 w-20 rounded-[4px]" />
+            <Skeleton className="h-4 w-12 rounded-md" />
+          </TableCell>
+
+          {/* 8. Discount rate */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-12 rounded-md" />
+          </TableCell>
+
+          {/* 9. Free delivery */}
+          <TableCell className="py-4">
+            <Skeleton className="h-4 w-16 rounded-md" />
           </TableCell>
         </TableRow>
       ))}
