@@ -21,6 +21,11 @@ export const useAllTransactions = (
     queryKey: ["all-transactions", page, limit, type],
     queryFn: () => transaction.getAllTransactions(page, limit, type),
     select: (res) => res.data,
+    placeholderData: (previousData, previousQuery) => {
+      // Only reuse previous page data if the transaction type didn't change
+      const prevType = previousQuery?.queryKey[3];
+      return prevType === type ? previousData : undefined;
+    },
   });
 };
 
@@ -41,6 +46,11 @@ export const useVendorData = (
     queryKey: ["vendor-promo-data", page, limit, search],
     queryFn: () => transaction.getVendorPromoData(page, limit, search),
     select: (res) => res.data,
+    placeholderData: (previousData, previousQuery) => {
+      // queryKey: ["vendor-promo-data", page, limit, search]
+      const prevSearch = previousQuery?.queryKey[3];
+      return prevSearch === search ? previousData : undefined;
+    },
   });
 };
 
@@ -72,5 +82,21 @@ export const useAnalyticsData = ({
     queryFn: () =>
       transaction.getAnalyticsData({ page, limit, day, month, year, date }),
     select: (res) => res.data.data,
+    placeholderData: (previousData, previousQuery) => {
+      // queryKey: ["transaction-analytics-data", page, limit, day, month, year, date]
+      const prevKey = previousQuery?.queryKey;
+      if (!prevKey) return undefined;
+
+      const [, , prevLimit, prevDay, prevMonth, prevYear, prevDate] = prevKey;
+
+      const sameScope =
+        prevLimit === limit &&
+        prevDay === day &&
+        prevMonth === month &&
+        prevYear === year &&
+        prevDate === date;
+
+      return sameScope ? previousData : undefined;
+    },
   });
 };

@@ -11,13 +11,15 @@ import { Coupon } from "@/lib/services/coupon.service";
 import { VendorWithPromotions } from "@/lib/services/promo.service";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export type PromoAction = "view" | "create" | "generate" | "delete";
 export type CouponAction = "edit" | "delete";
 
+type Tab = "Promo" | "Coupons";
+
 export default function PromotionManagementPage() {
-  const [activeTab, setActiveTab] = useState<"Promo" | "Coupons">("Promo");
+  const [activeTab, setActiveTab] = useState<Tab>("Promo");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCpPage, setCurrentCpPage] = useState(1);
   const [currentPromoPage, setCurrentPromoPage] = useState(1);
@@ -35,12 +37,13 @@ export default function PromotionManagementPage() {
   // searchQuery || undefined,
   // activeTab === "all" ? undefined : activeTab,
   const router = useRouter();
+  const tableRef = useRef<HTMLDivElement>(null);
 
   const coupons = couponsData?.data ?? [];
   const items = data?.data ?? [];
   const pagination = couponsData?.pagination;
   const totalPages = pagination?.totalPages || 1;
-  const totalPromoPages =  1;
+  const totalPromoPages = 1;
 
   const handleAction = (action: PromoAction, vendor?: VendorWithPromotions) => {
     if (action === "view") {
@@ -54,18 +57,24 @@ export default function PromotionManagementPage() {
     }
   };
 
-    const handleCouponAction = (action: CouponAction, coupon?: Coupon) => {
-      if (action === "edit") {
-        router.push(
-          `promotion-management/create-coupon?action=edit&couponId=${coupon?.id}`,
-        );
-      }
+  const handleCouponAction = (action: CouponAction, coupon?: Coupon) => {
+    if (action === "edit") {
+      router.push(
+        `promotion-management/create-coupon?action=edit&couponId=${coupon?.id}`,
+      );
+    }
 
-      if (action === "delete") return;
-    };
+    if (action === "delete") return;
+  };
 
   const handleRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}/promotion`);
+  };
+
+  const handlePageChange = (page: number) => {
+    if (activeTab === "Coupons") setCurrentCpPage(page);
+    if (activeTab === "Promo") setCurrentPromoPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -163,7 +172,7 @@ export default function PromotionManagementPage() {
       </div>
 
       {/* Search & Table */}
-      <div className="mt-5 border rounded-[16px]">
+      <div ref={tableRef} className="mt-5 border rounded-[16px] scroll-mt-4">
         {/* search & action buttons */}
         <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
           <div className="relative w-full md:max-w-91">
@@ -247,7 +256,7 @@ export default function PromotionManagementPage() {
                 <Pagination
                   currentPage={currentCpPage}
                   totalPages={totalPages}
-                  onPageChange={setCurrentCpPage}
+                  onPageChange={handlePageChange}
                 />
               </div>
             )}

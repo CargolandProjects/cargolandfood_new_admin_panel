@@ -9,9 +9,9 @@ import Pagination from "@/components/vendor/Pagination";
 import { useAnalyticsData } from "@/lib/hooks/queries/useTransactions";
 import { TrendType } from "@/lib/services/transaction.service";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnalyticsPeriod } from "@/app/(dashboard)/transaction-management/page";
+import VendorPerformanceTable from "./VendorPerformanceTable";
 
 export type VendorAction = "view" | "createMenu" | "delete";
 
@@ -30,21 +30,26 @@ export default function TransactionAnalytics({
   period,
   onPeriodChange,
 }: Props) {
-  const router = useRouter();
   const now = new Date();
   const [currentPage, setCurrentPage] = useState(1);
+  const tableRef = useRef<HTMLDivElement>(null); // declared before effects
 
-  // Disable next month if we are already in the user's current month/year
   const isCurrentMonth =
     period.year === now.getFullYear() && period.month === now.getMonth() + 1;
 
-  // Always reset pagination whenever the date scope changes
-  // (covers calendar selection, "View whole month", and month arrows)
+  // Reset pagination whenever the date scope changes
   useEffect(() => {
     setCurrentPage(1);
   }, [period.year, period.month, period.day]);
 
-  const { data: analytics, isLoading } = useAnalyticsData({
+  const {
+    data: analytics,
+    isLoading,
+    isSuccess,
+    isError,
+    refetch,
+    isFetching,
+  } = useAnalyticsData({
     page: currentPage,
     limit: 10,
     day: period.day ? String(period.day) : undefined,
@@ -57,15 +62,10 @@ export default function TransactionAnalytics({
   const incentiveChartData = analytics?.incentiveSpendChart ?? [];
   const totalPages = analytics?.vendorPerformance?.pagination?.totalPages ?? 1;
 
-  // Show specific day when selected, otherwise the full month
   const periodLabel = period.day
     ? new Date(period.year, period.month - 1, period.day).toLocaleDateString(
         "en-US",
-        {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        },
+        { month: "short", day: "numeric", year: "numeric" },
       )
     : new Date(period.year, period.month - 1, 1).toLocaleDateString("en-US", {
         month: "long",
@@ -76,7 +76,7 @@ export default function TransactionAnalytics({
     onPeriodChange({
       year: period.month === 1 ? period.year - 1 : period.year,
       month: period.month === 1 ? 12 : period.month - 1,
-      day: undefined, // Switch back to whole-month view
+      day: undefined,
     });
   };
 
@@ -91,6 +91,12 @@ export default function TransactionAnalytics({
 
   const handleClearDay = () => {
     onPeriodChange({ ...period, day: undefined });
+  };
+
+  // Scroll only when the user actually changes page via Pagination
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const trendIcon = (trend: TrendType) => {
@@ -177,25 +183,19 @@ export default function TransactionAnalytics({
 
       {/* Charts Row */}
       <div className="grid lg:grid-cols-2 gap-4 mt-5">
-        {/* Order Value Chart Card */}
         <div className="border rounded-[16px] p-4">
           <div className="flex items-center justify-between border-b pb-3 mb-4">
             <h3 className="text-sm font-semibold">Order value</h3>
           </div>
-
           {monthSelector}
-
           <OrderValueChart data={orderChartData} />
         </div>
 
-        {/* Incentive Spend Chart Card */}
         <div className="border rounded-[16px] p-4">
           <div className="flex items-center justify-between border-b pb-3 mb-4">
             <h3 className="text-sm font-semibold">Incentive spend</h3>
           </div>
-
           {monthSelector}
-
           <IncentiveSpendChart data={incentiveChartData} />
         </div>
       </div>
@@ -203,13 +203,27 @@ export default function TransactionAnalytics({
       {/* Vendor Performance Section */}
       <h2 className="my-5 pl-4 text-base font-bold">Vendor performance</h2>
 
-      <div className="border rounded-[16px]">
-        <div className="px-4 py-3">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
+      <div ref={tableRef} className="border rounded-[16px] scroll-mt-4">
+        <div
+          className={
+            isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+          }
+        >
+          <VendorPerformanceTable
+            data={analytics?.vendorPerformance.data ?? []}
+            isLoading={isLoading}
+            isSuccess={isSuccess}
+            isError={isError}
+            onRetry={refetch}
           />
+          <div className="px-4 py-3">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              isFetching={isFetching}
+            />
+          </div>
         </div>
       </div>
     </div>
