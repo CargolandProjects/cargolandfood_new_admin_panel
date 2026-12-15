@@ -1,8 +1,16 @@
 "use client";
 
-import TransactionAnalytics from "@/components/transaction management/TransactionAnalytics";
+import TransactionAnalytics from "@/components/transaction management/analytics/TransactionAnalytics";
 import TransactionManagment from "@/components/transaction management/TransactionManagment";
 import VendorDiscounts from "@/components/transaction management/VendorDiscounts";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 
@@ -14,15 +22,50 @@ const tabs = [
 
 type Tab = (typeof tabs)[number];
 
+export interface AnalyticsPeriod {
+  year: number;
+  month: number; // 1 - 12
+  day?: number; // undefined = whole month
+}
+
 export default function TransactionManagementPage() {
+  const now = new Date();
+
   const [activeView, setActiveView] = useState<Tab["id"]>(
     "transaction-management",
   );
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
+  // Shared analytics period state
+  const [analyticsPeriod, setAnalyticsPeriod] = useState<AnalyticsPeriod>({
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: undefined,
+  });
+
+  const handleCalendarSelect = (date: Date | undefined) => {
+    if (!date) return;
+
+    const today = new Date();
+    if (date > today) return; // Block future dates
+
+    setAnalyticsPeriod({
+      year: date.getFullYear(),
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+    });
+    setCalendarOpen(false);
+  };
+
+  const handleViewWholeMonth = () => {
+    setAnalyticsPeriod((prev) => ({ ...prev, day: undefined }));
+    setCalendarOpen(false);
+  };
 
   return (
     <div>
-      <div className="flex w-full border-b border-gray-200">
-        <div role="tablist" aria-label="Page sections" className="flex gap-8">
+      <div className="flex max-md:flex-col w-full border-b border-gray-200 justify-between md:items-center overflow-auto">
+        <div role="tablist" aria-label="Page sections" className="flex gap-1.5 min-w-[324px] hide-scrollbar">
           {tabs.map((tab) => {
             const isActive = activeView === tab.id;
             return (
@@ -31,7 +74,7 @@ export default function TransactionManagementPage() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveView(tab.id)}
-                className={`relative pb-3 text-lg font-medium transition-colors ${
+                className={`relative p-2.5 h-auto transition-colors ${
                   isActive
                     ? "text-orange-500"
                     : "text-gray-500 hover:text-gray-700"
@@ -49,13 +92,68 @@ export default function TransactionManagementPage() {
             );
           })}
         </div>
+
+        {/* View Calendar only visible on Analytics tab */}
+        {activeView === "analytics" && (
+          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <PopoverTrigger className={"max-md:mt-4 max-md:w-full"}>
+              <Button
+                variant="outline"
+                className="h-9 gap-2 max-md:w-full text-xs font-medium border-gray-200"
+              >
+                <CalendarIcon className="size-4" />
+                View Calendar
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <Calendar
+                mode="single"
+                selected={
+                  analyticsPeriod.day
+                    ? new Date(
+                        analyticsPeriod.year,
+                        analyticsPeriod.month - 1,
+                        analyticsPeriod.day,
+                      )
+                    : undefined
+                }
+                onSelect={handleCalendarSelect}
+                disabled={{ after: new Date() }}
+                defaultMonth={
+                  new Date(analyticsPeriod.year, analyticsPeriod.month - 1, 1)
+                }
+                captionLayout="dropdown"
+                startMonth={new Date(2020, 0)}
+                endMonth={new Date()}
+              />
+
+              {analyticsPeriod.day && (
+                <div className="border-t p-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full text-xs"
+                    onClick={handleViewWholeMonth}
+                  >
+                    View whole month
+                  </Button>
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
 
       {activeView === "transaction-management" && <TransactionManagment />}
 
       {activeView === "vendor-discounts" && <VendorDiscounts />}
 
-      {activeView === "analytics" && <TransactionAnalytics />}
+      {activeView === "analytics" && (
+        <TransactionAnalytics
+          period={analyticsPeriod}
+          onPeriodChange={setAnalyticsPeriod}
+        />
+      )}
     </div>
   );
 }
