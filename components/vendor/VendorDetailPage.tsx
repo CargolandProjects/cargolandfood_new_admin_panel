@@ -32,8 +32,7 @@ import {
 export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
   const router = useRouter();
   const { data: vendor, isLoading } = useVendor(vendorId);
-  const { data: vendorStats, isLoading: isStatsLoading } =
-    useVendorStats(vendorId);
+  const { data: vendorStats } = useVendorStats(vendorId);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);

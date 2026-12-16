@@ -64,7 +64,7 @@ export default function TransactionManagementPage() {
 
   return (
     <div>
-      <div className="flex max-md:flex-col w-full border-b border-gray-200 justify-between md:items-center overflow-auto">
+      <div className="flex max-sm:flex-col w-full border-b border-gray-200 justify-between md:items-center overflow-auto">
         <div
           role="tablist"
           aria-label="Page sections"
@@ -100,10 +100,10 @@ export default function TransactionManagementPage() {
         {/* View Calendar only visible on Analytics tab */}
         {activeView === "analytics" && (
           <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-            <PopoverTrigger className={"max-md:mt-4 max-md:w-full"}>
+            <PopoverTrigger className={"max-sm:mt-4 max-sm:w-full"}>
               <Button
                 variant="outline"
-                className="h-9 gap-2 max-md:w-full text-xs font-medium border-gray-200"
+                className="h-auto gap-1.5 p-2 max-sm:w-full text-xs font-medium border-gray-200"
               >
                 <CalendarIcon className="size-4" />
                 View Calendar

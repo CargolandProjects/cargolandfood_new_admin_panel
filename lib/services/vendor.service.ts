@@ -230,12 +230,18 @@ export type AllVendorStatsRes = ApiResponse<{
   data: VendorStats;
 }>;
 
-export type VendorListRes = ApiResponse<{
+export type VendorListRes = {
   status: string;
   message: string;
   data: VendorListVendor[];
+};
+
+interface ActiveVendors extends VendorListRes {
   pagination: Pagination;
-}>;
+}
+
+type ActiveVendorsRes = ApiResponse<ActiveVendors>;
+type PendingVendorsRes = ApiResponse<VendorListRes>;
 
 type CreateMenuRes = ApiResponse<{
   message: string;
@@ -256,6 +262,12 @@ type VendorMenuItem = ApiResponse<{
 }>;
 
 type VendorStatsRes = ApiResponse<VendorManagementDashboardData>;
+
+type ApproveorRejectVendor = ApiResponse<{
+  status: string;
+  message: string;
+  data: VendorListVendor;
+}>;
 
 export const vendor = {
   async getDashboard() {
@@ -288,28 +300,57 @@ export const vendor = {
     return res;
   },
 
-  async getVendors(
+  async getActiveVendors(
     page: number = 1,
     limit: number = 10,
     search?: string,
-    status?: string,
-    zoneId?: string,
   ) {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
 
-    // 2. Conditionally append optional params
     if (search) params.append("search", search);
-    if (status) params.append("status", status);
-    if (zoneId) params.append("zoneId", zoneId);
 
-    const res = await apiCall<VendorListRes>(
-      `${API_ROUTES.vendor.getVendors}?${params.toString()}`,
+    const res = await apiCall<ActiveVendorsRes>(
+      `${API_ROUTES.vendor.getActiveVendors}?${params.toString()}`,
       {
         method: "GET",
       },
+    );
+    return res;
+  },
+
+  async getPendingVendors(
+    page: number = 1,
+    limit: number = 10,
+    search?: string,
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+    const res = await apiCall<PendingVendorsRes>(
+      `${API_ROUTES.vendor.getPendingVendors}?${params.toString()}`,
+    );
+    return res;
+  },
+
+  async getDeclinedVendors(
+    page: number = 1,
+    limit: number = 10,
+    search?: string,
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+    const res = await apiCall<VendorListRes>(
+      `${API_ROUTES.vendor.getDeclinedVendors}?${params.toString()}`,
     );
     return res;
   },
@@ -324,6 +365,27 @@ export const vendor = {
     return res;
   },
 
+  async approveVendor(vendorId: string) {
+    console.log("I begun execution");
+    const res = await apiCall<ApproveorRejectVendor>(
+      API_ROUTES.vendor.approveRequest(vendorId),
+      {
+        method: "POST",
+      },
+    );
+
+    return res;
+  },
+  async rejectVendor(vendorId: string) {
+    const res = await apiCall<ApproveorRejectVendor>(
+      API_ROUTES.vendor.rejectRequest(vendorId),
+      {
+        method: "POST",
+      },
+    );
+
+    return res;
+  },
   async getVendorMenu(vendorId: string) {
     const res = apiCall<VendorMenu>(API_ROUTES.vendor.getVendorMenu(vendorId), {
       method: "GET",

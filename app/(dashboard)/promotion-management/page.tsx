@@ -23,7 +23,7 @@ export default function PromotionManagementPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCpPage, setCurrentCpPage] = useState(1);
   const [currentPromoPage, setCurrentPromoPage] = useState(1);
-  const { data, isLoading, isError, isSuccess, refetch } =
+  const { data, isLoading, isError, isSuccess, refetch, isFetching } =
     useActvePromoVendors();
   const {
     data: couponsData,
@@ -31,6 +31,7 @@ export default function PromotionManagementPage() {
     isError: isCouponsError,
     isSuccess: isCouponsSuccess,
     refetch: couponsRefetch,
+    isFetching: isCpFetching,
   } = useCoupons(currentCpPage);
   // currentPage,
   // 10,
@@ -214,7 +215,11 @@ export default function PromotionManagementPage() {
 
         {/*Promos Table */}
         {activeTab === "Promo" && (
-          <div>
+          <div
+            className={
+              isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+            }
+          >
             <PromosTable
               vendors={items}
               isLoading={isLoading}
@@ -232,6 +237,7 @@ export default function PromotionManagementPage() {
                   currentPage={currentPromoPage}
                   totalPages={totalPromoPages}
                   onPageChange={setCurrentPromoPage}
+                  isFetching={isFetching}
                 />
               </div>
             )}
@@ -239,7 +245,11 @@ export default function PromotionManagementPage() {
         )}
 
         {activeTab === "Coupons" && (
-          <div>
+          <div
+            className={
+              isCpFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+            }
+          >
             <CouponTable
               coupons={coupons}
               isLoading={isCouponsLoading}
@@ -257,6 +267,7 @@ export default function PromotionManagementPage() {
                   currentPage={currentCpPage}
                   totalPages={totalPages}
                   onPageChange={handlePageChange}
+                  isFetching={isCpFetching}
                 />
               </div>
             )}

@@ -221,7 +221,7 @@ export default function OrdersGeneratedTable({
                       <span
                         className={`${statusStyles[order.status]?.bgcolor} h-1.5 w-1.5 rounded-full`}
                       />
-                      {order.status}
+                      {formatStatusLabel(order.status).toUpperCase()}
                     </span>
                   </TableCell>
                 </TableRow>
