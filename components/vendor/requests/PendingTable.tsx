@@ -27,14 +27,16 @@ import { VendorAction } from "@/app/(dashboard)/vendor-management/page";
 import VendorRowSkeleton from "../VendorRowSkeleton";
 import TableError from "../VendorTableError";
 import { formatDate3 } from "@/lib/utils/formatTime";
+import { PendingActions } from "./PendingRequests";
 
 interface VendorsTableProps {
   vendors: VendorListVendor[];
+  activeId: string | null;
   isLoading?: boolean;
   isSuccess?: boolean;
   isError?: boolean;
   onRetry: () => void;
-  onAction?: (action: VendorAction, vendorId: string) => void;
+  onAction?: (action: PendingActions, vendorId: string) => void;
   onRowClick?: (vendorId: string) => void;
 }
 
@@ -69,6 +71,7 @@ export const StatusBadge = ({
 
 export default function PendingVendorsTable({
   vendors,
+  activeId,
   isLoading,
   isSuccess,
   isError,
@@ -108,7 +111,7 @@ export default function PendingVendorsTable({
           </TableHead>
           <TableHead className="py-3 text-xs font-medium text-gray-500">
             Vendors
-          </TableHead>{" "}
+          </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
             Business Category
           </TableHead>
@@ -156,13 +159,14 @@ export default function PendingVendorsTable({
               .filter(Boolean)
               .join(" ");
             const isSelected = selected.has(vendor.id);
+            const isCurrentActive = activeId === vendor.id;
 
             return (
               <TableRow
                 key={vendor.id}
                 data-state={isSelected ? "selected" : undefined}
                 onClick={() => onRowClick?.(vendor.id)}
-                className="cursor-pointer border-b border-gray-50 hover:bg-gray-50/60"
+                className={`${isCurrentActive ? "animate-pulse" : ""} cursor-pointer border-b border-gray-50 hover:bg-gray-50/60`}
               >
                 <TableCell
                   className="pl-6"
@@ -221,12 +225,18 @@ export default function PendingVendorsTable({
                 >
                   {/* Actions */}
                   <div className="flex items-center gap-3">
-                    <Button className="flex cursor-pointer items-center gap-2 rounded-lg border bg-[#E3F3DF] px-6 py-2.5 text-xs font-medium text-[#16A34A] transition-colors hover:bg-green-100 active:scale-95">
+                    <Button
+                      onClick={() => onAction?.("Approve", vendor.id)}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border bg-[#E3F3DF] px-6 py-2.5 text-xs font-medium text-[#16A34A] transition-colors hover:bg-green-100 active:scale-95"
+                    >
                       <CircleCheck className="size-3.75" />
                       <span>Approve</span>
                     </Button>
 
-                    <Button className="flex cursor-pointer items-center gap-2 rounded-lg border bg-[#FBE5F0] px-6 py-2.5 text-xs font-medium text-red-600 transition-colors hover:bg-rose-100 active:scale-95">
+                    <Button
+                      onClick={() => onAction?.("Reject", vendor.id)}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border bg-[#FBE5F0] px-6 py-2.5 text-xs font-medium text-red-600 transition-colors hover:bg-rose-100 active:scale-95"
+                    >
                       <CircleX className="size-3.75" />
                       <span>Decline</span>
                     </Button>

@@ -263,6 +263,12 @@ type VendorMenuItem = ApiResponse<{
 
 type VendorStatsRes = ApiResponse<VendorManagementDashboardData>;
 
+type ApproveorRejectVendor = ApiResponse<{
+  status: string;
+  message: string;
+  data: VendorListVendor;
+}>;
+
 export const vendor = {
   async getDashboard() {
     const res = await apiCall<ApiResponse<DashboardData>>(
@@ -359,6 +365,27 @@ export const vendor = {
     return res;
   },
 
+  async approveVendor(vendorId: string) {
+    console.log("I begun execution");
+    const res = await apiCall<ApproveorRejectVendor>(
+      API_ROUTES.vendor.approveRequest(vendorId),
+      {
+        method: "POST",
+      },
+    );
+
+    return res;
+  },
+  async rejectVendor(vendorId: string) {
+    const res = await apiCall<ApproveorRejectVendor>(
+      API_ROUTES.vendor.rejectRequest(vendorId),
+      {
+        method: "POST",
+      },
+    );
+
+    return res;
+  },
   async getVendorMenu(vendorId: string) {
     const res = apiCall<VendorMenu>(API_ROUTES.vendor.getVendorMenu(vendorId), {
       method: "GET",

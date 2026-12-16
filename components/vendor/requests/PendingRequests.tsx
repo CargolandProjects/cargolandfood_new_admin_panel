@@ -6,6 +6,13 @@ import { useDebounce } from "@/lib/hooks/useDebounce";
 import { usePendingVendors } from "@/lib/hooks/queries/useVendor";
 import PendingVendorsTable from "./PendingTable";
 import { useRouter } from "next/navigation";
+import {
+  useApproveVendor,
+  useRejectVendor,
+} from "@/lib/hooks/mutations/useMutateVendor";
+import { toast } from "sonner";
+
+export type PendingActions = "Approve" | "Reject";
 
 const PendingRequests = ({
   currentPage,
@@ -15,9 +22,12 @@ const PendingRequests = ({
   setCurrentPage: (v: number) => void;
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeVendorId, setActiveVendorId] = useState<string | null>(null);
   const debouncedSearch = useDebounce(searchQuery);
   const { data, isLoading, isSuccess, isError, refetch, isFetching } =
     usePendingVendors(currentPage, 10, debouncedSearch);
+  const { mutate: approveVendor, isPending: isApproving } = useApproveVendor();
+  const { mutate: rejectVendor, isPending: isRejecting } = useRejectVendor();
 
   const tableRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -27,6 +37,31 @@ const PendingRequests = ({
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleAction = (action: PendingActions, vendorId: string) => {
+    if (!vendorId) {
+      toast.error("Missing vendor ID");
+      return;
+    }
+    setActiveVendorId(vendorId);
+
+    if (action === "Approve") {
+      console.log("I started executing in the function");
+      approveVendor(vendorId, {
+        onSettled: () => {
+          setActiveVendorId(null);
+        },
+      });
+    }
+
+    if (action === "Reject") {
+      rejectVendor(vendorId, {
+        onSettled: () => {
+          setActiveVendorId(null);
+        },
+      });
+    }
   };
 
   const handleRowClick = (vendorId: string) => {
@@ -87,7 +122,9 @@ const PendingRequests = ({
             isSuccess={isSuccess}
             isError={isError}
             onRetry={refetch}
+            onAction={handleAction}
             onRowClick={handleRowClick}
+            activeId={activeVendorId}
           />
 
           {isSuccess && totalPages > 1 && (
