@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import MenuTabs from "@/components/vendor/menu/MenuTabs";
+import ActiveRequests from "@/components/vendor/requests/ActiveRequests";
+import DeclinedRequests from "@/components/vendor/requests/DeclinedRequests";
 import PendingRequests from "@/components/vendor/requests/PendingRequests";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -33,7 +35,7 @@ export default function RequestsPage() {
             <ArrowLeft className="size-4" />
             Back
           </Button>
-          <h1 className="text-base font-bold">All Request</h1>
+          <h1 className="text-base font-bold">All Requests</h1>
         </div>
       </div>
 
@@ -52,6 +54,20 @@ export default function RequestsPage() {
       <div className="mt-6">
         {activeTab === "pending-requests" && (
           <PendingRequests
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+        )}
+        
+        {activeTab === "approved-requests" && (
+          <ActiveRequests
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+        )}
+        
+        {activeTab === "declined-requests" && (
+          <DeclinedRequests
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
           />

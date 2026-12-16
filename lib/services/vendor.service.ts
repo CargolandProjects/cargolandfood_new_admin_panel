@@ -241,7 +241,7 @@ interface ActiveVendors extends VendorListRes {
 }
 
 type ActiveVendorsRes = ApiResponse<ActiveVendors>;
-type PendingVendorsRes = ApiResponse<VendorListRes>;
+type PendingDeclinedVendors = ApiResponse<VendorListRes>;
 
 type CreateMenuRes = ApiResponse<{
   message: string;
@@ -332,7 +332,7 @@ export const vendor = {
     });
 
     if (search) params.append("search", search);
-    const res = await apiCall<PendingVendorsRes>(
+    const res = await apiCall<PendingDeclinedVendors>(
       `${API_ROUTES.vendor.getPendingVendors}?${params.toString()}`,
     );
     return res;
@@ -349,7 +349,7 @@ export const vendor = {
     });
 
     if (search) params.append("search", search);
-    const res = await apiCall<VendorListRes>(
+    const res = await apiCall<PendingDeclinedVendors>(
       `${API_ROUTES.vendor.getDeclinedVendors}?${params.toString()}`,
     );
     return res;
@@ -376,6 +376,7 @@ export const vendor = {
 
     return res;
   },
+
   async rejectVendor(vendorId: string) {
     const res = await apiCall<ApproveorRejectVendor>(
       API_ROUTES.vendor.rejectRequest(vendorId),
@@ -386,6 +387,18 @@ export const vendor = {
 
     return res;
   },
+
+  async toggleStatus(vendorId: string) {
+    const res = await apiCall<ApproveorRejectVendor>(
+      API_ROUTES.vendor.toggleStatus(vendorId),
+      {
+        method: "PATCH",
+      },
+    );
+
+    return res;
+  },
+
   async getVendorMenu(vendorId: string) {
     const res = apiCall<VendorMenu>(API_ROUTES.vendor.getVendorMenu(vendorId), {
       method: "GET",

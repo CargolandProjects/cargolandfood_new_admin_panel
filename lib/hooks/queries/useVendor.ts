@@ -59,7 +59,7 @@ export const useDeclinedVendors = (
   return useQuery({
     queryKey: ["declined-vendors-list", { page, limit, search }],
     queryFn: () => vendor.getDeclinedVendors(page, limit, search),
-    select: (res) => res.data,
+    select: (res) => res.data.data,
     placeholderData: (prev) => prev,
   });
 };

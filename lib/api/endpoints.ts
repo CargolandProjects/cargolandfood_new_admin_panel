@@ -22,6 +22,7 @@ export const API_ROUTES = {
     getDeclinedVendors: "/vendors/declined-requests",
     approveRequest: (vendorId: string) => `/vendors/${vendorId}/approve`,
     rejectRequest: (vendorId: string) => `/vendors/${vendorId}/reject`,
+    toggleStatus: (vendorId: string) => `/vendors/${vendorId}/toggle-status`,
   },
   cuisines: {
     getOrAddCuisines: "/cuisines",
