@@ -6,9 +6,9 @@ import Pagination from "@/components/vendor/Pagination";
 import VendorsTable from "@/components/vendor/VendorsTable";
 import { formatIncome } from "@/lib/api/dashboard";
 import {
+  useActiveVendors,
   useAllVendorsStats,
   useDashboard,
-  useVendors,
 } from "@/lib/hooks/queries/useVendor";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
@@ -29,9 +29,8 @@ export default function VendorManagementPage() {
     refetch,
     isError,
     isSuccess,
-  } = useVendors(currentPage, 10, debouncedSearch);
+  } = useActiveVendors(currentPage, 10, debouncedSearch);
   const { data: stats, isLoading } = useAllVendorsStats();
-  const { data: dashboard, isLoading: isDashboardLoading } = useDashboard();
 
   const tableRef = useRef<HTMLDivElement>(null);
 
@@ -64,39 +63,49 @@ export default function VendorManagementPage() {
 
   return (
     <div>
+      <div className="mt-1 flex justify-end">
+        <Button
+          onClick={() => router.push("/vendor-management/requests")}
+          variant="outline"
+          className="h-auto p-2.5 max-sm:w-full md:text-base font-medium border-gray-200"
+        >
+          All Requests
+        </Button>{" "}
+      </div>
+
       {/*  Stat cards */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="mt-5 grid md:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           title="Total Vendors"
           loading={isLoading}
           value={String(stats?.totalVendor ?? 0)}
           subtext={"Vendors"}
-          trend={`+${0}%`}
-          footerLabel="Total Size"
+          // trend={`+${0}%`}
+          // footerLabel="Total Size"
         />
         <StatCard
           title="Active Vendors"
           loading={isLoading}
           value={String(stats?.totalActiveVendor ?? 0)}
           subtext={"Active"}
-          trend={`+${0}%`}
-          footerLabel="Joined this month"
+          // trend={`+${0}%`}
+          // footerLabel="Joined this month"
         />
         <StatCard
           title="Pending Approvals"
           loading={isLoading}
           value={String(stats?.pendingVendor ?? 0)}
           subtext={"Pending"}
-          trend={`+${0}`}
-          footerLabel="Total Size"
+          // trend={`+${0}`}
+          // footerLabel="Total Size"
         />
         <StatCard
           title="Newly Joined"
-          loading={isDashboardLoading}
+          loading={isLoading}
           value={String(stats?.newlyJoinedVendor ?? 0)}
           subtext={"Joined vendors"}
-          trend={`+${dashboard?.stats?.totalIncome.change ?? 0}%`}
-          footerLabel="Total Size"
+          // trend={`+${stats?.newlyJoinedVendor ?? 0}%`}
+          // footerLabel="Total Size"
         />
       </div>
 

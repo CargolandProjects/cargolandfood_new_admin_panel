@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export interface MenuTab {
   id: string; // "all" or categoryId
   name: string;
-  count: number;
+  count?: number;
 }
 
 interface MenuTabsProps {
@@ -30,21 +30,23 @@ export default function MenuTabs({ tabs, activeTab, onChange }: MenuTabsProps) {
                 isActive
                   ? "bg-[#FDE7DA] text-primary"
                   : "text-gray-700 hover:bg-gray-50",
-                  idx === tabs.length - 1 ? " rounded-r-lg" : "",
-                  idx === 0 ? " rounded-l-lg " : "",
+                idx === tabs.length - 1 ? " rounded-r-lg" : "",
+                idx === 0 ? " rounded-l-lg " : "",
               )}
             >
               {tab.name}
-              <span
-                className={cn(
-                  "inline-flex h-5 min-w-5 text-[10px] font-medium items-center justify-center rounded-full px-1.5",
-                  isActive
-                    ? "bg-[#FBCCB2] text-primary"
-                    : "bg-gray-100 text-gray-600",
-                )}
-              >
-                {tab.count}
-              </span>
+              {tab.count && (
+                <span
+                  className={cn(
+                    "inline-flex h-5 min-w-5 text-[10px] font-medium items-center justify-center rounded-full px-1.5",
+                    isActive
+                      ? "bg-[#FBCCB2] text-primary"
+                      : "bg-gray-100 text-gray-600",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
             </button>
           );
         })}

@@ -31,16 +31,16 @@ const VendorDiscounts = () => {
   const promoData = data?.data ?? [];
   const totalPages = data?.pagination?.totalPages ?? 1;
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   const onRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}/promotion`);
   };
 
   const queryData = { currentPage, limit, searchQuery };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="mt-5.5">

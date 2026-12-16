@@ -25,16 +25,40 @@ export const useVendorStats = (vendorId: string) => {
   });
 };
 
-export const useVendors = (
+export const useActiveVendors = (
   page: number = 1,
   limit: number = 10,
   search?: string,
-  status?: string,
-  zoneId?: string,
 ) => {
   return useQuery({
-    queryKey: ["vendor-list", { page, limit, search, status, zoneId }],
-    queryFn: () => vendor.getVendors(page, limit, search, status, zoneId),
+    queryKey: ["active-vendors-list", { page, limit, search }],
+    queryFn: () => vendor.getActiveVendors(page, limit, search),
+    select: (res) => res.data,
+    placeholderData: (prev) => prev,
+  });
+};
+
+export const usePendingVendors = (
+  page: number = 1,
+  limit: number = 10,
+  search?: string,
+) => {
+  return useQuery({
+    queryKey: ["pending-vendors-list", { page, limit, search }],
+    queryFn: () => vendor.getPendingVendors(page, limit, search),
+    select: (res) => res.data.data,
+    placeholderData: (prev) => prev,
+  });
+};
+
+export const useDeclinedVendors = (
+  page: number = 1,
+  limit: number = 10,
+  search?: string,
+) => {
+  return useQuery({
+    queryKey: ["declined-vendors-list", { page, limit, search }],
+    queryFn: () => vendor.getDeclinedVendors(page, limit, search),
     select: (res) => res.data,
     placeholderData: (prev) => prev,
   });

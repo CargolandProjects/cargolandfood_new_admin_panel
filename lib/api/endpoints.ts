@@ -7,7 +7,7 @@ export const API_ROUTES = {
     allVendorStats: "/vendors/stats",
     vendorStats: (vendorId: string) =>
       `/vendors/get-vendor-dashboard-management/${vendorId}`,
-    getVendors: "/vendors/approved-requests",
+
     getVendor: (vendorId: string) => `/vendors/${vendorId}`,
     CreateVendorMenu: (vendorId: string) => `/vendors/create-menu/${vendorId}`,
     editVendorMenu: (vendorId: string, menuId: string) =>
@@ -17,6 +17,9 @@ export const API_ROUTES = {
       `/vendors/get-menu/${vendorId}/${menuId}`,
     deleteVendorMenuItem: (vendorId: string, menuId: string) =>
       `/vendors/delete-menu/${vendorId}/${menuId}`,
+    getActiveVendors: "/vendors/approved-requests",
+    getPendingVendors: "/vendors/pending-requests",
+    getDeclinedVendors: "/vendors/declined-requests",
   },
   cuisines: {
     getOrAddCuisines: "/cuisines",
