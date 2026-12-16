@@ -50,7 +50,7 @@ export const StatusBadge = ({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium",
         active ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-600",
       )}
     >
@@ -179,7 +179,7 @@ export default function VendorsTable({
                   />
                 </TableCell>
 
-                <TableCell>
+                <TableCell className="max-w-[300px]">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 shrink-0">
                       <AvatarImage

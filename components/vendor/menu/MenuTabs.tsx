@@ -35,7 +35,7 @@ export default function MenuTabs({ tabs, activeTab, onChange }: MenuTabsProps) {
               )}
             >
               {tab.name}
-              {tab.count && (
+              {(tab.count ?? 0) > 0 && (
                 <span
                   className={cn(
                     "inline-flex h-5 min-w-5 text-[10px] font-medium items-center justify-center rounded-full px-1.5",

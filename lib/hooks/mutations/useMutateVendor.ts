@@ -31,3 +31,17 @@ export const useRejectVendor = () => {
     },
   });
 };
+
+export const useToggleVendorStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: vendor.toggleStatus,
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["active-vendors-list"] });
+      toast.success(res.message);
+    },
+    onError: (res) => {
+      toast.error(res.message);
+    },
+  });
+};

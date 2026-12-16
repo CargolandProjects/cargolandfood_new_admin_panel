@@ -1,17 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, CircleX, MoreVertical, Star } from "lucide-react";
-
+import { CircleCheck, CircleX } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -20,14 +14,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, getInitials } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
 import type { VendorListVendor } from "@/lib/services/vendor.service";
-
-import { VendorAction } from "@/app/(dashboard)/vendor-management/page";
-import VendorRowSkeleton from "../VendorRowSkeleton";
 import TableError from "../VendorTableError";
 import { formatDate3 } from "@/lib/utils/formatTime";
 import { PendingActions } from "./PendingRequests";
+import { StatusBadge } from "../VendorsTable";
 
 interface VendorsTableProps {
   vendors: VendorListVendor[];
@@ -40,32 +32,53 @@ interface VendorsTableProps {
   onRowClick?: (vendorId: string) => void;
 }
 
-const formatNaira = (value: number) => `₦${value.toLocaleString()}`;
-
-export const StatusBadge = ({
-  active,
-  activeText = "Active",
-  inactiveText = "Inactive",
-}: {
-  active: boolean;
-  activeText?: string;
-  inactiveText?: string;
-}) => {
+const TableLoadingSkeleton = () => {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium",
-        active ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-600",
-      )}
-    >
-      <span
-        className={cn(
-          "h-1.5 w-1.5 rounded-full shrink-0",
-          active ? "bg-emerald-500" : "bg-gray-400",
-        )}
-      />
-      {active ? activeText : inactiveText}
-    </span>
+    <>
+      {Array.from({ length: 6 }).map((_, index) => (
+        <TableRow key={index} className="border-b border-gray-50">
+          <TableCell className="pl-6">
+            <Skeleton className="h-4 w-4 rounded-sm" />
+          </TableCell>
+
+          <TableCell>
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-32 rounded-md" />
+                <Skeleton className="h-3 w-40 rounded-md" />
+                <Skeleton className="h-3 w-24 rounded-md" />
+              </div>
+            </div>
+          </TableCell>
+
+          <TableCell>
+            <Skeleton className="h-4 w-24 rounded-md" />
+          </TableCell>
+
+          <TableCell>
+            <Skeleton className="h-4 w-24 rounded-md" />
+          </TableCell>
+
+          <TableCell>
+            <Skeleton className="h-4 w-24 rounded-md" />
+          </TableCell>
+
+          {/* Status pill ("Pending Approval" is wider) */}
+          <TableCell>
+            <Skeleton className="h-6 w-32 rounded-[4px]" />
+          </TableCell>
+
+          {/* Actions: two buttons */}
+          <TableCell className="pr-6">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-9 w-24 rounded-lg" />
+              <Skeleton className="h-9 w-24 rounded-lg" />
+            </div>
+          </TableCell>
+        </TableRow>
+      ))}
+    </>
   );
 };
 
@@ -131,10 +144,7 @@ export default function PendingVendorsTable({
       </TableHeader>
 
       <TableBody>
-        {isLoading &&
-          Array.from({ length: 6 }).map((_, i) => (
-            <VendorRowSkeleton key={`skeleton-${i}`} />
-          ))}
+        {isLoading && <TableLoadingSkeleton />}
 
         {isError && (
           <TableError colSpan={10} onRetry={onRetry} isRetrying={isLoading} />
@@ -143,7 +153,7 @@ export default function PendingVendorsTable({
         {isSuccess && vendors.length === 0 && (
           <TableRow>
             <TableCell
-              colSpan={9}
+              colSpan={7}
               className="h-40 text-center text-sm text-gray-500"
             >
               No vendors found.
@@ -159,14 +169,14 @@ export default function PendingVendorsTable({
               .filter(Boolean)
               .join(" ");
             const isSelected = selected.has(vendor.id);
-            const isCurrentActive = activeId === vendor.id;
+            const isActionPending = activeId === vendor.id;
 
             return (
               <TableRow
                 key={vendor.id}
                 data-state={isSelected ? "selected" : undefined}
                 onClick={() => onRowClick?.(vendor.id)}
-                className={`${isCurrentActive ? "animate-pulse" : ""} cursor-pointer border-b border-gray-50 hover:bg-gray-50/60`}
+                className={`${isActionPending ? "animate-pulse" : ""} cursor-pointer border-b border-gray-50 hover:bg-gray-50/60`}
               >
                 <TableCell
                   className="pl-6"
@@ -204,9 +214,6 @@ export default function PendingVendorsTable({
                   </div>
                 </TableCell>
 
-                {/* <TableCell className="max-w-[220px] truncate text-sm text-gray-700">
-                  {vendor.businessEmail}
-                </TableCell> */}
                 <TableCell className="text-sm text-gray-700">
                   {vendor.businessCategory}
                 </TableCell>
@@ -223,7 +230,6 @@ export default function PendingVendorsTable({
                   className="pr-6 text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Actions */}
                   <div className="flex items-center gap-3">
                     <Button
                       onClick={() => onAction?.("Approve", vendor.id)}
@@ -241,38 +247,6 @@ export default function PendingVendorsTable({
                       <span>Decline</span>
                     </Button>
                   </div>
-                  {/* <DropdownMenu>
-                    <DropdownMenuTrigger>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                        <span className="sr-only">Open menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-23.5!">
-                      <DropdownMenuItem
-                        className="text-xs font-medium cursor-pointer"
-                        onClick={() => onAction?.("view", vendor.id)}
-                      >
-                        View
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-xs font-medium cursor-pointer"
-                        onClick={() => onAction?.("createMenu", vendor.id)}
-                      >
-                        Create Menu
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-xs font-medium text-red-600 hover:text-red-600! cursor-pointer"
-                        onClick={() => onAction?.("delete", vendor.id)}
-                      >
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu> */}
                 </TableCell>
               </TableRow>
             );

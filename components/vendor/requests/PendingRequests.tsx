@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Pagination from "../Pagination";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { usePendingVendors } from "@/lib/hooks/queries/useVendor";
-import PendingVendorsTable from "./PendingTable";
+import PendingVendorsTable from "./PendingVendorsTable";
 import { useRouter } from "next/navigation";
 import {
   useApproveVendor,
