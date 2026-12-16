@@ -233,6 +233,7 @@ export default function ActiveVendorsTable({
                     disabled={isActionPending && isToggling}
                     onClick={(e) => e.stopPropagation()}
                     onCheckedChange={() => handleToggleStatus(vendor.id)}
+                    className="data-checked:bg-green-400"
                     aria-label="Toggle vendor status"
                   />
                 </TableCell>

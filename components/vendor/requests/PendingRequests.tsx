@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { useRef, useState } from "react";
-import Pagination from "../Pagination";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { usePendingVendors } from "@/lib/hooks/queries/useVendor";
 import PendingVendorsTable from "./PendingVendorsTable";
@@ -32,12 +31,12 @@ const PendingRequests = ({
   const tableRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const totalPages = 5;
+  //   const totalPages = 5;
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  //   const handlePageChange = (page: number) => {
+  //     setCurrentPage(page);
+  //     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  //   };
 
   const handleAction = (action: PendingActions, vendorId: string) => {
     if (!vendorId) {
@@ -126,7 +125,7 @@ const PendingRequests = ({
             onRowClick={handleRowClick}
             activeId={activeVendorId}
           />
-
+          {/* 
           {isSuccess && totalPages > 1 && (
             <div className="px-4 py-3">
               <Pagination
@@ -136,7 +135,7 @@ const PendingRequests = ({
                 onPageChange={handlePageChange}
               />
             </div>
-          )}
+          )} */}
         </div>
       </div>
     </div>
