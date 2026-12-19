@@ -2,22 +2,49 @@ import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { ApiResponse, PaginationMeta } from "./vendor.service";
 
-// 1. Literal unions for category and status
-export type RegistrationCategory = "CUSTOMERS" | "RIDERS" | "VENDORS";
-
-export type RegistrationStatus = "PENDING" | "APPROVE" | "REJECT";
-
+export type RegistrationStatus = "PENDING" | "ACTIVE" | "APPROVE";
+export type RegistrationCategory = "CUSTOMERS" | "VENDORS" | "RIDERS";
 export type UserAcquisitionCategory = RegistrationCategory | "ALL";
 
-// 2. Summary counts
-export interface RegistrationsSummary {
+// 1. Summary & Trends
+export interface RegistrationTrends {
   allNewUsers: number;
   newCustomers: number;
   vendorsRegistered: number;
   ridersRegistered: number;
 }
 
-// 3. Single registration record
+export interface RegistrationSummary {
+  allNewUsers: number;
+  newCustomers: number;
+  vendorsRegistered: number;
+  ridersRegistered: number;
+  allRegistered: number;
+  totalCustomers: number;
+  totalVendors: number;
+  totalRiders: number;
+  trends: RegistrationTrends;
+  vendorsOnboarded: number;
+  vendorsPending: number;
+  ridersOnboarded: number;
+  ridersPending: number;
+}
+
+// 2. Charts
+export interface AcquisitionTrendItem {
+  date: string; // YYYY-MM-DD
+  registered: number;
+  onboarded: number;
+}
+
+export interface CategoryBreakdownItem {
+  category: RegistrationCategory;
+  count: number;
+  percentage: number;
+}
+
+// 3. Table Records
+
 export interface RegistrationRecord {
   id: string;
   name: string;
@@ -25,23 +52,25 @@ export interface RegistrationRecord {
   phoneNumber: string;
   image: string | null;
   category: RegistrationCategory;
-  zone: string | null; // Change to DeliveryZone | null if backend returns an object
+  zone: string | null; // Update to a Zone object if the API returns populated zones later
   status: RegistrationStatus;
-  registeredAt: string; // ISO Date string
+  registeredAt: string; // ISO date string
 }
 
-// 4. Inner payload (with summary, records, pagination)
-export interface RegistrationsData {
-  summary: RegistrationsSummary;
+// 5. Main Data Payload
+export interface RegistrationsAnalyticsData {
+  summary: RegistrationSummary;
+  acquisitionTrend: AcquisitionTrendItem[];
+  categoryBreakdown: CategoryBreakdownItem[];
   records: RegistrationRecord[];
-  pagination: PaginationMeta; // Reuses your existing PaginationMeta: { total, page, limit, totalPages }
+  pagination: PaginationMeta;
 }
 
-// 5. Full API response type
-export type RegistrationsResponse = ApiResponse<{
+// 6. Full Response Wrapper (matches your nested API structure)
+export type RegistrationsAnalyticsRes = ApiResponse<{
   status: string;
   message: string;
-  data: RegistrationsData;
+  data: RegistrationsAnalyticsData;
 }>;
 
 export const users = {
@@ -76,7 +105,7 @@ export const users = {
     if (category) params.append("category", category);
     if (search) params.append("search", search);
 
-    const res = await apiCall<RegistrationsResponse>(
+    const res = await apiCall<RegistrationsAnalyticsRes>(
       `${API_ROUTES.users.userAcquisition}?${params.toString()}`,
     );
 

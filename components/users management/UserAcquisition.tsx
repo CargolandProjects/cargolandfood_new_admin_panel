@@ -10,6 +10,37 @@ import Pagination from "../vendor/Pagination";
 //   UNCHANGED: "text-gray-500",
 // };
 
+interface TrendBadgeProps {
+  change: number | null | undefined;
+}
+
+const TrendBadge = ({ change }: TrendBadgeProps) => {
+  if (change === null || change === undefined) return null;
+
+  const isDown = change < 0;
+  const isUp = change > 0;
+  const absValue = Math.abs(change);
+
+  if (!isUp && !isDown) {
+    return (
+      <span className="inline-flex self-center items-center rounded-[6px] bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-500">
+        0%
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`inline-flex self-center items-center gap-1 rounded-[6px] px-2 py-1 text-xs font-semibold ${
+        isDown ? "bg-[#FDECEC] text-[#DF1C41]" : "bg-[#E6F4EA] text-[#328420]"
+      }`}
+    >
+      <span className="text-[10px] leading-none">{isDown ? "▼" : "▲"}</span>
+      {absValue.toFixed(1)}%
+    </span>
+  );
+};
+
 const UserAcquisition = () => {
   const now = new Date();
   const [currentPage, setCurrentPage] = useState(1);
@@ -36,24 +67,34 @@ const UserAcquisition = () => {
         <StatCard
           title="All new users"
           loading={isLoading}
-          value={stats?.allNewUsers.toLocaleString() ?? "0"}
+          value={stats?.allNewUsers?.toLocaleString() ?? "0"}
+          subtext={<TrendBadge change={stats?.trends?.allNewUsers} />}
+          footerLabel={`${stats?.allRegistered?.toLocaleString() ?? "0"} registered in total`}
         />
+
         <StatCard
           title="New customers"
           loading={isLoading}
-          value={stats?.newCustomers.toLocaleString() ?? "0"}
+          value={stats?.newCustomers?.toLocaleString() ?? "0"}
+          subtext={<TrendBadge change={stats?.trends?.newCustomers} />}
+          footerLabel={`${stats?.totalCustomers?.toLocaleString() ?? "0"} registered in total`}
         />
 
         <StatCard
           title="Vendors registered"
           loading={isLoading}
-          value={stats?.vendorsRegistered.toLocaleString() ?? "0"}
+          value={stats?.vendorsRegistered?.toLocaleString() ?? "0"}
+          subtext={<TrendBadge change={stats?.trends?.vendorsRegistered} />}
+          footerLabel={`${stats?.vendorsOnboarded.toLocaleString() ?? 0} onboarded · ${stats?.vendorsPending.toLocaleString() ?? 0} pending`}
         />
+
         <StatCard
           title="Riders registered"
           loading={isLoading}
-          value={stats?.ridersRegistered.toLocaleString() ?? "0"}
-          />
+          value={stats?.ridersRegistered?.toLocaleString() ?? "0"}
+          subtext={<TrendBadge change={stats?.trends?.ridersRegistered} />}
+          footerLabel={`${stats?.ridersOnboarded ?? 0} onboarded · ${stats?.ridersPending ?? 0} pending`}
+        />
       </div>
 
       <div ref={tableRef} className="border rounded-[16px] scroll-mt-4">
