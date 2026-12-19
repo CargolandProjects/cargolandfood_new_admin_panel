@@ -39,7 +39,9 @@ import {
 
 export default function DashboardPage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [pendingApprovals, setPendingApprovals] = useState<PendingApprovalRow[]>([]);
+  const [pendingApprovals, setPendingApprovals] = useState<
+    PendingApprovalRow[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [loadingPending, setLoadingPending] = useState(true);
   const [error, setError] = useState("");
@@ -86,9 +88,7 @@ export default function DashboardPage() {
       .catch((err) => {
         if (!cancelled) {
           setPendingApprovals([]);
-          setPendingError(
-            err.message || "Failed to load pending approvals"
-          );
+          setPendingError(err.message || "Failed to load pending approvals");
         }
       })
       .finally(() => {
@@ -281,9 +281,9 @@ export default function DashboardPage() {
         </div>
 
         {/* 3. RIGHT COLUMN (Schedule - Spans full height of the wrapper) */}
-        <div className="col-span-12 lg:col-span-3 h-full">
+        {/* <div className="col-span-12 lg:col-span-3 h-full">
           <ScheduleSection />
-        </div>
+        </div> */}
       </div>
     </div>
   );
@@ -334,9 +334,13 @@ function ScheduleSection() {
           setError(err?.message || "Failed to load schedules");
         }
       })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filtered = schedules.filter((s) => {
@@ -390,7 +394,9 @@ function ScheduleSection() {
         ) : error ? (
           <p className="text-center text-red-400 text-xs py-8 px-2">{error}</p>
         ) : filtered.length === 0 ? (
-          <p className="text-center text-gray-400 text-sm py-8">No schedules found.</p>
+          <p className="text-center text-gray-400 text-sm py-8">
+            No schedules found.
+          </p>
         ) : (
           visibleSchedules.map((s) => <ScheduleCard key={s.id} item={s} />)
         )}
@@ -413,11 +419,13 @@ function ScheduleSection() {
 
 function formatScheduleTime(startIso: string, endIso: string): string {
   const fmt = (iso: string) =>
-    new Date(iso).toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    }).toLowerCase();
+    new Date(iso)
+      .toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+      .toLowerCase();
   return `${fmt(startIso)} - ${fmt(endIso)}`;
 }
 
@@ -517,7 +525,7 @@ function ScheduleCard({ item }: { item: ScheduleItem }) {
                   >
                     {a.name.charAt(0).toUpperCase()}
                   </div>
-                )
+                ),
               )}
               {item.attendees.length > 3 && (
                 <div className="w-6 h-6 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[8px] font-medium text-gray-500">
@@ -553,7 +561,8 @@ const emptyRiderActivity: RiderActivityData = {
 
 // --- RIDERS ACTIVITY COMPONENT WITH VISIBLE GAPS ---
 function RidersActivityCard() {
-  const [activity, setActivity] = useState<RiderActivityData>(emptyRiderActivity);
+  const [activity, setActivity] =
+    useState<RiderActivityData>(emptyRiderActivity);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -617,65 +626,67 @@ function RidersActivityCard() {
           <LoadingSpinner size="md" />
         </div>
       ) : (
-      <>
-      <div className="relative flex flex-col items-center justify-center pt-2">
-        <div className="relative w-48 h-24 overflow-hidden">
-          <svg viewBox="0 0 100 50" className="w-full h-full">
-            {/* ON TIME */}
-            <path
-              d="M 10 50 A 40 40 0 0 1 90 50"
-              fill="none"
-              stroke="#F16622"
-              strokeWidth="10"
-              strokeLinecap="butt"
-              strokeDasharray={`${onTimeL} ${totalLength}`}
-              strokeDashoffset="0"
-              className="transition-all duration-1000"
-            />
+        <>
+          <div className="relative flex flex-col items-center justify-center pt-2">
+            <div className="relative w-48 h-24 overflow-hidden">
+              <svg viewBox="0 0 100 50" className="w-full h-full">
+                {/* ON TIME */}
+                <path
+                  d="M 10 50 A 40 40 0 0 1 90 50"
+                  fill="none"
+                  stroke="#F16622"
+                  strokeWidth="10"
+                  strokeLinecap="butt"
+                  strokeDasharray={`${onTimeL} ${totalLength}`}
+                  strokeDashoffset="0"
+                  className="transition-all duration-1000"
+                />
 
-            {/* LATE */}
-            <path
-              d="M 10 50 A 40 40 0 0 1 90 50"
-              fill="none"
-              stroke="#FBCCB2"
-              strokeWidth="10"
-              strokeLinecap="butt"
-              strokeDasharray={`${lateL} ${totalLength}`}
-              strokeDashoffset={-((onTimePct / 100) * totalLength)}
-              className="transition-all duration-1000"
-            />
+                {/* LATE */}
+                <path
+                  d="M 10 50 A 40 40 0 0 1 90 50"
+                  fill="none"
+                  stroke="#FBCCB2"
+                  strokeWidth="10"
+                  strokeLinecap="butt"
+                  strokeDasharray={`${lateL} ${totalLength}`}
+                  strokeDashoffset={-((onTimePct / 100) * totalLength)}
+                  className="transition-all duration-1000"
+                />
 
-            {/* ABSENT */}
-            <path
-              d="M 10 50 A 40 40 0 0 1 90 50"
-              fill="none"
-              stroke="#FEEFE6"
-              strokeWidth="10"
-              strokeLinecap="butt"
-              strokeDasharray={`${absentL} ${totalLength}`}
-              strokeDashoffset={-(((onTimePct + latePct) / 100) * totalLength)}
-              className="transition-all duration-1000"
-            />
-          </svg>
-        </div>
+                {/* ABSENT */}
+                <path
+                  d="M 10 50 A 40 40 0 0 1 90 50"
+                  fill="none"
+                  stroke="#FEEFE6"
+                  strokeWidth="10"
+                  strokeLinecap="butt"
+                  strokeDasharray={`${absentL} ${totalLength}`}
+                  strokeDashoffset={
+                    -(((onTimePct + latePct) / 100) * totalLength)
+                  }
+                  className="transition-all duration-1000"
+                />
+              </svg>
+            </div>
 
-        {/* Center Text */}
-        <div className="absolute top-[65%] flex flex-col items-center">
-          <span className="text-[28px] font-black text-[#1A1A1A] leading-none">
-            {centerPercent}%
-          </span>
-          <span className="text-[12px] text-[#6E6E6E] font-medium mt-1">
-            Total Attendance
-          </span>
-        </div>
-      </div>
+            {/* Center Text */}
+            <div className="absolute top-[65%] flex flex-col items-center">
+              <span className="text-[28px] font-black text-[#1A1A1A] leading-none">
+                {centerPercent}%
+              </span>
+              <span className="text-[12px] text-[#6E6E6E] font-medium mt-1">
+                Total Attendance
+              </span>
+            </div>
+          </div>
 
-      <div className="flex justify-center gap-4 mt-8">
-        <LegendItem color="bg-[#F16622]" label={`On time (${onTime})`} />
-        <LegendItem color="bg-[#FBCCB2]" label={`Late (${late})`} />
-        <LegendItem color="bg-[#FEEFE6]" label={`Absent (${absent})`} />
-      </div>
-      </>
+          <div className="flex justify-center gap-4 mt-8">
+            <LegendItem color="bg-[#F16622]" label={`On time (${onTime})`} />
+            <LegendItem color="bg-[#FBCCB2]" label={`Late (${late})`} />
+            <LegendItem color="bg-[#FEEFE6]" label={`Absent (${absent})`} />
+          </div>
+        </>
       )}
     </div>
   );
@@ -710,7 +721,6 @@ const dotColors: Record<ApprovalStatus, string> = {
 };
 
 function TableRow({ type, name, detail, date, status }: TableRowProps) {
-
   return (
     <tr className="hover:bg-gray-50/50 transition-colors">
       <td className="px-6 py-4">
@@ -789,14 +799,11 @@ function KeyMetrics() {
   const totalIncome = metrics?.totalIncome ?? 0;
   const totalPaid = metrics?.totalPaid ?? 0;
 
-  const maxBar = Math.max(
-    ...monthly.flatMap((m) => [m.income, m.paid]),
-    1
-  );
+  const maxBar = Math.max(...monthly.flatMap((m) => [m.income, m.paid]), 1);
   const ySteps = 5;
   const yMax = Math.ceil(maxBar / 1000) * 1000 || 1000;
   const yLabels = Array.from({ length: ySteps + 1 }, (_, i) =>
-    Math.round((yMax / ySteps) * (ySteps - i))
+    Math.round((yMax / ySteps) * (ySteps - i)),
   );
 
   const getHeight = (value: number) =>
@@ -811,7 +818,9 @@ function KeyMetrics() {
   return (
     <div className="col-span-12 lg:col-span-6 bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden min-h-[450px] h-full flex flex-col">
       <div className="p-6 pb-0">
-        <h3 className="text-[18px] font-bold text-[#1A1A1A] mb-3">Key Metrics</h3>
+        <h3 className="text-[18px] font-bold text-[#1A1A1A] mb-3">
+          Key Metrics
+        </h3>
         <div className="flex items-center gap-3 mb-4">
           <button
             type="button"
@@ -843,7 +852,9 @@ function KeyMetrics() {
           <span className="pb-3 border-b-2 border-[#3B82F6] text-[#3B82F6] font-bold">
             Total Restaurant Sales
           </span>
-          <span className="pb-3 text-[#6E6E6E] font-medium">Vendors Activity</span>
+          <span className="pb-3 text-[#6E6E6E] font-medium">
+            Vendors Activity
+          </span>
           <span className="pb-3 text-[#6E6E6E] font-medium">
             Riders Performance
           </span>
@@ -870,9 +881,7 @@ function KeyMetrics() {
           </div>
         </div>
 
-        {error && (
-          <p className="text-sm text-red-500 mb-4">{error}</p>
-        )}
+        {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">

@@ -31,9 +31,16 @@ const DeclinedRequests = ({
   const tableRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const handleRowClick = (vendorId: string) => {
-    router.push(`/vendor-management/${vendorId}`);
+  const totalPages = 5;
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  //   const handleRowClick = (vendorId: string) => {
+  //     router.push(`/vendor-management/${vendorId}`);
+  //   };
 
   return (
     <div>
@@ -89,8 +96,20 @@ const DeclinedRequests = ({
             isSuccess={isSuccess}
             isError={isError}
             onRetry={refetch}
-            onRowClick={handleRowClick}
+            // onRowClick={handleRowClick}
           />
+
+          {/* 
+          {isSuccess && totalPages > 1 && (
+            <div className="px-4 py-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                isFetching={isFetching}
+                onPageChange={handlePageChange}
+              />
+            </div>
+          )} */}
         </div>
       </div>
     </div>

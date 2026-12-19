@@ -4,7 +4,7 @@ import LoadingSpinner from "@/components/dashboard/LoadingSpinner";
 interface StatCardProps {
   title: string;
   value: string;
-  subtext?: string;
+  subtext?: React.ReactNode | string;
   trend?: string;
   color?: string;
   footerLabel?: string;
@@ -36,7 +36,11 @@ export default function StatCard({
               <span className="text-[32px] font-bold text-[#1A1A1A] leading-none">
                 {value}
               </span>
-              <span className="text-[14px] text-[#666666]">{subtext}</span>
+              {typeof subtext === "string" ? (
+                <span className="text-[14px] text-[#666666]">{subtext}</span>
+              ) : (
+                subtext
+              )}
             </>
           )}
         </div>

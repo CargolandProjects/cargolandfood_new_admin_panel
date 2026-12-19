@@ -219,6 +219,11 @@ const sidebarData = [
     href: "/vendor-management",
   },
   {
+    name: "Users Management",
+    icon: "/images/icons/restaurant-2-line.svg",
+    href: "/users-management",
+  },
+  {
     name: "Transaction Management",
     icon: "/images/icons/Calculator.png",
     href: "/transaction-management",
