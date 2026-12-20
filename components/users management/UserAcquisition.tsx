@@ -5,10 +5,11 @@ import StatCard from "../dashboard/StatCard";
 import { useUserAcquisitionData } from "@/lib/hooks/queries/useUsers";
 import Pagination from "../vendor/Pagination";
 import UserAcquisitionCharts from "./UserAcquisitionCharts";
+import UserAcquisitionTable from "./UserAcquisitionTable";
 import { UserAcquisitionCategory } from "@/lib/services/users.service";
 import type { AnalyticsPeriod } from "@/app/(dashboard)/users-management/page";
-import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
-import { Button } from "../ui/button";
+import { Search } from "lucide-react";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 
 interface TrendBadgeProps {
   change: number | null | undefined;
@@ -53,10 +54,12 @@ const UserAcquisition = ({ period, onPeriodChange }: UserAcquisitionProps) => {
     useState<UserAcquisitionCategory>("ALL");
   const tableRef = useRef<HTMLDivElement>(null);
 
-  // Reset pagination when date scope or category changes
+  const debouncedSearch = useDebounce(searchQuery, 400);
+
+  // Reset pagination when date scope, category or search changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [period.year, period.month, period.day, activeCategory]);
+  }, [period.year, period.month, period.day, activeCategory, debouncedSearch]);
 
   const { data, isLoading, isSuccess, isError, refetch, isFetching } =
     useUserAcquisitionData({
@@ -66,12 +69,16 @@ const UserAcquisition = ({ period, onPeriodChange }: UserAcquisitionProps) => {
       year: String(period.year),
       day: period.day ? String(period.day) : undefined,
       category: activeCategory,
+      search: debouncedSearch || undefined,
     });
 
   const stats = data?.summary;
   const trendData = data?.acquisitionTrend ?? [];
   const breakdownData = data?.categoryBreakdown ?? [];
+  const records = data?.records ?? [];
   const totalPages = data?.pagination?.totalPages ?? 1;
+  const totalRegistered =
+    data?.pagination?.total ?? stats?.allRegistered ?? 0;
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -136,77 +143,37 @@ const UserAcquisition = ({ period, onPeriodChange }: UserAcquisitionProps) => {
       {/* Table & Pagination */}
       <div ref={tableRef} className="border rounded-[16px] scroll-mt-4 mt-6">
         <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
-          <div className="max-md:flex justify-between">
-            <h2 className="my-5 pl-4 text-base font-medium">
-              Acquisition records <span className="font-normal">(54 registered)</span>
-            </h2>
+          <h2 className="text-base font-medium text-gray-900">
+            Acquisition records{" "}
+            <span className="font-normal text-gray-500">
+              ({totalRegistered.toLocaleString()} registered)
+            </span>
+          </h2>
 
-            {/* <div className="md:hidden flex gap-2">
-              <Button
-                variant="ghost"
-                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-              >
-                <SlidersHorizontal className="size-4" /> Filter
-              </Button>
-              <Button
-                variant="ghost"
-                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-              >
-                <SortDesc className="size-4" /> Sort By
-              </Button>
-              <Button
-                variant="ghost"
-                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-              >
-                <Download className="size-4" /> Export
-              </Button>
-            </div> */}
-          </div>
-
-          <div className="flex gap-5">
-            {/* search bar */}
-            <div className="relative w-full min-w-[298px]! md:max-w-91">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
-              <input
-                type="text"
-                placeholder="Search by name, email or ID..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1); // Reset page on search
-                }}
-                className="w-full pl-11 pr-4 h-8 bg-white border border-black/20 rounded-full text-[13px] text-black placeholder:text-black/40 focus:outline-none focus:border-black/40"
-              />
-            </div>
-
-            {/* <div className="max-md:hidden flex gap-2">
-              <Button
-                variant="ghost"
-                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-              >
-                <SlidersHorizontal className="size-4" /> Filter
-              </Button>
-              <Button
-                variant="ghost"
-                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-              >
-                <SortDesc className="size-4" /> Sort By
-              </Button>
-              <Button
-                variant="ghost"
-                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-              >
-                <Download className="size-4" /> Export
-              </Button>
-            </div> */}
+          <div className="relative w-full min-w-[280px] md:max-w-[360px]">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
+            <input
+              type="text"
+              placeholder="Search name, ID or zone..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 h-9 bg-white border border-black/20 rounded-full text-[13px] text-black placeholder:text-black/40 focus:outline-none focus:border-black/40"
+            />
           </div>
         </div>
+
         <div
           className={
             isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
           }
         >
-          {/* <UserAcquisitionTable ... /> */}
+          <UserAcquisitionTable
+            data={records}
+            isLoading={isLoading}
+            isSuccess={isSuccess}
+            isError={isError}
+            onRetry={refetch}
+          />
 
           {isSuccess && totalPages > 1 && (
             <div className="px-4 py-3">
