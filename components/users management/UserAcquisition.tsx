@@ -1,14 +1,14 @@
-import React, { useRef, useState } from "react";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
 import StatCard from "../dashboard/StatCard";
 import { useUserAcquisitionData } from "@/lib/hooks/queries/useUsers";
-import { TrendType } from "@/lib/services/transaction.service";
 import Pagination from "../vendor/Pagination";
-
-// const TREND_COLORS: Record<TrendType, string> = {
-//   UP: "text-[#328420]",
-//   DOWN: "text-[#DF1C41]",
-//   UNCHANGED: "text-gray-500",
-// };
+import UserAcquisitionCharts from "./UserAcquisitionCharts";
+import { UserAcquisitionCategory } from "@/lib/services/users.service";
+import type { AnalyticsPeriod } from "@/app/(dashboard)/users-management/page";
+import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
+import { Button } from "../ui/button";
 
 interface TrendBadgeProps {
   change: number | null | undefined;
@@ -41,23 +41,48 @@ const TrendBadge = ({ change }: TrendBadgeProps) => {
   );
 };
 
-const UserAcquisition = () => {
-  const now = new Date();
+interface UserAcquisitionProps {
+  period: AnalyticsPeriod;
+  onPeriodChange: (period: AnalyticsPeriod) => void;
+}
+
+const UserAcquisition = ({ period, onPeriodChange }: UserAcquisitionProps) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const tableRef = useRef<HTMLDivElement>(null); // declared before effects
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] =
+    useState<UserAcquisitionCategory>("ALL");
+  const tableRef = useRef<HTMLDivElement>(null);
+
+  // Reset pagination when date scope or category changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [period.year, period.month, period.day, activeCategory]);
 
   const { data, isLoading, isSuccess, isError, refetch, isFetching } =
     useUserAcquisitionData({
       page: currentPage,
       limit: 10,
+      month: String(period.month),
+      year: String(period.year),
+      day: period.day ? String(period.day) : undefined,
+      category: activeCategory,
     });
 
   const stats = data?.summary;
-  const totalPages = 1;
+  const trendData = data?.acquisitionTrend ?? [];
+  const breakdownData = data?.categoryBreakdown ?? [];
+  const totalPages = data?.pagination?.totalPages ?? 1;
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const counts = {
+    all: stats?.allNewUsers ?? 0,
+    customers: stats?.newCustomers ?? 0,
+    vendors: stats?.vendorsRegistered ?? 0,
+    riders: stats?.ridersRegistered ?? 0,
   };
 
   return (
@@ -85,7 +110,7 @@ const UserAcquisition = () => {
           loading={isLoading}
           value={stats?.vendorsRegistered?.toLocaleString() ?? "0"}
           subtext={<TrendBadge change={stats?.trends?.vendorsRegistered} />}
-          footerLabel={`${stats?.vendorsOnboarded.toLocaleString() ?? 0} onboarded · ${stats?.vendorsPending.toLocaleString() ?? 0} pending`}
+          footerLabel={`${stats?.vendorsOnboarded?.toLocaleString() ?? 0} onboarded · ${stats?.vendorsPending?.toLocaleString() ?? 0} pending`}
         />
 
         <StatCard
@@ -97,28 +122,102 @@ const UserAcquisition = () => {
         />
       </div>
 
-      <div ref={tableRef} className="border rounded-[16px] scroll-mt-4">
+      {/* Charts */}
+      <UserAcquisitionCharts
+        activeCategory={activeCategory}
+        onCategoryChange={setActiveCategory}
+        counts={counts}
+        trendData={trendData}
+        breakdownData={breakdownData}
+        period={period}
+        onPeriodChange={onPeriodChange}
+      />
+
+      {/* Table & Pagination */}
+      <div ref={tableRef} className="border rounded-[16px] scroll-mt-4 mt-6">
+        <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
+          <div className="max-md:flex justify-between">
+            <h2 className="my-5 pl-4 text-base font-medium">
+              Acquisition records <span className="font-normal">(54 registered)</span>
+            </h2>
+
+            {/* <div className="md:hidden flex gap-2">
+              <Button
+                variant="ghost"
+                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+              >
+                <SlidersHorizontal className="size-4" /> Filter
+              </Button>
+              <Button
+                variant="ghost"
+                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+              >
+                <SortDesc className="size-4" /> Sort By
+              </Button>
+              <Button
+                variant="ghost"
+                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+              >
+                <Download className="size-4" /> Export
+              </Button>
+            </div> */}
+          </div>
+
+          <div className="flex gap-5">
+            {/* search bar */}
+            <div className="relative w-full min-w-[298px]! md:max-w-91">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
+              <input
+                type="text"
+                placeholder="Search by name, email or ID..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1); // Reset page on search
+                }}
+                className="w-full pl-11 pr-4 h-8 bg-white border border-black/20 rounded-full text-[13px] text-black placeholder:text-black/40 focus:outline-none focus:border-black/40"
+              />
+            </div>
+
+            {/* <div className="max-md:hidden flex gap-2">
+              <Button
+                variant="ghost"
+                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+              >
+                <SlidersHorizontal className="size-4" /> Filter
+              </Button>
+              <Button
+                variant="ghost"
+                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+              >
+                <SortDesc className="size-4" /> Sort By
+              </Button>
+              <Button
+                variant="ghost"
+                className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
+              >
+                <Download className="size-4" /> Export
+              </Button>
+            </div> */}
+          </div>
+        </div>
         <div
           className={
             isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
           }
         >
-          {/* <VendorPerformanceTable
-            data={analytics?.vendorPerformance.data ?? []}
-            isLoading={isLoading}
-            isSuccess={isSuccess}
-            isError={isError}
-            onRetry={refetch}
-          /> */}
+          {/* <UserAcquisitionTable ... /> */}
 
-          <div className="px-4 py-3">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-              isFetching={isFetching}
-            />
-          </div>
+          {isSuccess && totalPages > 1 && (
+            <div className="px-4 py-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                isFetching={isFetching}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -32,23 +32,24 @@ export interface AnalyticsPeriod {
 export default function UsersManagementPage() {
   const now = new Date();
 
-  const [activeView, setActiveView] = useState<Tab["id"]>(
-    "user-acquisition",
-  );
+  const [activeView, setActiveView] = useState<Tab["id"]>("user-acquisition");
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  // Shared analytics period state
   const [analyticsPeriod, setAnalyticsPeriod] = useState<AnalyticsPeriod>({
     year: now.getFullYear(),
     month: now.getMonth() + 1,
     day: undefined,
   });
 
+  const isCurrentMonth =
+    analyticsPeriod.year === now.getFullYear() &&
+    analyticsPeriod.month === now.getMonth() + 1;
+
   const handleCalendarSelect = (date: Date | undefined) => {
     if (!date) return;
 
     const today = new Date();
-    if (date > today) return; // Block future dates
+    if (date > today) return;
 
     setAnalyticsPeriod({
       year: date.getFullYear(),
@@ -56,6 +57,35 @@ export default function UsersManagementPage() {
       day: date.getDate(),
     });
     setCalendarOpen(false);
+  };
+
+  const handlePrevMonth = () => {
+    const prevMonth =
+      analyticsPeriod.month === 1 ? 12 : analyticsPeriod.month - 1;
+    const prevYear =
+      analyticsPeriod.month === 1
+        ? analyticsPeriod.year - 1
+        : analyticsPeriod.year;
+    setAnalyticsPeriod({
+      year: prevYear,
+      month: prevMonth,
+      day: undefined,
+    });
+  };
+
+  const handleNextMonth = () => {
+    if (isCurrentMonth) return;
+    const nextMonth =
+      analyticsPeriod.month === 12 ? 1 : analyticsPeriod.month + 1;
+    const nextYear =
+      analyticsPeriod.month === 12
+        ? analyticsPeriod.year + 1
+        : analyticsPeriod.year;
+    setAnalyticsPeriod({
+      year: nextYear,
+      month: nextMonth,
+      day: undefined,
+    });
   };
 
   const handleViewWholeMonth = () => {
@@ -99,10 +129,10 @@ export default function UsersManagementPage() {
           })}
         </div>
 
-        {/* View Calendar only visible on Analytics tab */}
+        {/* View Calendar only visible on Analytics tabs */}
         {activeView !== "all-users" && (
           <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-            <PopoverTrigger className={"max-sm:mt-4 max-sm:w-full"}>
+            <PopoverTrigger className="max-sm:mt-4 max-sm:w-full">
               <Button
                 variant="outline"
                 className="h-auto gap-1.5 p-2 max-sm:w-full text-xs font-medium border-gray-200"
@@ -133,18 +163,37 @@ export default function UsersManagementPage() {
                 endMonth={new Date()}
               />
 
-              {analyticsPeriod.day && (
-                <div className="border-t p-2">
+              <div className="flex items-center justify-between border-t p-2 gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs"
+                  onClick={handlePrevMonth}
+                >
+                  Prev month
+                </Button>
+
+                {analyticsPeriod.day ? (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="w-full text-xs"
+                    className="text-xs"
                     onClick={handleViewWholeMonth}
                   >
                     View whole month
                   </Button>
-                </div>
-              )}
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs"
+                    disabled={isCurrentMonth}
+                    onClick={handleNextMonth}
+                  >
+                    Next month
+                  </Button>
+                )}
+              </div>
             </PopoverContent>
           </Popover>
         )}
@@ -152,12 +201,10 @@ export default function UsersManagementPage() {
 
       {activeView === "user-acquisition" && (
         <UserAcquisition
-        //   period={analyticsPeriod}
-        //   onPeriodChange={setAnalyticsPeriod}
+          period={analyticsPeriod}
+          onPeriodChange={setAnalyticsPeriod}
         />
       )}
-
-
     </div>
   );
 }

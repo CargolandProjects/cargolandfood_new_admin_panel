@@ -35,6 +35,9 @@ export interface AcquisitionTrendItem {
   date: string; // YYYY-MM-DD
   registered: number;
   onboarded: number;
+  customers: number;
+  vendors: number;
+  riders: number;
 }
 
 export interface CategoryBreakdownItem {
