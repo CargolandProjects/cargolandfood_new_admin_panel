@@ -44,5 +44,32 @@ export const useUserAcquisitionData = ({
         search,
       }),
     select: (res) => res.data.data,
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (!prevKey) return undefined;
+
+      const [
+        ,
+        ,
+        prevLimit,
+        prevDay,
+        prevMonth,
+        prevYear,
+        prevDate,
+        prevCategory,
+        prevSearch,
+      ] = prevKey;
+
+      const sameScope =
+        prevLimit === limit &&
+        prevDay === day &&
+        prevMonth === month &&
+        prevYear === year &&
+        prevDate === date &&
+        prevCategory === category &&
+        prevSearch === search;
+
+      return sameScope ? previousData : undefined;
+    },
   });
 };
