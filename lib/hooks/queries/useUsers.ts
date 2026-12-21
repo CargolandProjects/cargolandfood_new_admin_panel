@@ -73,3 +73,45 @@ export const useUserAcquisitionData = ({
     },
   });
 };
+
+export const useUserAcquisitionAds = ({
+  page,
+  limit,
+  day,
+  month,
+  year,
+  date,
+  search,
+}: {
+  page: number;
+  limit: number;
+  day?: string;
+  month?: string;
+  year?: string;
+  date?: string;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: [
+      "user-acquisition-ads-data",
+      page,
+      limit,
+      day,
+      month,
+      year,
+      date,
+      search,
+    ],
+    queryFn: () =>
+      users.getUserAcquisitionAdsData({
+        page,
+        limit,
+        day,
+        month,
+        year,
+        date,
+        search,
+      }),
+    select: (res) => res.data.data,
+  });
+};

@@ -181,62 +181,63 @@ export default function UserAcquisitionTable({
             };
 
             return (
-              <React.Fragment key={record.id}>
-                <TableRow className="border-b border-gray-50 align-middle hover:bg-gray-50/60">
-                  <TableCell className="py-4 pl-6 text-sm font-medium text-gray-800 max-w-[110px] truncate">
-                    {record.id}
-                  </TableCell>
+              <TableRow
+                key={record.id}
+                className="border-b border-gray-50 align-middle hover:bg-gray-50/60"
+              >
+                <TableCell className="py-4 pl-6 text-sm font-medium text-gray-800 max-w-[110px] truncate">
+                  {record.id}
+                </TableCell>
 
-                  <TableCell className="py-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8 shrink-0">
-                        <AvatarImage
-                          src={record.image || undefined}
-                          alt={record.name}
-                        />
-                        <AvatarFallback className="bg-[#FDE7DA] text-[11px] font-semibold text-[#B64504]">
-                          {getInitials(record.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm font-medium text-gray-900">
-                        {record.name}
-                      </span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="py-4">
-                    <span
-                      className={`${category.style} inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-[4px]`}
-                    >
-                      {category.label}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="py-4 text-sm text-gray-700">
-                    {record.zone ?? "—"}
-                  </TableCell>
-
-                  <TableCell className="py-4">
-                    <div className="text-sm font-medium text-gray-800">
-                      {formatDate3(record.registeredAt)}
-                    </div>
-                    <div className="text-xs text-gray-400 mt-0.5">
-                      {formatTime3(record.registeredAt)}
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="py-4 pr-6">
-                    <span
-                      className={`${status.container} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
-                    >
-                      <span
-                        className={`${status.dot} h-1.5 w-1.5 rounded-full`}
+                <TableCell className="py-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-8 w-8 shrink-0">
+                      <AvatarImage
+                        src={record.image || undefined}
+                        alt={record.name}
                       />
-                      {status.label}
+                      <AvatarFallback className="bg-[#FDE7DA] text-[11px] font-semibold text-[#B64504]">
+                        {getInitials(record.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm font-medium text-gray-900">
+                      {record.name}
                     </span>
-                  </TableCell>
-                </TableRow>
-              </React.Fragment>
+                  </div>
+                </TableCell>
+
+                <TableCell className="py-4">
+                  <span
+                    className={`${category.style} inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-[4px]`}
+                  >
+                    {category.label}
+                  </span>
+                </TableCell>
+
+                <TableCell className="py-4 text-sm text-gray-700">
+                  {record.zone ?? "—"}
+                </TableCell>
+
+                <TableCell className="py-4">
+                  <div className="text-sm font-medium text-gray-800">
+                    {formatDate3(record.registeredAt)}
+                  </div>
+                  <div className="text-xs text-gray-400 mt-0.5">
+                    {formatTime3(record.registeredAt)}
+                  </div>
+                </TableCell>
+
+                <TableCell className="py-4 pr-6">
+                  <span
+                    className={`${status.container} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
+                  >
+                    <span
+                      className={`${status.dot} h-1.5 w-1.5 rounded-full`}
+                    />
+                    {status.label}
+                  </span>
+                </TableCell>
+              </TableRow>
             );
           })}
       </TableBody>
