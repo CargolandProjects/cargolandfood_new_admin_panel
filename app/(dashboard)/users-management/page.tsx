@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import UserAcquisitionAds from "@/components/users management/ads/userAcquisitionAds";
 import UserAcquisition from "@/components/users management/UserAcquisition";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { motion } from "motion/react";
@@ -201,6 +202,13 @@ export default function UsersManagementPage() {
 
       {activeView === "user-acquisition" && (
         <UserAcquisition
+          period={analyticsPeriod}
+          onPeriodChange={setAnalyticsPeriod}
+        />
+      )}
+      
+      {activeView === "ads" && (
+        <UserAcquisitionAds
           period={analyticsPeriod}
           onPeriodChange={setAnalyticsPeriod}
         />

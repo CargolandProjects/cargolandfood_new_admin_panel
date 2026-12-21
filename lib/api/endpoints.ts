@@ -68,6 +68,7 @@ export const API_ROUTES = {
   },
   users: {
     userAcquisition: "/campaigns/get-user-acquisition-analytics-dashboard",
+    userAcquisitionAds: "/campaigns/get-user-ads-analytics-dashboard",
   },
   zone: {
     getAllZones: "/zones",

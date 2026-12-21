@@ -47,7 +47,6 @@ export interface CategoryBreakdownItem {
 }
 
 // 3. Table Records
-
 export interface RegistrationRecord {
   id: string;
   name: string;
@@ -69,11 +68,48 @@ export interface RegistrationsAnalyticsData {
   pagination: PaginationMeta;
 }
 
+//  User Acquisition Ads Data
+interface UserAcquisitionAdsSummary {
+  visitorsFromAds: number;
+  uniqueVisitors: number;
+  firstTimeVisitors: number;
+  visitsPerVisitor: number;
+}
+
+export interface Visitor {
+  id: string;
+  visitorId: string;
+  ipAddress: string;
+  visitCount: number;
+  userAgent: string;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface UserAcquisitionAdsTrend {
+  date: string;
+  visitsAssociatedWithNewVisitors: number;
+  uniqueVisitors: number;
+}
+
+interface UserAcquisitionAdsData {
+  summary: UserAcquisitionAdsSummary;
+  acquisitionTrend: UserAcquisitionAdsTrend[];
+  visitors: Visitor[];
+  pagination: PaginationMeta;
+}
+
 // 6. Full Response Wrapper (matches your nested API structure)
-export type RegistrationsAnalyticsRes = ApiResponse<{
+export type UserAcquisitionRes = ApiResponse<{
   status: string;
   message: string;
   data: RegistrationsAnalyticsData;
+}>;
+
+export type UserAcquisitionAdsRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: UserAcquisitionAdsData;
 }>;
 
 export const users = {
@@ -108,8 +144,43 @@ export const users = {
     if (category) params.append("category", category);
     if (search) params.append("search", search);
 
-    const res = await apiCall<RegistrationsAnalyticsRes>(
+    const res = await apiCall<UserAcquisitionRes>(
       `${API_ROUTES.users.userAcquisition}?${params.toString()}`,
+    );
+
+    return res;
+  },
+
+  async getUserAcquisitionAdsData({
+    page,
+    limit,
+    day,
+    month,
+    year,
+    date,
+    search,
+  }: {
+    page: number;
+    limit: number;
+    day?: string;
+    month?: string;
+    year?: string;
+    date?: string;
+    search?: string;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (day) params.append("day", day);
+    if (month) params.append("month", month);
+    if (year) params.append("year", year);
+    if (date) params.append("date", date);
+    if (search) params.append("search", search);
+
+    const res = await apiCall<UserAcquisitionAdsRes>(
+      `${API_ROUTES.users.userAcquisitionAds}?${params.toString()}`,
     );
 
     return res;
