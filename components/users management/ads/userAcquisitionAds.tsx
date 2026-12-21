@@ -8,6 +8,7 @@ import { useUserAcquisitionAds } from "@/lib/hooks/queries/useUsers";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import type { AnalyticsPeriod } from "@/app/(dashboard)/users-management/page";
 import UserAcquisitionAdsCharts from "./UserAcquisitionAdsCharts";
+import AdsVisitorsTable from "./AdsVisitorsTable";
 // import AdsVisitorsTable from "./AdsVisitorsTable";
 
 interface Props {
@@ -79,7 +80,8 @@ export default function UserAcquisitionAds({ period, onPeriodChange }: Props) {
       >
         <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100">
           <h3 className="text-base font-semibold text-gray-900">
-            Ad Visitors ({data?.pagination?.total ?? visitors.length})
+            Ad Visitors (
+            {(data?.pagination?.total ?? visitors.length).toLocaleString()})
           </h3>
 
           <div className="relative w-full sm:max-w-xs">
@@ -99,6 +101,14 @@ export default function UserAcquisitionAds({ period, onPeriodChange }: Props) {
             isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
           }
         >
+          <AdsVisitorsTable
+            data={visitors}
+            isLoading={isLoading}
+            isSuccess={isSuccess}
+            isError={isError}
+            onRetry={refetch}
+          />
+
           {isSuccess && totalPages > 1 && (
             <div className="px-4 py-3 border-t border-gray-100">
               <Pagination

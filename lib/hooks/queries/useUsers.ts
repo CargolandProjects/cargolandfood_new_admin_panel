@@ -1,5 +1,5 @@
 import { UserAcquisitionCategory, users } from "@/lib/services/users.service";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export const useUserAcquisitionData = ({
   page,
@@ -113,5 +113,6 @@ export const useUserAcquisitionAds = ({
         search,
       }),
     select: (res) => res.data.data,
+    placeholderData: keepPreviousData,
   });
 };
