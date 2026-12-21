@@ -4,6 +4,9 @@ import { ApiResponse, PaginationMeta } from "./vendor.service";
 
 export type RegistrationStatus = "PENDING" | "ACTIVE" | "APPROVE";
 export type RegistrationCategory = "CUSTOMERS" | "VENDORS" | "RIDERS";
+export type UserCategory = "CUSTOMER" | "VENDOR" | "RIDER";
+export type UserRole = "Customer" | "Restaurant owner" | "Rider";
+export type UserStatus = "Active" | "Pending" | "Rejected";
 export type UserAcquisitionCategory = RegistrationCategory | "ALL";
 
 // 1. Summary & Trends
@@ -99,6 +102,18 @@ interface UserAcquisitionAdsData {
   pagination: PaginationMeta;
 }
 
+export interface User {
+  id: string;
+  type: UserCategory;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  role: UserRole;
+  status: UserStatus;
+  joinedAt: string;
+  orders: number;
+}
+
 // 6. Full Response Wrapper (matches your nested API structure)
 export type UserAcquisitionRes = ApiResponse<{
   status: string;
@@ -110,6 +125,15 @@ export type UserAcquisitionAdsRes = ApiResponse<{
   status: string;
   message: string;
   data: UserAcquisitionAdsData;
+}>;
+
+export type AllUsersRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: {
+    users: User[];
+    pagination: PaginationMeta;
+  };
 }>;
 
 export const users = {
@@ -181,6 +205,32 @@ export const users = {
 
     const res = await apiCall<UserAcquisitionAdsRes>(
       `${API_ROUTES.users.userAcquisitionAds}?${params.toString()}`,
+    );
+
+    return res;
+  },
+
+  async getAllUsers({
+    page,
+    limit,
+    category,
+    search,
+  }: {
+    page: number;
+    limit: number;
+    category?: UserAcquisitionCategory;
+    search?: string;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (category) params.append("category", category);
+    if (search) params.append("search", search);
+
+    const res = await apiCall<AllUsersRes>(
+      `${API_ROUTES.users.allUsers}?${params.toString()}`,
     );
 
     return res;

@@ -164,7 +164,7 @@ export default function AdsVisitorsTable({
                     />
                   </TableCell>
 
-                  <TableCell className="py-4 text-sm font-medium text-gray-900">
+                  <TableCell className="py-4 text-sm font-medium text-gray-900 max-md:max-w-[130px] truncate">
                     {visitor.visitorId}
                   </TableCell>
 

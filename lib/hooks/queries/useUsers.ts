@@ -116,3 +116,28 @@ export const useUserAcquisitionAds = ({
     placeholderData: keepPreviousData,
   });
 };
+
+export const useAllUsers = ({
+  page,
+  limit,
+  category,
+  search,
+}: {
+  page: number;
+  limit: number;
+  category?: UserAcquisitionCategory;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: ["all-user", page, limit, category, search],
+    queryFn: () =>
+      users.getAllUsers({
+        page,
+        limit,
+        category,
+        search,
+      }),
+    select: (res) => res.data.data,
+    placeholderData: keepPreviousData,
+  });
+};
