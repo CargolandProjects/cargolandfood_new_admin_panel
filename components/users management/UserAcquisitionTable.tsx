@@ -185,7 +185,7 @@ export default function UserAcquisitionTable({
                 key={record.id}
                 className="border-b border-gray-50 align-middle hover:bg-gray-50/60"
               >
-                <TableCell className="py-4 pl-6 text-sm font-medium text-gray-800 truncate">
+                <TableCell className="py-4 pl-6 text-sm font-medium text-gray-800 max-md:max-w-[130px] truncate">
                   {record.id}
                 </TableCell>
 
