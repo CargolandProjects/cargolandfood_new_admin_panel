@@ -9,9 +9,6 @@ import {
   LayoutGrid,
   ChevronDown,
   ChevronUp,
-  ClipboardList,
-  Truck,
-  RotateCcw,
   LayoutTemplate,
   X,
   Loader2,
@@ -214,18 +211,23 @@ const sidebarData = [
   },
 
   {
+    name: "Order Management",
+    icon: "/images/icons/receipt.svg",
+    href: "/order-management",
+  },
+  {
     name: "Vendor Management",
     icon: "/images/icons/restaurant-2-line.svg",
     href: "/vendor-management",
   },
   {
     name: "Users Management",
-    icon: "/images/icons/restaurant-2-line.svg",
+    icon: "/images/icons/users.svg",
     href: "/users-management",
   },
   {
     name: "Transaction Management",
-    icon: "/images/icons/Calculator.png",
+    icon: "/images/icons/transactions.svg",
     href: "/transaction-management",
   },
 
@@ -237,7 +239,7 @@ const sidebarData = [
 
   {
     name: "Push Notifications",
-    icon: "/images/icons/ticket.svg",
+    icon: "/images/icons/bell.svg",
     href: "/push-notifications",
   },
 
