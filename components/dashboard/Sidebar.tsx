@@ -19,134 +19,134 @@ import { fetchOrderStatusCounts } from "@/lib/api/orders";
 const sidebarData = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutGrid },
 
-  {
-    name: "Order Management",
-    icon: "/images/icons/Receipt.png",
-    children: [
-      {
-        name: "Orders",
-        subChildren: [
-          {
-            name: "All",
-            href: "/order_management/all",
-            count: 2,
-            color: "bg-blue-100 text-blue-600",
-          },
-          {
-            name: "New",
-            href: "/order_management/pending",
-            count: 2,
-            color: "bg-orange-100 text-orange-600",
-          },
-          {
-            name: "Accepted",
-            href: "/order_management/accepted",
-            count: 2,
-            color: "bg-green-100 text-green-600",
-          },
-          {
-            name: "Preparing",
-            href: "/order_management/processing",
-            count: 2,
-            color: "bg-blue-100 text-blue-600",
-          },
-          {
-            name: "Ready",
-            href: "/order_management/ready",
-            count: 2,
-            color: "bg-blue-100 text-blue-600",
-          },
-          {
-            name: "Assign",
-            href: "/order_management/assign",
-            count: 2,
-            color: "bg-blue-100 text-blue-600",
-          },
-          {
-            name: "In transit",
-            href: "/order_management/in-transit",
-            count: 2,
-            color: "bg-orange-100 text-orange-600",
-          },
-          {
-            name: "Delivered",
-            href: "/order_management/delivered",
-            count: 2,
-            color: "bg-green-100 text-green-600",
-          },
-          {
-            name: "Cancelled",
-            href: "/order_management/cancelled",
-            count: 2,
-            color: "bg-red-100 text-red-600",
-          },
-          {
-            name: "Payment failed",
-            // href: "/orders/failed",
-            count: 2,
-            color: "bg-red-100 text-red-600",
-          },
-          {
-            name: "Refunded",
-            // href: "/orders/refunded",
-            count: 2,
-            color: "bg-orange-100 text-orange-600",
-          },
-          {
-            name: "Offline payment",
-            // href: "/orders/offline",
-            count: 2,
-            color: "bg-blue-100 text-blue-600",
-          },
-        ],
-      },
-      {
-        name: "Subscription orders",
-        // href: "/",
-        // icon: RotateCcw,
-      },
+  // {
+  //   name: "Order Management",
+  //   icon: "/images/icons/Receipt.png",
+  //   children: [
+  //     {
+  //       name: "Orders",
+  //       subChildren: [
+  //         {
+  //           name: "All",
+  //           href: "/order_management/all",
+  //           count: 2,
+  //           color: "bg-blue-100 text-blue-600",
+  //         },
+  //         {
+  //           name: "New",
+  //           href: "/order_management/pending",
+  //           count: 2,
+  //           color: "bg-orange-100 text-orange-600",
+  //         },
+  //         {
+  //           name: "Accepted",
+  //           href: "/order_management/accepted",
+  //           count: 2,
+  //           color: "bg-green-100 text-green-600",
+  //         },
+  //         {
+  //           name: "Preparing",
+  //           href: "/order_management/processing",
+  //           count: 2,
+  //           color: "bg-blue-100 text-blue-600",
+  //         },
+  //         {
+  //           name: "Ready",
+  //           href: "/order_management/ready",
+  //           count: 2,
+  //           color: "bg-blue-100 text-blue-600",
+  //         },
+  //         {
+  //           name: "Assign",
+  //           href: "/order_management/assign",
+  //           count: 2,
+  //           color: "bg-blue-100 text-blue-600",
+  //         },
+  //         {
+  //           name: "In transit",
+  //           href: "/order_management/in-transit",
+  //           count: 2,
+  //           color: "bg-orange-100 text-orange-600",
+  //         },
+  //         {
+  //           name: "Delivered",
+  //           href: "/order_management/delivered",
+  //           count: 2,
+  //           color: "bg-green-100 text-green-600",
+  //         },
+  //         {
+  //           name: "Cancelled",
+  //           href: "/order_management/cancelled",
+  //           count: 2,
+  //           color: "bg-red-100 text-red-600",
+  //         },
+  //         {
+  //           name: "Payment failed",
+  //           // href: "/orders/failed",
+  //           count: 2,
+  //           color: "bg-red-100 text-red-600",
+  //         },
+  //         {
+  //           name: "Refunded",
+  //           // href: "/orders/refunded",
+  //           count: 2,
+  //           color: "bg-orange-100 text-orange-600",
+  //         },
+  //         {
+  //           name: "Offline payment",
+  //           // href: "/orders/offline",
+  //           count: 2,
+  //           color: "bg-blue-100 text-blue-600",
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       name: "Subscription orders",
+  //       // href: "/",
+  //       // icon: RotateCcw,
+  //     },
 
-      {
-        name: "Dispatch Management",
-        // icon: Truck,
-        subChildren: [
-          {
-            name: "Accepted",
-            href: "/order_management/accepted",
-            count: 2,
-          },
-          {
-            name: "Pick up",
-            href: "/order_management/ready",
-            count: 2,
-          },
-          {
-            name: "Arrived",
-            href: "/order_management/arrived",
-            count: 2,
-          },
-          {
-            name: "Delivered",
-            href: "/order_management/delivered",
-            count: 2,
-          },
-        ],
-      },
+  //     {
+  //       name: "Dispatch Management",
+  //       // icon: Truck,
+  //       subChildren: [
+  //         {
+  //           name: "Accepted",
+  //           href: "/order_management/accepted",
+  //           count: 2,
+  //         },
+  //         {
+  //           name: "Pick up",
+  //           href: "/order_management/ready",
+  //           count: 2,
+  //         },
+  //         {
+  //           name: "Arrived",
+  //           href: "/order_management/arrived",
+  //           count: 2,
+  //         },
+  //         {
+  //           name: "Delivered",
+  //           href: "/order_management/delivered",
+  //           count: 2,
+  //         },
+  //       ],
+  //     },
 
-      {
-        name: "Refunds",
-        // href: "/refunds",
-        subChildren: [
-          {
-            name: "Refund requests",
-            href: "#",
-            count: 2,
-            color: "bg-blue-100 text-blue-600",
-          },
-        ],
-      },
-    ],
-  },
+  //     {
+  //       name: "Refunds",
+  //       // href: "/refunds",
+  //       subChildren: [
+  //         {
+  //           name: "Refund requests",
+  //           href: "#",
+  //           count: 2,
+  //           color: "bg-blue-100 text-blue-600",
+  //         },
+  //       ],
+  //     },
+  //   ],
+  // },
 
   {
     name: "Restaurant Management",
