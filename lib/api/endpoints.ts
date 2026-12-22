@@ -75,6 +75,12 @@ export const API_ROUTES = {
     orderStats: "/orders/stats",
     getAllOrders: "/orders",
   },
+  riders: {
+    allRiders: "/riders",
+    allPendingRiders: "/riders/pending",
+    allApprovedRiders: "/riders/approved",
+    allDeclinedRiders: "/riders/declined",
+  },
   zone: {
     getAllZones: "/zones",
   },
