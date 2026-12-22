@@ -73,6 +73,7 @@ export const API_ROUTES = {
   },
   orders: {
     orderStats: "/orders/stats",
+    getAllOrders: "/orders",
   },
   zone: {
     getAllZones: "/zones",

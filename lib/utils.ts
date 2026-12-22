@@ -1,4 +1,4 @@
-import { OrderStatus } from "./services/transaction.service";
+import { OrderStatus } from "./services/order.service";
 
 export { cn } from "cn";
 
@@ -99,4 +99,18 @@ export const statusStyles: Partial<
     bgcolor: "bg-red-500",
     containerStyles: "border-red-500 bg-red-500/5 text-red-500",
   },
+};
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  NEW: "New",
+  ACCEPTED: "Accepted",
+  PREPARING: "Preparing",
+  READY: "Ready",
+  ASSIGN_TO_RIDER: "Assign to rider",
+  RIDER_ACCEPTED: "Rider accepted",
+  PICKUP_ORDER: "Pickup order",
+  RIDER_OUTSIDE: "Rider outside",
+  PICKUP: "Pickup",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
 };

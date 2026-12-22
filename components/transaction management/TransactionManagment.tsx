@@ -19,7 +19,6 @@ import {
   DiscountsSpent,
   FreeDeliveryExpenses,
   OrdersGenerated,
-  OrderStatus,
   ServiceCharges,
   TransactionFilter,
 } from "@/lib/services/transaction.service";
@@ -27,6 +26,7 @@ import {
   useAllTransactions,
   useTransactionStats,
 } from "@/lib/hooks/queries/useTransactions";
+import { OrderStatus } from "@/lib/services/order.service";
 
 const txFilters: { label: string; value: TransactionFilter }[] = [
   { label: "Orders generated", value: "orders_generated" },

@@ -1,6 +1,12 @@
 import { apiCall } from "./client";
 
 // ── Types ────────────────────────────────────────────────────────────────────
+export interface AddonItem {
+  id: string;
+  name: string;
+  price: string;
+  quantity: number;
+}
 
 export interface OrderItem {
   id: string;
@@ -14,12 +20,7 @@ export interface OrderItem {
   discountApplied?: string;
   totalPrice: string;
   createdAt?: string;
-  addonItem?: Array<{
-    id?: string;
-    name?: string;
-    price?: string;
-    quantity?: number;
-  }>;
+  addonItem?: AddonItem[];
 }
 
 export interface AddressSnapshot {
@@ -203,7 +204,9 @@ export interface FetchOrdersParams {
   endDate?: string;
 }
 
-export async function fetchOrders(params?: FetchOrdersParams): Promise<{ orders: OrderRow[]; meta: OrdersMeta }> {
+export async function fetchOrders(
+  params?: FetchOrdersParams,
+): Promise<{ orders: OrderRow[]; meta: OrdersMeta }> {
   const page = params?.page ?? 1;
   const limit = params?.limit ?? 20;
 
@@ -214,18 +217,20 @@ export async function fetchOrders(params?: FetchOrdersParams): Promise<{ orders:
 
   if (params?.status) queryParams.append("status", params.status);
   if (params?.search) queryParams.append("search", params.search);
-  if (params?.paymentStatus) queryParams.append("paymentStatus", params.paymentStatus);
-  if (params?.restaurantId) queryParams.append("restaurantId", params.restaurantId);
+  if (params?.paymentStatus)
+    queryParams.append("paymentStatus", params.paymentStatus);
+  if (params?.restaurantId)
+    queryParams.append("restaurantId", params.restaurantId);
   if (params?.customerId) queryParams.append("customerId", params.customerId);
   if (params?.startDate) queryParams.append("startDate", params.startDate);
   if (params?.endDate) queryParams.append("endDate", params.endDate);
 
   const data = await apiCall<OrdersResponse>(
     `/orders?${queryParams.toString()}`,
-    { method: "GET" }
+    { method: "GET" },
   );
 
-  const orders = Array.isArray(data.data) ? data.data : data.data?.data ?? [];
+  const orders = Array.isArray(data.data) ? data.data : (data.data?.data ?? []);
   orders.forEach((order) => {
     ordersCache.set(order.id, order);
   });
@@ -251,9 +256,14 @@ let statusCountsCache: Record<string, number> = {};
 let countsCacheTimestamp = 0;
 const COUNTS_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-export async function fetchOrderStatusCounts(): Promise<Record<string, number>> {
+export async function fetchOrderStatusCounts(): Promise<
+  Record<string, number>
+> {
   // Return cached counts if still fresh
-  if (countsCacheTimestamp && Date.now() - countsCacheTimestamp < COUNTS_CACHE_TTL) {
+  if (
+    countsCacheTimestamp &&
+    Date.now() - countsCacheTimestamp < COUNTS_CACHE_TTL
+  ) {
     return statusCountsCache;
   }
 

@@ -1,8 +1,9 @@
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { Pagination } from "./campaign.service";
+import { OrderStatus } from "./order.service";
 import { PromotionStatus } from "./promo.service";
-import { ApiResponse, PaginatedRes, PaginationMeta } from "./vendor.service";
+import { ApiResponse, PaginationMeta } from "./vendor.service";
 
 export type TransactionFilter =
   | "orders_generated"
@@ -10,20 +11,6 @@ export type TransactionFilter =
   | "service_charges"
   | "discounts_spent"
   | "free_delivery_expenses";
-
-// Enums for status fields
-export type OrderStatus =
-  | "NEW"
-  | "ACCEPTED"
-  | "PREPARING"
-  | "READY"
-  | "ASSIGN_TO_RIDER"
-  | "RIDER_ACCEPTED"
-  | "PICKUP_ORDER" // Rider picked up order
-  | "RIDER_OUTSIDE"
-  | "PICKUP" // completed for pickup
-  | "DELIVERED"
-  | "CANCELLED";
 
 interface TransactionStats {
   totalOrder: number;
@@ -280,7 +267,7 @@ export const transaction = {
 
   async getAnalyticsData({
     page,
-    limit,  
+    limit,
     date,
     year,
     month,
