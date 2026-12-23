@@ -75,6 +75,16 @@ export const API_ROUTES = {
     orderStats: "/orders/stats",
     getAllOrders: "/orders",
   },
+  riders: {
+    allRiders: "/riders",
+    allPendingRiders: "/riders/pending",
+    allApprovedRiders: "/riders/approved",
+    allDeclinedRiders: "/riders/declined",
+    appproveRider: (riderId: string) => `/riders/${riderId}/approve`,
+    rejectRider: (riderId: string) => `/riders/${riderId}/reject`,
+    suspendRider: (riderId: string) => `/riders/${riderId}/suspend
+`,
+  },
   zone: {
     getAllZones: "/zones",
   },

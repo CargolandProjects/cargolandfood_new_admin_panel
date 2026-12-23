@@ -70,7 +70,7 @@ export default function VendorManagementPage() {
           className="h-auto p-2.5 max-sm:w-full md:text-base font-medium border-gray-200"
         >
           All Requests
-        </Button>{" "}
+        </Button>
       </div>
 
       {/*  Stat cards */}

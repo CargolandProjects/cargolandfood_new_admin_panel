@@ -17,7 +17,7 @@ const tabs = [
 
 type Tabs = "pending-requests" | "approved-requests" | "declined-requests";
 
-export default function RequestsPage() {
+export default function VendorRequestsPage() {
   const [activeTab, setActiveTab] = useState<Tabs>("pending-requests");
   const [currentPage, setCurrentPage] = useState(1);
   const router = useRouter();

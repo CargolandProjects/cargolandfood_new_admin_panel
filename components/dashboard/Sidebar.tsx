@@ -221,6 +221,11 @@ const sidebarData = [
     href: "/vendor-management",
   },
   {
+    name: "Dispatcher Management",
+    icon: "/images/icons/rider.svg",
+    href: "/dispatcher-management",
+  },
+  {
     name: "Users Management",
     icon: "/images/icons/users.svg",
     href: "/users-management",
