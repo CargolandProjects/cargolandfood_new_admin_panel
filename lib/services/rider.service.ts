@@ -1,8 +1,14 @@
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
+import { Pagination } from "./campaign.service";
 import { ApiResponse, PaginationMeta } from "./vendor.service";
 
-export type RiderStatus = "PENDING" | "ACTIVE" | "REJECTED" | "SUSPENDED" | "ON_LEAVE";
+export type RiderStatus =
+  | "PENDING"
+  | "ACTIVE"
+  | "REJECTED"
+  | "SUSPENDED"
+  | "ON_LEAVE";
 type RiderGender = "Male" | "Female";
 type IdentificationType = "NIN" | "BVN" | "PASSPORT";
 type RiderType = "REGULAR" | "EXPRESS";
@@ -50,7 +56,13 @@ type AllRiderRes = ApiResponse<{
   status: string;
   message: string;
   data: Rider[];
-//   pagination: PaginationMeta
+  pagination: Pagination;
+}>;
+
+type UpdateRiderStatusRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: Rider;
 }>;
 
 export const rider = {
@@ -76,6 +88,92 @@ export const rider = {
     const res = await apiCall<AllRiderRes>(
       `${API_ROUTES.riders.allRiders}?${params.toString()}`,
     );
+    return res;
+  },
+
+  async allPendingRiders({
+    page,
+    limit,
+    search,
+  }: {
+    page: number;
+    limit: number;
+    search?: string;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+
+    const res = await apiCall<AllRiderRes>(
+      `${API_ROUTES.riders.allPendingRiders}?${params.toString()}`,
+    );
+    return res;
+  },
+
+  async allApprovedRiders({
+    page,
+    limit,
+    search,
+  }: {
+    page: number;
+    limit: number;
+    search?: string;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+
+    const res = await apiCall<AllRiderRes>(
+      `${API_ROUTES.riders.allApprovedRiders}?${params.toString()}`,
+    );
+    return res;
+  },
+  async allDeclinedRiders({
+    page,
+    limit,
+    search,
+  }: {
+    page: number;
+    limit: number;
+    search?: string;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+
+    const res = await apiCall<AllRiderRes>(
+      `${API_ROUTES.riders.allDeclinedRiders}?${params.toString()}`,
+    );
+    return res;
+  },
+
+  async approveRider(riderId: string) {
+    const res = await apiCall<UpdateRiderStatusRes>(API_ROUTES.riders.appproveRider(riderId), {
+      method: "POST",
+    });
+    return res;
+  },
+
+  async rejectRider(riderId: string) {
+    const res = await apiCall<UpdateRiderStatusRes>(API_ROUTES.riders.rejectRider(riderId), {
+      method: "POST",
+    });
+    return res;
+  },
+
+  async suspendRider(riderId: string) {
+    const res = await apiCall<UpdateRiderStatusRes>(API_ROUTES.riders.suspendRider(riderId), {
+      method: "PATCH",
+    });
     return res;
   },
 };

@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getVendorColor } from "@/lib/utils";
 import TableError from "../vendor/VendorTableError";
-import { AdminApprovalStatus, Rider } from "@/lib/services/rider.service";
+import { Rider } from "@/lib/services/rider.service";
 import { DispatcherAction } from "@/app/(dashboard)/dispatcher-management/page";
 import {
   DropdownMenu,
@@ -34,25 +34,62 @@ interface DispatchersTableProps {
   onRowClick?: (rider: Rider) => void;
 }
 
+type DisplayStatus =
+  | "ACTIVE"
+  | "ON_LEAVE"
+  | "ON_PROBATION"
+  | "INACTIVE"
+  | "PENDING"
+  | "SUSPENDED";
+
 const STATUS_STYLES: Record<
-  AdminApprovalStatus,
+  DisplayStatus,
   { container: string; dot: string; label: string }
 > = {
-  APPROVE: {
+  ACTIVE: {
     container: "bg-[#E6F4EA] text-[#328420]",
     dot: "bg-[#1FA84A]",
-    label: "Approved",
+    label: "Active",
+  },
+  ON_LEAVE: {
+    container: "bg-[#FEF9C3] text-[#854D0E]",
+    dot: "bg-[#EAB308]",
+    label: "On Leave",
+  },
+  ON_PROBATION: {
+    container: "bg-[#FDECEC] text-[#DF1C41]",
+    dot: "bg-[#DF1C41]",
+    label: "On Probation",
+  },
+  INACTIVE: {
+    container: "bg-[#F3F4F6] text-[#4B5563]",
+    dot: "bg-[#6B7280]",
+    label: "Inactive",
   },
   PENDING: {
     container: "bg-[#FEF3EB] text-[#B64504]",
     dot: "bg-[#B64504]",
     label: "Pending",
   },
-  REJECT: {
+  SUSPENDED: {
     container: "bg-[#FDECEC] text-[#DF1C41]",
     dot: "bg-[#DF1C41]",
-    label: "Rejected",
+    label: "Suspended",
   },
+};
+
+const getRiderDisplayStatus = (rider: Rider): DisplayStatus => {
+  if (rider.isSuspended) return "SUSPENDED";
+
+  if (rider.adminApproved === "PENDING") return "PENDING";
+
+  if (rider.adminApproved === "REJECT") return "INACTIVE";
+
+  if (rider.adminApproved === "APPROVE") {
+    return rider.isActive ? "ACTIVE" : "INACTIVE";
+  }
+
+  return "INACTIVE";
 };
 
 const formatJoinDate = (dateStr: string) => {
@@ -70,12 +107,10 @@ const TableLoadingSkeleton = () => {
     <>
       {Array.from({ length: 10 }).map((_, index) => (
         <TableRow key={index} className="border-b border-gray-50 align-middle">
-          {/* 1. Checkbox */}
           <TableCell className="pl-6 pt-5">
             <Skeleton className="h-4 w-4 rounded-sm" />
           </TableCell>
 
-          {/* 2. Employee Name + Rating */}
           <TableCell className="py-4">
             <div className="flex items-center gap-3">
               <Skeleton className="h-10 w-10 rounded-full" />
@@ -86,32 +121,26 @@ const TableLoadingSkeleton = () => {
             </div>
           </TableCell>
 
-          {/* 3. Mobile Number */}
           <TableCell className="py-4">
             <Skeleton className="h-4 w-24 rounded-md" />
           </TableCell>
 
-          {/* 4. Zone */}
           <TableCell className="py-4">
             <Skeleton className="h-6 w-28 rounded-[4px]" />
           </TableCell>
 
-          {/* 5. Total Orders */}
           <TableCell className="py-4">
             <Skeleton className="h-4 w-8 rounded-md" />
           </TableCell>
 
-          {/* 6. Join Date */}
           <TableCell className="py-4">
             <Skeleton className="h-4 w-24 rounded-md" />
           </TableCell>
 
-          {/* 7. Status */}
           <TableCell className="py-4">
             <Skeleton className="h-6 w-24 rounded-[4px]" />
           </TableCell>
 
-          {/* 8. Action */}
           <TableCell className="py-4">
             <Skeleton className="h-5 w-5 rounded-md" />
           </TableCell>
@@ -205,8 +234,8 @@ export default function DispatchersTable({
           isSuccess &&
           data.map((rider) => {
             const isSelected = selected.has(rider.id);
-            const statusStyle =
-              STATUS_STYLES[rider.adminApproved] ?? STATUS_STYLES.PENDING;
+            const displayStatus = getRiderDisplayStatus(rider);
+            const statusStyle = STATUS_STYLES[displayStatus];
             const zoneLabel = rider.zoneName ?? "No Zone";
             const rating = (rider as Rider & { rating?: number }).rating ?? 0.0;
 

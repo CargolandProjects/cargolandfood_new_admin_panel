@@ -27,3 +27,54 @@ export const useAllRiders = ({
     placeholderData: keepPreviousData,
   });
 };
+
+export const useAllPendingRiders = ({
+  page,
+  limit,
+  search,
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: ["all-pending-riders", page, limit, search],
+    queryFn: () => rider.allPendingRiders({ page, limit, search }),
+    select: (res) => res.data,
+    placeholderData: keepPreviousData,
+  });
+};
+
+export const useAllApprovedRiders = ({
+  page,
+  limit,
+  search,
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: ["all-approved-riders", page, limit, search],
+    queryFn: () => rider.allApprovedRiders({ page, limit, search }),
+    select: (res) => res.data,
+    placeholderData: keepPreviousData,
+  });
+};
+
+export const useAllDeclinedRiders = ({
+  page,
+  limit,
+  search,
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: ["all-declined-riders", page, limit, search],
+    queryFn: () => rider.allDeclinedRiders({ page, limit, search }),
+    select: (res) => res.data,
+    placeholderData: keepPreviousData,
+  });
+};

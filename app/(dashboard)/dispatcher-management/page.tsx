@@ -7,11 +7,14 @@ import StatCard from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/vendor/Pagination";
 import DispatchersTable from "@/components/dispatcher-management/DispatchersTable";
-import { useAllRiders } from "@/lib/hooks/queries/useRiders"; // adjust path if needed
+import {
+  useAllPendingRiders,
+  useAllRiders,
+} from "@/lib/hooks/queries/useRiders"; // adjust path if needed
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { Rider } from "@/lib/services/rider.service";
 
-export type DispatcherAction = "view" | "createMenu" | "delete";
+export type DispatcherAction = "view";
 
 // Static stats until backend endpoint is ready
 const STATIC_STATS = {
@@ -34,19 +37,18 @@ export default function DispatcherManagementPage() {
       search: debouncedSearch || undefined,
     });
 
+  const { data: pendingRequests, isLoading: ispendingLoading } =
+    useAllPendingRiders({
+      page: currentPage,
+      limit: 10,
+    });
+
   const tableRef = useRef<HTMLDivElement>(null);
 
   const riders = data?.data ?? [];
-  const totalPages =
-    (
-      data as {
-        meta?: { totalPages?: number };
-        pagination?: { totalPages?: number };
-      }
-    )?.meta?.totalPages ??
-    (data as { pagination?: { totalPages?: number } })?.pagination
-      ?.totalPages ??
-    5;
+  const pagination = data?.pagination;
+  const totalPages = pagination?.totalPages ?? 1;
+  const pendingCount = pendingRequests?.pagination.total;
 
   // Reset to page 1 when search changes
   useEffect(() => {
@@ -72,12 +74,15 @@ export default function DispatcherManagementPage() {
       <div className="mt-1 flex justify-end">
         <div className="flex items-center gap-3">
           <Button
+            onClick={() => router.push("/dispatcher-management/requests")}
             variant="outline"
             className="p-2.5 h-auto text-base font-medium leading-5 rounded-md border-2 border-gray-100 gap-2"
           >
             Pending request
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
-              16
+            <span
+              className={`${ispendingLoading ? "animate-pulse text-gray-500!" : ""} inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-100 px-1.5 text-xs font-semibold text-gray-700`}
+            >
+              {pendingCount ?? 0}
             </span>
           </Button>
           <Button
