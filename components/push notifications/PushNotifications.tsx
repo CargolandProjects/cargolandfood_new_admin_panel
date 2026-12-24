@@ -29,10 +29,10 @@ export const createPushNtfn = z
   .object({
     campaignTpe: z.enum(campaignType, { message: "Campaign type is required" }),
     zoneId: z.array(z.string()).min(1, "Zone Id is required"),
+    zoneName: z.array(z.string()),
     vendorId: z.array(z.string()),
     vendorName: z.array(z.string()),
     menuId: z.string(), // Ensure menuId is required if needed
-    zoneName: z.string().min(1, "zone name is required"),
     campaignName: z.string().min(1, "Campaign name is required"),
     notificationTitle: z.string().min(1, "Notification title is required"),
     notificationMessage: z.string().min(1, "Notification message is required"),
@@ -96,7 +96,7 @@ const PushNotifications = ({
       zoneId: [],
       vendorId: [],
       vendorName: [],
-      zoneName: "",
+      zoneName: [],
       menuId: "",
       campaignName: "",
       isSchedule: false,
@@ -112,14 +112,14 @@ const PushNotifications = ({
   const campaignType = form.watch("campaignTpe");
   const isSchedule = form.watch("isSchedule");
   const isPublish = form.watch("publishNow");
-  const isVendorMenu = campaignType === "VendorMenuPromotion";
+  const isVendorPromo = campaignType === "VendorMenuPromotion";
 
   useEffect(() => {
     console.log("Form Errors: ", form.formState.errors);
   }, [form.formState.errors]);
 
   // 1. Define the fields to validate for each step dynamically
-  const stepFields = isVendorMenu
+  const stepFields = isVendorPromo
     ? [
         ["campaignTpe"],
         ["zoneId"],
@@ -170,7 +170,40 @@ const PushNotifications = ({
     // Get current form values
     const data = form.getValues();
 
-    if (isVendorMenu) {
+    if (step === 1) {
+      let hasError = false;
+
+      if (!data.zoneId || data.zoneName.length === 0) {
+        form.setError("vendorId", {
+          type: "manual",
+          message: "Vendor is required",
+        });
+        hasError = true;
+      }
+      if (!data.zoneName || data.zoneName.length === 0) {
+        form.setError("zoneName", {
+          type: "manual",
+          message: "zone name is required",
+        });
+        hasError = true;
+      }
+
+      if (hasError) {
+        // Focus on the first error field
+        const firstError = Object.keys(
+          form.formState.errors,
+        )[0] as keyof CreatePushNtfnData;
+        if (firstError) {
+          const element = document.querySelector(
+            `[name="${firstError}"]`,
+          ) as HTMLElement;
+          if (element) element.focus();
+        }
+        return;
+      }
+    }
+
+    if (isVendorPromo) {
       let hasError = false;
 
       if (step === 2) {
@@ -237,7 +270,7 @@ const PushNotifications = ({
     if (step === 0) return <CampaignType />;
     if (step === 1) return <SelectZone />;
 
-    if (isVendorMenu) {
+    if (isVendorPromo) {
       if (step === 2) return <SelectVendors handleNext={handleNext} />;
       if (step === 3) return <SelectFoodItem />;
       if (step === 4) return <ComposeNotification />;
@@ -277,7 +310,7 @@ const PushNotifications = ({
 
           {step > 0 && (
             <CampaignStep
-              isVendorMenu={isVendorMenu}
+              isVendorPromo={isVendorPromo}
               currentStep={step}
               setStep={setStep}
             />

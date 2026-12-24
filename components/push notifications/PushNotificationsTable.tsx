@@ -193,7 +193,7 @@ export default function PushNotificationsTable({
 
                   <TableCell className="py-4">
                     <span
-                      className={`${campaignType[notif.campaignTpe].style} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
+                      className={`${campaignType[notif.campaignTpe]?.style} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
                     >
                       {campaignType[notif.campaignTpe].title}
                     </span>
@@ -229,12 +229,12 @@ export default function PushNotificationsTable({
                   {/* status */}
                   <TableCell className="py-4">
                     <span
-                      className={`${campaignStatus[notif.status].style} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
+                      className={`${campaignStatus[notif.status]?.style} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
                     >
                       <span
-                        className={`${campaignStatus[notif.status].dot} h-1.5 w-1.5 rounded-full`}
+                        className={`${campaignStatus[notif.status]?.dot} h-1.5 w-1.5 rounded-full`}
                       />
-                      {campaignStatus[notif.status].title}
+                      {campaignStatus[notif.status]?.title}
                     </span>
                   </TableCell>
 

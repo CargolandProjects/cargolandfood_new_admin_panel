@@ -18,6 +18,7 @@ import { UploadedImage } from "@/lib/services/image.service";
 import { useCallback, useMemo, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { useVendorMenu } from "@/lib/hooks/queries/useVendor";
+import ExpandableNameList from "../ExpandableNameList";
 
 const campaignType: Record<CampaignType, string> = {
   GeneralCampaign: "General Campaign",
@@ -92,10 +93,10 @@ const ComposeNotification = () => {
   return (
     <FieldSet>
       <FieldLegend className="font-bold leading-5.5">
-        Newly joined vendors in {zoneName}
+        Newly joined vendors in <ExpandableNameList names={zoneName ?? []} />
       </FieldLegend>
       <FieldDescription className="leading-5">
-        Write what customers in {zoneName} will see.
+        Write what customers in the selected zone(s) will see.
       </FieldDescription>
 
       {/* previous steps summary */}
@@ -108,11 +109,15 @@ const ComposeNotification = () => {
         <Separator />
 
         <div className="flex justify-between py-2.25">
-          <p className="text-neutral-600">Selected zone</p>
+          <p className="text-neutral-600 shrink-0">Selected zone</p>
           <p>
-            {zoneName || (
-              <span className="text-gray-500 italic">No zone selected</span>
-            )}
+            <div className="text-right">
+              {zoneName?.length ? (
+                <ExpandableNameList names={zoneName} className="justify-end" />
+              ) : (
+                <span className="text-gray-500 italic">No zone selected</span>
+              )}
+            </div>
           </p>
         </div>
 
