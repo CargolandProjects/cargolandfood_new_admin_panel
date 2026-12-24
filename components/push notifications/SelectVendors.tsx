@@ -19,17 +19,18 @@ import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Star } from "lucide-react";
+import ExpandableNameList from "../ExpandableNameList";
 
 const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
   const { control, watch, setValue } = useFormContext<CreatePushNtfnData>();
-  const zoneId = watch("zoneId")[0];
-  const { data, isLoading, isSuccess, isError } = useCampaignVendors(zoneId);
+  const zoneIds = watch("zoneId");
+  const { data, isLoading, isSuccess, isError } = useCampaignVendors(zoneIds);
   const vendors = data?.vendors || [];
 
   const vendorCount = watch("vendorId").length;
   const vendorNames = watch("vendorName");
   const campaignTpe = watch("campaignTpe");
-  const ZoneName = watch("zoneName");
+  const zoneName = watch("zoneName");
 
   return (
     <>
@@ -41,7 +42,8 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
             <FieldSet>
               <div className="space-y-2.5!">
                 <FieldLegend className="font-bold leading-5.5">
-                  Newly joined vendors in {ZoneName}
+                  Newly joined vendors in{" "}
+                  <ExpandableNameList names={zoneName ?? []} />
                 </FieldLegend>
                 <FieldDescription className="leading-5">
                   Ranked by average customer rating, highest first. Choose
@@ -199,7 +201,8 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
               <div className="flex justify-between gap-2">
                 <div className="space-y-2.5!">
                   <FieldLegend className="font-bold leading-5.5">
-                    Select a vendor in {ZoneName}
+                    Select a vendor in{" "}
+                    <ExpandableNameList names={zoneName ?? []} />
                   </FieldLegend>
                   <FieldDescription className="leading-5">
                     Newest first · {vendorCount} of {vendors.length} selected
@@ -288,9 +291,7 @@ const SelectVendors = ({ handleNext }: { handleNext: () => void }) => {
                           checked={isSelected}
                           onCheckedChange={(checked) => {
                             // If checked, add to array. If unchecked, remove from array.
-                            const vName =
-                              vendors.find((v) => v.id === vendor.id)
-                                ?.businessName || "";
+                            const vName = vendor?.businessName || "";
                             if (checked) {
                               field.onChange([...field.value, vendor.id]);
                               setValue("vendorName", [...vendorNames, vName]);

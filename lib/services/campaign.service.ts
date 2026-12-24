@@ -71,9 +71,9 @@ type CampaignVendorsRes = ApiResponse<{
 }>;
 
 export const campaign = {
-  async getVendors(zoneId: string) {
+  async getVendorsInZone(zoneIds: string[]) {
     const res = await apiCall<CampaignVendorsRes>(
-      API_ROUTES.campaigns.getVendors(zoneId),
+      `${API_ROUTES.campaigns.getVendors}?zoneIds=${zoneIds}`,
     );
     return res;
   },

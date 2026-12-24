@@ -2,15 +2,15 @@ import { Check } from "lucide-react";
 
 const CampaignStep = ({
   currentStep,
-  isVendorMenu,
+  isVendorPromo,
   setStep,
 }: {
   currentStep: number;
-  isVendorMenu: boolean;
+  isVendorPromo: boolean;
   setStep: (value: number) => void;
 }) => {
   // Dynamically build the steps based on campaign type
-  const steps = isVendorMenu
+  const steps = isVendorPromo
     ? [
         "Campaign type",
         "Delivery zone",

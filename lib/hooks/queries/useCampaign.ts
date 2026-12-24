@@ -1,12 +1,12 @@
 import { campaign } from "@/lib/services/campaign.service";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-export const useCampaignVendors = (zoneId: string) => {
+export const useCampaignVendors = (zoneIds: string[]) => {
   return useQuery({
-    queryKey: ["campaign-vendors", zoneId],
-    queryFn: () => campaign.getVendors(zoneId),
+    queryKey: ["campaign-vendors", zoneIds],
+    queryFn: () => campaign.getVendorsInZone(zoneIds),
     select: (res) => res.data,
-    enabled: Boolean(zoneId),
+    enabled: zoneIds.length > 0,
   });
 };
 

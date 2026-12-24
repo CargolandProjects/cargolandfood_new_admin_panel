@@ -9,14 +9,16 @@ import {
   FieldSet,
   FieldTitle,
 } from "../ui/field";
-import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+// import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { CreatePushNtfnData } from "./PushNotifications";
 import { useInfiniteZones } from "@/lib/hooks/queries/useZone";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 
 const SelectZone = () => {
-  const { control, setValue } = useFormContext<CreatePushNtfnData>();
+  const { control, watch, setValue } = useFormContext<CreatePushNtfnData>();
+  const zoneNames = watch("zoneName") ?? [];
 
   const {
     data,
@@ -32,7 +34,8 @@ const SelectZone = () => {
 
   return (
     <div>
-      <Controller
+      {/* Single select version */}
+      {/* <Controller
         control={control}
         name="zoneId"
         render={({ field, fieldState }) => (
@@ -59,9 +62,7 @@ const SelectZone = () => {
             )}
 
             {isError && (
-              <p className="text-red-600 italic">
-                Failed to fetch zones
-              </p>
+              <p className="text-red-600 italic">Failed to fetch zones</p>
             )}
 
             {isSuccess && zones?.length === 0 && (
@@ -73,9 +74,9 @@ const SelectZone = () => {
               value={field.value?.[0] || ""}
               onValueChange={(value) => {
                 field.onChange([value]);
-                const zoneName =
-                  zones.find((z) => z.id === value)?.zoneName ?? "";
-                setValue("zoneName", zoneName);
+                const zName =
+                  zones.find((z) => z.id === value)?.zoneName || "";
+                setValue("zoneName", zName ? [zName] : []);
               }}
               className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5"
             >
@@ -123,10 +124,10 @@ const SelectZone = () => {
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </FieldSet>
         )}
-      />
+      /> */}
 
       {/* Multi select version */}
-      {/* <Controller
+      <Controller
         control={control}
         name="zoneId"
         render={({ field, fieldState }) => (
@@ -139,7 +140,28 @@ const SelectZone = () => {
               highlight vendors that recently joined it.
             </FieldDescription>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+            {isLoading && (
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="p-4 md:p-4.25 border-[1.5px] border-neutral-200 rounded-[16px]"
+                  >
+                    <Skeleton className="h-5 w-3/4 rounded-md" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {isError && (
+              <p className="text-red-600 italic">Failed to fetch zones</p>
+            )}
+
+            {isSuccess && zones?.length === 0 && (
+              <p className="text-gray-500 italic">No zones found</p>
+            )}
+
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
               {zones.map((zone) => {
                 const isSelected = field.value.includes(zone.id);
 
@@ -168,12 +190,17 @@ const SelectZone = () => {
                         id={`zone-checkbox-${zone.id}`}
                         checked={isSelected}
                         onCheckedChange={(checked) => {
-                          // If checked, add to array. If unchecked, remove from array.
+                          const zName = zone.zoneName || "";
                           if (checked) {
                             field.onChange([...field.value, zone.id]);
+                            setValue("zoneName", [...zoneNames, zName]);
                           } else {
                             field.onChange(
                               field.value.filter((id) => id !== zone.id),
+                            );
+                            setValue(
+                              "zoneName",
+                              zoneNames.filter((n) => n !== zName),
                             );
                           }
                         }}
@@ -185,10 +212,24 @@ const SelectZone = () => {
                 );
               })}
             </div>
+
+            {hasNextPage && (
+              <div className="flex justify-center mt-4">
+                <Button
+                  type="button"
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  variant="outline"
+                  className="h-fit py-2! px-5 rounded-md"
+                >
+                  {isFetchingNextPage ? "Loading..." : "Show more"}
+                </Button>
+              </div>
+            )}
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </FieldSet>
         )}
-      /> */}
+      />
     </div>
   );
 };
