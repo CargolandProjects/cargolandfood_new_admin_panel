@@ -58,6 +58,7 @@ export default function OrderManagementPage() {
   const [activeStatus, setActiveStatus] = useState<OrderStatusFilter>("ALL");
   const [allTotalCount, setAllTotalCount] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const debouncedSearch = useDebounce(searchQuery);
 
   const tableRef = useRef<HTMLDivElement>(null);
@@ -153,12 +154,12 @@ export default function OrderManagementPage() {
           value={stats?.ongoingOrders?.count?.toLocaleString() ?? "0"}
           subtext="New Orders"
           footerLabel={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? (stats?.ongoingOrders?.trend?.timeAgo ?? "20 mins ago")
               : undefined
           }
           trend={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? formatTrendValue(
                   stats?.ongoingOrders?.trend?.direction,
                   stats?.ongoingOrders?.trend?.change,
@@ -179,14 +180,14 @@ export default function OrderManagementPage() {
           value={stats?.cancelledOrders?.count?.toLocaleString() ?? "0"}
           subtext="Orders"
           footerLabel={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? `Cancelled in the ${
                   stats?.cancelledOrders?.trend?.period ?? "last 20 mins"
                 }`
               : undefined
           }
           trend={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? formatTrendValue(
                   stats?.cancelledOrders?.trend?.direction,
                   stats?.cancelledOrders?.trend?.change,
@@ -207,14 +208,14 @@ export default function OrderManagementPage() {
           value={stats?.completedOrders?.count?.toLocaleString() ?? "0"}
           subtext="Orders"
           footerLabel={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? `Orders completed in the ${
                   stats?.completedOrders?.trend?.period ?? "last 20 mins"
                 }`
               : undefined
           }
           trend={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? formatTrendValue(
                   stats?.completedOrders?.trend?.direction,
                   stats?.completedOrders?.trend?.change,
@@ -291,6 +292,8 @@ export default function OrderManagementPage() {
             isLoading={isOrdersLoading}
             isSuccess={isSuccess}
             isError={isError}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
             onRetry={refetch}
           />
 
