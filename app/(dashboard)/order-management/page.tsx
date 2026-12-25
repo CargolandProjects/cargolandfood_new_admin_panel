@@ -28,11 +28,37 @@ const ORDER_STATUSES: OrderStatus[] = [
   "CANCELLED",
 ];
 
+const TREND_COLORS: Record<"UP" | "DOWN" | "NEUTRAL", string> = {
+  UP: "text-[#328420]",
+  DOWN: "text-[#DF1C41]",
+  NEUTRAL: "text-gray-500",
+};
+
+const TREND_ICONS: Record<"UP" | "DOWN" | "NEUTRAL", React.ReactNode> = {
+  UP: <span className="text-[11px] leading-none">▲</span>,
+  DOWN: <span className="text-[11px] leading-none">▼</span>,
+  NEUTRAL: null,
+};
+
+const formatTrendValue = (
+  direction: "UP" | "DOWN" | "NEUTRAL" | undefined,
+  value: number | undefined,
+  unit = "",
+) => {
+  if (!direction || direction === "NEUTRAL" || value == null) {
+    return `0${unit}`;
+  }
+  const abs = Math.abs(value);
+  const sign = direction === "UP" ? "+" : "-";
+  return `${sign}${abs}${unit}`;
+};
+
 export default function OrderManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeStatus, setActiveStatus] = useState<OrderStatusFilter>("ALL");
   const [allTotalCount, setAllTotalCount] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const debouncedSearch = useDebounce(searchQuery);
 
   const tableRef = useRef<HTMLDivElement>(null);
@@ -102,29 +128,108 @@ export default function OrderManagementPage() {
         <StatCard
           title="Total Orders"
           loading={isLoading}
-          value={stats?.totalOrders?.toLocaleString() ?? "0"}
+          value={stats?.totalOrders?.count?.toLocaleString() ?? "0"}
           subtext="Orders"
+          footerLabel={!isLoading ? "New orders" : undefined}
+          trend={
+            !isLoading
+              ? formatTrendValue(
+                  stats?.totalOrders?.trend?.direction,
+                  stats?.totalOrders?.trend?.percentage,
+                  "%",
+                )
+              : undefined
+          }
+          trendIcon={
+            TREND_ICONS[stats?.totalOrders?.trend?.direction ?? "NEUTRAL"]
+          }
+          color={
+            TREND_COLORS[stats?.totalOrders?.trend?.direction ?? "NEUTRAL"]
+          }
         />
+
         <StatCard
           title="Ongoing Orders"
           loading={isLoading}
-          value={stats?.pendingOrders?.toLocaleString() ?? "0"}
+          value={stats?.ongoingOrders?.count?.toLocaleString() ?? "0"}
           subtext="New Orders"
+          footerLabel={
+            !isLoading && Boolean(stats)
+              ? (stats?.ongoingOrders?.trend?.timeAgo ?? "20 mins ago")
+              : undefined
+          }
+          trend={
+            !isLoading && Boolean(stats)
+              ? formatTrendValue(
+                  stats?.ongoingOrders?.trend?.direction,
+                  stats?.ongoingOrders?.trend?.change,
+                )
+              : undefined
+          }
+          trendIcon={
+            TREND_ICONS[stats?.ongoingOrders?.trend?.direction ?? "NEUTRAL"]
+          }
+          color={
+            TREND_COLORS[stats?.ongoingOrders?.trend?.direction ?? "NEUTRAL"]
+          }
         />
+
         <StatCard
           title="Cancelled Orders"
           loading={isLoading}
-          value={stats?.cancelledOrders?.toLocaleString() ?? "0"}
+          value={stats?.cancelledOrders?.count?.toLocaleString() ?? "0"}
           subtext="Orders"
+          footerLabel={
+            !isLoading && Boolean(stats)
+              ? `Cancelled in the ${
+                  stats?.cancelledOrders?.trend?.period ?? "last 20 mins"
+                }`
+              : undefined
+          }
+          trend={
+            !isLoading && Boolean(stats)
+              ? formatTrendValue(
+                  stats?.cancelledOrders?.trend?.direction,
+                  stats?.cancelledOrders?.trend?.change,
+                )
+              : undefined
+          }
+          trendIcon={
+            TREND_ICONS[stats?.cancelledOrders?.trend?.direction ?? "NEUTRAL"]
+          }
+          color={
+            TREND_COLORS[stats?.cancelledOrders?.trend?.direction ?? "NEUTRAL"]
+          }
         />
+
         <StatCard
           title="Completed Orders"
           loading={isLoading}
-          value={stats?.completedOrders?.toLocaleString() ?? "0"}
+          value={stats?.completedOrders?.count?.toLocaleString() ?? "0"}
           subtext="Orders"
+          footerLabel={
+            !isLoading && Boolean(stats)
+              ? `Orders completed in the ${
+                  stats?.completedOrders?.trend?.period ?? "last 20 mins"
+                }`
+              : undefined
+          }
+          trend={
+            !isLoading && Boolean(stats)
+              ? formatTrendValue(
+                  stats?.completedOrders?.trend?.direction,
+                  stats?.completedOrders?.trend?.change,
+                )
+              : undefined
+          }
+          trendIcon={
+            TREND_ICONS[stats?.completedOrders?.trend?.direction ?? "NEUTRAL"]
+          }
+          color={
+            TREND_COLORS[stats?.completedOrders?.trend?.direction ?? "NEUTRAL"]
+          }
         />
       </div>
-
       {/* Status filter tabs */}
       <div className="mt-5">
         <MenuTabs
@@ -187,6 +292,8 @@ export default function OrderManagementPage() {
             isLoading={isOrdersLoading}
             isSuccess={isSuccess}
             isError={isError}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
             onRetry={refetch}
           />
 
