@@ -6,6 +6,7 @@ interface StatCardProps {
   value: string;
   subtext?: React.ReactNode | string;
   trend?: string;
+  trendIcon?: React.ReactNode; // defaults to ArrowUpRight; pass null to hide
   color?: string;
   footerLabel?: string;
   footerColor?: string;
@@ -17,6 +18,7 @@ export default function StatCard({
   value,
   subtext,
   trend,
+  trendIcon = <ArrowUpRight className="w-4 h-4" />,
   color,
   footerLabel,
   footerColor = "text-[#666666]",
@@ -50,14 +52,14 @@ export default function StatCard({
       <div className="px-6 py-4 flex justify-between items-center mt-auto">
         {footerLabel && (
           <span className={`text-[14px] ${footerColor} font-medium`}>
-            {footerLabel} {/* Changed from "Total Size" to dynamic prop */}
+            {footerLabel}
           </span>
         )}
         {trend && (
           <div
             className={`flex items-center gap-1 text-[14px] font-bold ${color}`}
           >
-            <ArrowUpRight className="w-4 h-4" />
+            {trendIcon}
             <span>{trend}</span>
           </div>
         )}

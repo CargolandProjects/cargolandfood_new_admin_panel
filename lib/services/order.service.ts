@@ -17,17 +17,32 @@ export type OrderStatus =
   | "DELIVERED"
   | "CANCELLED";
 
-interface OrderStats {
-  totalOrders: number;
-  completedOrders: number;
-  pendingOrders: number;
-  cancelledOrders: number;
+type OrderTrend = {
+  currentCount: number;
+  previousCount: number;
+  change: number;
+  percentage: number;
+  direction: "UP" | "DOWN" | "NEUTRAL";
+  period: string;
+  timeAgo: string;
+};
+
+type OrderStat = {
+  count: number;
+  trend: OrderTrend;
+};
+
+type OrderStats = {
+  totalOrders: OrderStat;
+  ongoingOrders: OrderStat;
+  cancelledOrders: OrderStat;
+  completedOrders: OrderStat;
   totalRevenue: number;
   totalIncome: number;
   totalRepayment: number;
   changePercent: number;
   totalUsers: number;
-}
+};
 
 export interface OrderItem {
   id: string;
