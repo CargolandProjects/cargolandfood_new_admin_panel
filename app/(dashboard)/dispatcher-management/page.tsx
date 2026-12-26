@@ -86,6 +86,7 @@ export default function DispatcherManagementPage() {
             </span>
           </Button>
           <Button
+          onClick={() => router.push("/dispatcher-management/add-dispatcher")}
             size="sm"
             className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
           >

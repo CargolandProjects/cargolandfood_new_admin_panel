@@ -29,7 +29,7 @@ export default function ImageUploadField({
   onBlur,
   invalid,
   maxSize = 5,
-  plain = true,
+  plain = false,
 }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
