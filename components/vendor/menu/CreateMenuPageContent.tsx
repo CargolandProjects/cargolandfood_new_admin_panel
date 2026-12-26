@@ -61,8 +61,8 @@ const CreateMenu = ({ vendorId }: { vendorId: string }) => {
   const { data: menu, isLoading } = useVendorMenuItem(vendorId, menuId || "");
 
   const isUploading = useIsMutating({ mutationKey: ["upload-image"] }) > 0;
-  const isDeleting = useIsMutating({ mutationKey: ["delete-image"] }) > 0;
-  const isImageAction = isUploading || isDeleting;
+  // const isDeleting = useIsMutating({ mutationKey: ["delete-image"] }) > 0;
+  const isImageAction = isUploading;
 
   const router = useRouter();
   const session = useSession();
