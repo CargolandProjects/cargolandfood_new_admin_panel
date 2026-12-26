@@ -130,9 +130,9 @@ export default function OrderManagementPage() {
           loading={isLoading}
           value={stats?.totalOrders?.count?.toLocaleString() ?? "0"}
           subtext="Orders"
-          footerLabel={!isLoading ? "New orders" : undefined}
+          footerLabel={!isLoading && Boolean(stats) ? "New orders" : undefined}
           trend={
-            !isLoading
+            !isLoading && Boolean(stats)
               ? formatTrendValue(
                   stats?.totalOrders?.trend?.direction,
                   stats?.totalOrders?.trend?.percentage,
