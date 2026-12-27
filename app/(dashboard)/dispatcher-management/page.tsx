@@ -10,18 +10,36 @@ import DispatchersTable from "@/components/dispatcher-management/DispatchersTabl
 import {
   useAllPendingRiders,
   useAllRiders,
-} from "@/lib/hooks/queries/useRiders"; // adjust path if needed
+  useRiderStats,
+} from "@/lib/hooks/queries/useRiders";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { Rider } from "@/lib/services/rider.service";
 
 export type DispatcherAction = "view";
 
-// Static stats until backend endpoint is ready
-const STATIC_STATS = {
-  totalDispatchers: 212,
-  activeDispatchers: 5,
-  onDelivery: 10,
-  totalDeliveries: 20,
+const TREND_COLORS: Record<"UP" | "DOWN" | "NEUTRAL", string> = {
+  UP: "text-[#328420]",
+  DOWN: "text-[#DF1C41]",
+  NEUTRAL: "text-gray-500",
+};
+
+const TREND_ICONS: Record<"UP" | "DOWN" | "NEUTRAL", React.ReactNode> = {
+  UP: <span className="text-[11px] leading-none">▲</span>,
+  DOWN: <span className="text-[11px] leading-none">▼</span>,
+  NEUTRAL: null,
+};
+
+const formatTrendValue = (
+  direction: "UP" | "DOWN" | "NEUTRAL" | undefined,
+  value: number | undefined,
+  unit = "",
+) => {
+  if (!direction || direction === "NEUTRAL" || value == null) {
+    return `0${unit}`;
+  }
+  const abs = Math.abs(value);
+  const sign = direction === "UP" ? "+" : "-";
+  return `${sign}${abs}${unit}`;
 };
 
 export default function DispatcherManagementPage() {
@@ -37,18 +55,20 @@ export default function DispatcherManagementPage() {
       search: debouncedSearch || undefined,
     });
 
-  const { data: pendingRequests, isLoading: ispendingLoading } =
+  const { data: pendingRequests, isLoading: isPendingLoading } =
     useAllPendingRiders({
       page: currentPage,
       limit: 10,
     });
+
+  const { data: stats, isLoading: isStatsLoading } = useRiderStats();
 
   const tableRef = useRef<HTMLDivElement>(null);
 
   const riders = data?.data ?? [];
   const pagination = data?.pagination;
   const totalPages = pagination?.totalPages ?? 1;
-  const pendingCount = pendingRequests?.pagination.total;
+  const pendingCount = pendingRequests?.pagination?.total;
 
   // Reset to page 1 when search changes
   useEffect(() => {
@@ -56,17 +76,24 @@ export default function DispatcherManagementPage() {
   }, [debouncedSearch]);
 
   const handleRowClick = (rider: Rider) => {
-    // router.push(`/dispatcher-management/${rider.id}`);
+    router.push(`/dispatcher-management/${rider.id}`);
   };
 
   const handleAction = (action: DispatcherAction, rider: Rider) => {
-    // open dropdown / action modal
+    if (action === "view") router.push(`/dispatcher-management/${rider.id}`);
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const statsLoaded = !isStatsLoading && Boolean(stats);
+
+  const totalDispatchers = stats?.totalDispatchers;
+  const activeDispatchers = stats?.activeDispatchers;
+  const onDelivery = stats?.onDelivery;
+  const totalDeliveries = stats?.totalDeliveries;
 
   return (
     <div>
@@ -80,13 +107,15 @@ export default function DispatcherManagementPage() {
           >
             Pending request
             <span
-              className={`${ispendingLoading ? "animate-pulse text-gray-500!" : ""} inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-100 px-1.5 text-xs font-semibold text-gray-700`}
+              className={`${
+                isPendingLoading ? "animate-pulse text-gray-500!" : ""
+              } inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-100 px-1.5 text-xs font-semibold text-gray-700`}
             >
               {pendingCount ?? 0}
             </span>
           </Button>
           <Button
-          onClick={() => router.push("/dispatcher-management/add-dispatcher")}
+            onClick={() => router.push("/dispatcher-management/add-dispatcher")}
             size="sm"
             className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
           >
@@ -95,39 +124,76 @@ export default function DispatcherManagementPage() {
         </div>
       </div>
 
-      {/* Stat Cards (Static until API is ready) */}
+      {/* Stat Cards */}
       <div className="mt-5 grid md:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           title="Total Dispatchers"
-          value={String(STATIC_STATS.totalDispatchers)}
+          loading={isStatsLoading}
+          value={totalDispatchers?.count?.toLocaleString() ?? "0"}
           subtext="Dispatcher"
-          footerLabel="Total Size"
-          trend="+2%"
-          color="text-[#328420]"
+          footerLabel={statsLoaded ? totalDispatchers?.label : undefined}
+          trend={
+            statsLoaded
+              ? formatTrendValue(
+                  totalDispatchers?.direction,
+                  totalDispatchers?.changePercent,
+                  "%",
+                )
+              : undefined
+          }
+          trendIcon={TREND_ICONS[totalDispatchers?.direction ?? "NEUTRAL"]}
+          color={TREND_COLORS[totalDispatchers?.direction ?? "NEUTRAL"]}
         />
+
         <StatCard
           title="Active Dispatchers"
-          value={String(STATIC_STATS.activeDispatchers)}
+          loading={isStatsLoading}
+          value={activeDispatchers?.count?.toLocaleString() ?? "0"}
           subtext="Active"
-          footerLabel="Recently Active Dispatchers"
-          trend="+2"
-          color="text-[#328420]"
+          footerLabel={statsLoaded ? activeDispatchers?.label : undefined}
+          trend={
+            statsLoaded
+              ? formatTrendValue(
+                  activeDispatchers?.direction,
+                  activeDispatchers?.change,
+                )
+              : undefined
+          }
+          trendIcon={TREND_ICONS[activeDispatchers?.direction ?? "NEUTRAL"]}
+          color={TREND_COLORS[activeDispatchers?.direction ?? "NEUTRAL"]}
         />
+
         <StatCard
           title="On Delivery"
-          value={String(STATIC_STATS.onDelivery)}
+          loading={isStatsLoading}
+          value={onDelivery?.count?.toLocaleString() ?? "0"}
           subtext="On Delivery"
-          footerLabel="Currently Running Delivery"
-          trend="-4"
-          color="text-[#DF1C41]"
+          footerLabel={statsLoaded ? onDelivery?.label : undefined}
+          trend={
+            statsLoaded
+              ? formatTrendValue(onDelivery?.direction, onDelivery?.change)
+              : undefined
+          }
+          trendIcon={TREND_ICONS[onDelivery?.direction ?? "NEUTRAL"]}
+          color={TREND_COLORS[onDelivery?.direction ?? "NEUTRAL"]}
         />
+
         <StatCard
           title="Total Deliveries"
-          value={String(STATIC_STATS.totalDeliveries)}
+          loading={isStatsLoading}
+          value={totalDeliveries?.count?.toLocaleString() ?? "0"}
           subtext="Riders"
-          footerLabel="Currently employed and active"
-          trend="+4"
-          color="text-[#328420]"
+          footerLabel={statsLoaded ? totalDeliveries?.label : undefined}
+          trend={
+            statsLoaded
+              ? formatTrendValue(
+                  totalDeliveries?.direction,
+                  totalDeliveries?.change,
+                )
+              : undefined
+          }
+          trendIcon={TREND_ICONS[totalDeliveries?.direction ?? "NEUTRAL"]}
+          color={TREND_COLORS[totalDeliveries?.direction ?? "NEUTRAL"]}
         />
       </div>
 
