@@ -53,6 +53,17 @@ export interface Rider {
   updatedAt: string;
 }
 
+interface StatItem {
+  count: number;
+  change: number;
+  direction: "UP" | "DOWN" | "NEUTRAL";
+  label: string;
+}
+
+interface StatItemWithPercent extends Omit<StatItem, "change"> {
+  changePercent: number;
+}
+
 type AllRiderRes = ApiResponse<{
   status: string;
   message: string;
@@ -66,7 +77,23 @@ type UpdateRiderStatusRes = ApiResponse<{
   data: Rider;
 }>;
 
+type RiderStatsRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: {
+    totalDispatchers: StatItemWithPercent;
+    activeDispatchers: StatItem;
+    onDelivery: StatItem;
+    totalDeliveries: StatItem;
+  };
+}>;
+
 export const rider = {
+  async riderStats() {
+    const res = await apiCall<RiderStatsRes>(API_ROUTES.riders.riderStats);
+    return res;
+  },
+
   async allRiders({
     page,
     limit,
