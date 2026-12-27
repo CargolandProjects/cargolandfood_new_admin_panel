@@ -1,3 +1,4 @@
+import { CreateDispatcherData } from "@/app/(dashboard)/dispatcher-management/add-dispatcher/page";
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { Pagination } from "./campaign.service";
@@ -134,6 +135,7 @@ export const rider = {
     );
     return res;
   },
+
   async allDeclinedRiders({
     page,
     limit,
@@ -156,24 +158,43 @@ export const rider = {
     return res;
   },
 
+  async registerRider(data: CreateDispatcherData) {
+    const res = await apiCall<UpdateRiderStatusRes>(
+      API_ROUTES.riders.registerRider,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+    );
+    return res;
+  },
   async approveRider(riderId: string) {
-    const res = await apiCall<UpdateRiderStatusRes>(API_ROUTES.riders.appproveRider(riderId), {
-      method: "POST",
-    });
+    const res = await apiCall<UpdateRiderStatusRes>(
+      API_ROUTES.riders.appproveRider(riderId),
+      {
+        method: "POST",
+      },
+    );
     return res;
   },
 
   async rejectRider(riderId: string) {
-    const res = await apiCall<UpdateRiderStatusRes>(API_ROUTES.riders.rejectRider(riderId), {
-      method: "POST",
-    });
+    const res = await apiCall<UpdateRiderStatusRes>(
+      API_ROUTES.riders.rejectRider(riderId),
+      {
+        method: "POST",
+      },
+    );
     return res;
   },
 
   async suspendRider(riderId: string) {
-    const res = await apiCall<UpdateRiderStatusRes>(API_ROUTES.riders.suspendRider(riderId), {
-      method: "PATCH",
-    });
+    const res = await apiCall<UpdateRiderStatusRes>(
+      API_ROUTES.riders.suspendRider(riderId),
+      {
+        method: "PATCH",
+      },
+    );
     return res;
   },
 };

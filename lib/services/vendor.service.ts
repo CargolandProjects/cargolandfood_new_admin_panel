@@ -1,3 +1,4 @@
+import { CreateVendorData } from "@/app/(dashboard)/vendor-management/add-vendor/page";
 import { apiCall } from "../api/client";
 import { DashboardData } from "../api/dashboard";
 import { API_ROUTES } from "../api/endpoints";
@@ -365,8 +366,19 @@ export const vendor = {
     return res;
   },
 
+  async registerVendor(data: CreateVendorData) {
+    const res = await apiCall<ApproveorRejectVendor>(
+      API_ROUTES.vendor.registerVendor,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+    );
+
+    return res;
+  },
+  
   async approveVendor(vendorId: string) {
-    console.log("I begun execution");
     const res = await apiCall<ApproveorRejectVendor>(
       API_ROUTES.vendor.approveRequest(vendorId),
       {

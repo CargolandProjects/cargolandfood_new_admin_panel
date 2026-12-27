@@ -58,7 +58,7 @@ const VEHICLE_TYPES = [
   "Bike",
 ] as const;
 
-const AddDispatcher = () => {
+export default function AddDispatcherPage() {
   const router = useRouter();
   const [publicId, setPublicId] = useState("");
   const { mutate: registerRider, isPending: isRegistering } =
@@ -130,7 +130,7 @@ const AddDispatcher = () => {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
         <FieldSet className="p-4">
-          <FieldLegend className="pt-4 text-base font-bold">
+          <FieldLegend className="md:pt-4 text-base font-bold">
             Dispatcher information
           </FieldLegend>
 
@@ -483,11 +483,3 @@ const AddDispatcher = () => {
     </div>
   );
 };
-
-export default function AddDispatcherPageContent() {
-  return (
-    <Suspense>
-      <AddDispatcher />
-    </Suspense>
-  );
-}

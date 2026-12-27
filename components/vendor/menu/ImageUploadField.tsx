@@ -194,7 +194,7 @@ export default function ImageUploadField({
         </div>
       )}
 
-      {!displayUrl && (
+      {!displayUrl && plain &&  (
         <div
           onClick={() => !isPending && inputRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}

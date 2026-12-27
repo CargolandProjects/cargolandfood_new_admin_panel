@@ -7,7 +7,7 @@ export const API_ROUTES = {
     allVendorStats: "/vendors/stats",
     vendorStats: (vendorId: string) =>
       `/vendors/get-vendor-dashboard-management/${vendorId}`,
-
+    registerVendor: "/vendors/register-vendor",
     getVendor: (vendorId: string) => `/vendors/${vendorId}`,
     CreateVendorMenu: (vendorId: string) => `/vendors/create-menu/${vendorId}`,
     editVendorMenu: (vendorId: string, menuId: string) =>
@@ -77,9 +77,11 @@ export const API_ROUTES = {
   },
   riders: {
     allRiders: "/riders",
+    riderStats: "/riders/stats",
     allPendingRiders: "/riders/pending",
     allApprovedRiders: "/riders/approved",
     allDeclinedRiders: "/riders/declined",
+    registerRider: "/riders/register-rider",
     appproveRider: (riderId: string) => `/riders/${riderId}/approve`,
     rejectRider: (riderId: string) => `/riders/${riderId}/reject`,
     suspendRider: (riderId: string) => `/riders/${riderId}/suspend
