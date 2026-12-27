@@ -9,6 +9,7 @@ import {
   useActiveVendors,
   useAllVendorsStats,
   useDashboard,
+  usePendingVendors,
 } from "@/lib/hooks/queries/useVendor";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
@@ -31,7 +32,13 @@ export default function VendorManagementPage() {
     isSuccess,
   } = useActiveVendors(currentPage, 10, debouncedSearch);
   const { data: stats, isLoading } = useAllVendorsStats();
+  const {
+    data: pendingVendors,
+    isLoading: isLoadingPending,
+    isError: isPendingError,
+  } = usePendingVendors();
 
+  const pendingCount = (pendingVendors ?? []).length;
   const tableRef = useRef<HTMLDivElement>(null);
 
   const vendors = data?.data;
@@ -63,14 +70,29 @@ export default function VendorManagementPage() {
 
   return (
     <div>
+      {/* Top Actions */}
       <div className="mt-1 flex justify-end">
-        <Button
-          onClick={() => router.push("/vendor-management/requests")}
-          variant="outline"
-          className="h-auto p-2.5 max-sm:w-full md:text-base font-medium border-gray-200"
-        >
-          All Requests
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={() => router.push("/vendor-management/requests")}
+            variant="outline"
+            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md border-2 border-gray-100 gap-2"
+          >
+            All Request
+            <span
+              className={`${isLoadingPending ? "animate-pulse text-gray-500 bg-gray-100" : "bg-primary/10 text-primary"} ${isPendingError ? "text-gray-500! bg-gray-100!" : ""} inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold`}
+            >
+              {pendingCount ?? 0}
+            </span>
+          </Button>
+          <Button
+            onClick={() => router.push("/vendor-management/add-vendor")}
+            size="sm"
+            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
+          >
+            Add vendor
+          </Button>
+        </div>
       </div>
 
       {/*  Stat cards */}

@@ -2,6 +2,20 @@ import { vendor } from "@/lib/services/vendor.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+export const useRegisterVendor = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: vendor.registerVendor,
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["pending-vendors-list"] });
+      toast.success(res.message);
+    },
+    onError: (res) => {
+      toast.error(res.message);
+    },
+  });
+};
+
 export const useApproveVendor = () => {
   const queryClient = useQueryClient();
   return useMutation({
