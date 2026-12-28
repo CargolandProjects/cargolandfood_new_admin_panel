@@ -82,10 +82,12 @@ export const API_ROUTES = {
     allApprovedRiders: "/riders/approved",
     allDeclinedRiders: "/riders/declined",
     registerRider: "/riders/register-rider",
+    riderById: (riderId: string) => `/riders/${riderId}`,
+    riderDetailsDashboard: (riderId: string) =>
+      `/riders/get-rider-dashboard-management/${riderId}`,
     appproveRider: (riderId: string) => `/riders/${riderId}/approve`,
     rejectRider: (riderId: string) => `/riders/${riderId}/reject`,
-    suspendRider: (riderId: string) => `/riders/${riderId}/suspend
-`,
+    suspendRider: (riderId: string) => `/riders/${riderId}/suspend`,
   },
   zone: {
     getAllZones: "/zones",
