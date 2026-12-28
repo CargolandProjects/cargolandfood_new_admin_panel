@@ -5,7 +5,7 @@ import { toast } from "sonner";
 export const useToggleZoneStatus = () => {
   return useMutation({
     mutationFn: zone.toggleZoneStatus,
-    onSuccess: (res) => {
+    onSuccess: (res: any) => {
       toast.success(res.message || "Status updated");
     },
     onError: (res) => {
@@ -17,7 +17,7 @@ export const useToggleZoneStatus = () => {
 export const useUpdatePriority = () => {
   return useMutation({
     mutationFn: zone.updatePriority,
-    onSuccess: (res, { priority }) => {
+    onSuccess: (res: any, { priority }) => {
       toast.success(res.message || `Zone priority set to ${priority}`);
     },
     onError: (res) => {
@@ -29,7 +29,7 @@ export const useUpdatePriority = () => {
 export const useDeleteZone = () => {
   return useMutation({
     mutationFn: zone.deleteZone,
-    onSuccess: (res) => {
+    onSuccess: (res: any) => {
       toast.success(res.message || "Zone deleted");
     },
     onError: (res) => {
