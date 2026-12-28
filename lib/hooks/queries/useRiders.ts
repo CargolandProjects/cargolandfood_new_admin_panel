@@ -9,6 +9,24 @@ export const useRiderStats = () => {
   });
 };
 
+export const useRiderDetailsDashboard = (riderId: string) => {
+  return useQuery({
+    queryKey: ["rider-details-dashboard", riderId],
+    queryFn: () => rider.riderDetailsDashboard(riderId),
+    enabled: Boolean(riderId),
+    select: (res) => res.data.data,
+  });
+};
+
+export const useRiderById = (riderId: string) => {
+  return useQuery({
+    queryKey: ["riderById", riderId],
+    queryFn: () => rider.riderById(riderId),
+    enabled: Boolean(riderId),
+    select: (res) => res.data.data,
+  });
+};
+
 export const useAllRiders = ({
   page,
   limit,

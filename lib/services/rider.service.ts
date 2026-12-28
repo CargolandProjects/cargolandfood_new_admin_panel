@@ -2,7 +2,10 @@ import { CreateDispatcherData } from "@/app/(dashboard)/dispatcher-management/ad
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { Pagination } from "./campaign.service";
-import { ApiResponse, PaginationMeta } from "./vendor.service";
+import { ApiResponse } from "./vendor.service";
+import { AddressSnapshot } from "../api/orders";
+
+type TrendDirection = "UP" | "DOWN" | "NEUTRAL";
 
 export type RiderStatus =
   | "PENDING"
@@ -13,7 +16,28 @@ export type RiderStatus =
 type RiderGender = "Male" | "Female";
 type IdentificationType = "NIN" | "BVN" | "PASSPORT";
 type RiderType = "REGULAR" | "EXPRESS";
+
 export type AdminApprovalStatus = "APPROVE" | "PENDING" | "REJECT";
+
+export interface RiderAddress {
+  id: string;
+  zoneId: string;
+  riderId: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  latitude: string;
+  longitude: string;
+  placeId: string;
+  provider: string;
+  instructions: string;
+  setAddressDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface Rider {
   id: string;
@@ -53,15 +77,31 @@ export interface Rider {
   updatedAt: string;
 }
 
+interface RiderById extends Rider {
+  address: RiderAddress;
+}
+
 interface StatItem {
   count: number;
   change: number;
-  direction: "UP" | "DOWN" | "NEUTRAL";
+  direction: TrendDirection;
   label: string;
 }
 
 interface StatItemWithPercent extends Omit<StatItem, "change"> {
   changePercent: number;
+}
+
+export interface VendorTransaction {
+  id: string;
+  walletId: string;
+  type: "DEBIT" | "CREDIT";
+  amount: string;
+  reference: string;
+  description: string | null;
+  orderId: string | null;
+  status: "PAID" | "PENDING";
+  createdAt: string;
 }
 
 type AllRiderRes = ApiResponse<{
@@ -85,6 +125,33 @@ type RiderStatsRes = ApiResponse<{
     activeDispatchers: StatItem;
     onDelivery: StatItem;
     totalDeliveries: StatItem;
+  };
+}>;
+
+type RiderByIdRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: RiderById;
+}>;
+
+type RiderDetailsDashboardRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: {
+    totalOrders: number;
+    totalRevenue: {
+      _sum: {
+        total: string;
+      };
+    };
+    successfullOrder: number;
+    payment: {
+      pendingPayout: {
+        balance: string;
+      };
+      vendorTransactions: VendorTransaction[];
+      totalPayout: number;
+    };
   };
 }>;
 
@@ -115,6 +182,20 @@ export const rider = {
 
     const res = await apiCall<AllRiderRes>(
       `${API_ROUTES.riders.allRiders}?${params.toString()}`,
+    );
+    return res;
+  },
+
+  async riderById(riderId: string) {
+    const res = await apiCall<RiderByIdRes>(
+      API_ROUTES.riders.riderById(riderId),
+    );
+    return res;
+  },
+
+  async riderDetailsDashboard(riderId: string) {
+    const res = await apiCall<RiderDetailsDashboardRes>(
+      API_ROUTES.riders.riderDetailsDashboard(riderId),
     );
     return res;
   },
