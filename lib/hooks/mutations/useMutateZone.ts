@@ -2,6 +2,22 @@ import { zone } from "@/lib/services/zone.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+export const useCreateZone = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: zone.createZone,
+    onSuccess: (res: any) => {
+      toast.success(res.message || "Zone created successfully");
+      queryClient.invalidateQueries({ queryKey: ["allZones"] });
+      queryClient.invalidateQueries({ queryKey: ["zones-stats"] });
+    },
+    onError: (res: any) => {
+      toast.error(res?.message || "Failed to create zone");
+    },
+  });
+};
+
 export const useToggleZoneStatus = () => {
   const queryClient = useQueryClient();
 
