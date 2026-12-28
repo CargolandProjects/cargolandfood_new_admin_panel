@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 
 import { useDebounce } from "@/lib/hooks/useDebounce";
-import { useAllZones } from "@/lib/hooks/queries/useZone";
+import { useAllZones, useZonesStats } from "@/lib/hooks/queries/useZone";
 import {
   useDeleteZone,
   useToggleZoneStatus,
@@ -62,6 +62,8 @@ export default function ZoneManagementPage() {
 
   const tableRef = useRef<HTMLDivElement>(null);
 
+  const { data: stats, isLoading: isStatsLoading } = useZonesStats();
+
   const { data, isLoading, isSuccess, isError, refetch, isFetching } =
     useAllZones({
       page: currentPage,
@@ -80,8 +82,7 @@ export default function ZoneManagementPage() {
   const totalPages = meta?.totalPages ?? 1;
   const totalItems = meta?.totalItems ?? 0;
 
-  const { mutate: toggleStatus, isPending: isToggling } =
-    useToggleZoneStatus();
+  const { mutate: toggleStatus, isPending: isToggling } = useToggleZoneStatus();
   const { mutate: deleteZone, isPending: isDeleting } = useDeleteZone();
 
   useEffect(() => {
@@ -174,12 +175,32 @@ export default function ZoneManagementPage() {
     <div>
       <h1 className="text-xl font-bold text-gray-900">Zones</h1>
 
-      {/* Stat Cards (static until zoneStats endpoint is ready) */}
+      {/* Stat Cards */}
       <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Total Zones" value="10" subtext="Zones" />
-        <StatCard title="Active Zones" value="10" subtext="Zones" />
-        <StatCard title="Zones With High Priority" value="0" subtext="Zones" />
-        <StatCard title="Zones with Low Priority" value="10" subtext="Zones" />
+        <StatCard
+          title="Total Zones"
+          loading={isStatsLoading}
+          value={stats?.totalZones?.toLocaleString() ?? "0"}
+          subtext="Zones"
+        />
+        <StatCard
+          title="Active Zones"
+          loading={isStatsLoading}
+          value={stats?.activeZones?.toLocaleString() ?? "0"}
+          subtext="Zones"
+        />
+        <StatCard
+          title="Zones With High Priority"
+          loading={isStatsLoading}
+          value={stats?.highPriorityZones?.toLocaleString() ?? "0"}
+          subtext="Zones"
+        />
+        <StatCard
+          title="Zones with Low Priority"
+          loading={isStatsLoading}
+          value={stats?.lowPriorityZones?.toLocaleString() ?? "0"}
+          subtext="Zones"
+        />
       </div>
 
       {/* Zone List */}

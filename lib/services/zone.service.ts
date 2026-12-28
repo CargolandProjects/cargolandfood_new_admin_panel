@@ -8,6 +8,13 @@ export type ZoneType = "CITY" | "LOCAL" | "EXPRESS" | "PROMO";
 export type ZoneStatus = "ACTIVE" | "INACTIVE";
 export type ZonePriority = "LOW" | "MEDIUM" | "HIGH" | "HIGHEST";
 
+interface ZoneStats {
+  totalZones: number;
+  activeZones: number;
+  highPriorityZones: number;
+  lowPriorityZones: number;
+}
+
 export interface Zone {
   id: string;
   zoneName: string;
@@ -40,9 +47,15 @@ type AllZonesRes = ApiResponse<{
   };
 }>;
 
+type ZonesStatsRes = ApiResponse<{
+  status: string;
+  message: string;
+  data: ZoneStats;
+}>;
+
 export const zone = {
-  async getOrdersStats() {
-    const res = await apiCall(API_ROUTES.zone.zonesStats);
+  async getZoneStats() {
+    const res = await apiCall<ZonesStatsRes>(API_ROUTES.zone.zonesStats);
     return res;
   },
 
@@ -100,7 +113,7 @@ export const zone = {
 
   async deleteZone(zoneId: string) {
     const res = await apiCall(API_ROUTES.zone.deleteZone(zoneId), {
-      method: "DELETE"
+      method: "DELETE",
     });
     return res;
   },

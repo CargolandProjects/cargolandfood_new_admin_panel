@@ -6,6 +6,21 @@ import {
 } from "@/lib/services/zone.service";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
+export interface ZoneFilters {
+  search?: string;
+  status?: ZoneStatus;
+  zoneType?: ZoneType;
+  priority?: ZonePriority;
+}
+
+export const useZonesStats = () => {
+  return useQuery({
+    queryKey: ["zones-stats"],
+    queryFn: zone.getZoneStats,
+    select: (res) => res.data.data,
+  });
+};
+
 export const useAllZones = ({
   page,
   limit,
@@ -28,13 +43,6 @@ export const useAllZones = ({
     select: (res) => res.data,
   });
 };
-
-export interface ZoneFilters {
-  search?: string;
-  status?: ZoneStatus;
-  zoneType?: ZoneType;
-  priority?: ZonePriority;
-}
 
 export const useInfiniteZones = (limit: number = 10, filters?: ZoneFilters) => {
   const { search, status, zoneType, priority } = filters ?? {};
