@@ -1,3 +1,4 @@
+import { CreateZoneData } from "@/app/(dashboard)/zone-management/create/page";
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { ApiResponse } from "./vendor.service";
@@ -87,6 +88,14 @@ export const zone = {
     const res = await apiCall<AllZonesRes>(
       `${API_ROUTES.zone.getAllZones}?${params.toString()}`,
     );
+    return res;
+  },
+
+  async createZone(data: CreateZoneData) {
+    const res = await apiCall(API_ROUTES.zone.createZone, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
     return res;
   },
 
