@@ -1,10 +1,30 @@
-import { zone } from "@/lib/services/zone.service";
+import {
+  zone,
+  ZonePriority,
+  ZoneStatus,
+  ZoneType,
+} from "@/lib/services/zone.service";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-export const useAllZones = (page: number = 1, limit: number = 2) => {
+export const useAllZones = ({
+  page,
+  limit,
+  search,
+  status,
+  zoneType,
+  priority,
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: ZoneStatus;
+  zoneType?: ZoneType;
+  priority?: ZonePriority;
+}) => {
   return useQuery({
-    queryKey: ["allZones", page, limit],
-    queryFn: () => zone.getAllZones(page, limit),
+    queryKey: ["allZones", page, limit, search, status, zoneType, priority],
+    queryFn: () =>
+      zone.getAllZones({ page, limit, search, status, zoneType, priority }),
     select: (res) => res.data,
   });
 };

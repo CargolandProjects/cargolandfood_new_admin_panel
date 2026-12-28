@@ -211,6 +211,11 @@ const sidebarData = [
   },
 
   {
+    name: "Zone Management",
+    icon: "/images/icons/receipt.svg",
+    href: "/zone-management",
+  },
+  {
     name: "Order Management",
     icon: "/images/icons/receipt.svg",
     href: "/order-management",

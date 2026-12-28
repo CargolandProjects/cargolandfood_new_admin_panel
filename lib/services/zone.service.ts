@@ -4,11 +4,14 @@ import { ApiResponse } from "./vendor.service";
 
 // Standard GeoJSON position: [longitude, latitude]
 type GeoJsonPosition = [number, number];
+export type ZoneType = "CITY" | "LOCAL" | "EXPRESS" | "PROMO";
+export type ZoneStatus = "ACTIVE" | "INACTIVE";
+export type ZonePriority = "LOW" | "MEDIUM" | "HIGH" | "HIGHEST";
 
 export interface Zone {
   id: string;
   zoneName: string;
-  zoneType: "LOCAL" | string; // Assuming it could be "REGIONAL", "CITY", etc.
+  zoneType: ZoneType;
   priority: number;
   polygonGeoJson: {
     type: "Polygon";
@@ -38,12 +41,67 @@ type AllZonesRes = ApiResponse<{
 }>;
 
 export const zone = {
-  async getAllZones(page: number, limit: number) {
-    const params = `page=${page}&limit=${limit}`;
-  
+  async getOrdersStats() {
+    const res = await apiCall(API_ROUTES.zone.zonesStats);
+    return res;
+  },
+
+  async getAllZones({
+    page,
+    limit,
+    search,
+    status,
+    zoneType,
+    priority,
+  }: {
+    page: number;
+    limit: number;
+    search?: string;
+    status?: ZoneStatus;
+    zoneType?: ZoneType;
+    priority?: ZonePriority;
+  }) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+    if (status) params.append("status", status);
+    if (zoneType) params.append("zoneType", zoneType);
+    if (priority) params.append("priority", priority);
+
     const res = await apiCall<AllZonesRes>(
-      `${API_ROUTES.zone.getAllZones}?${params}`,
+      `${API_ROUTES.zone.getAllZones}?${params.toString()}`,
     );
+    return res;
+  },
+
+  async toggleZoneStatus(zoneId: string) {
+    const res = await apiCall(API_ROUTES.zone.toggleZone(zoneId), {
+      method: "PATCH",
+    });
+    return res;
+  },
+
+  async updatePriority({
+    zoneId,
+    priority,
+  }: {
+    zoneId: string;
+    priority: { priority: ZonePriority };
+  }) {
+    const res = await apiCall(API_ROUTES.zone.updatePriority(zoneId), {
+      method: "PATCH",
+      body: JSON.stringify(priority),
+    });
+    return res;
+  },
+
+  async deleteZone(zoneId: string) {
+    const res = await apiCall(API_ROUTES.zone.deleteZone(zoneId), {
+      method: "DELETE"
+    });
     return res;
   },
 };

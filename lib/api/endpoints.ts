@@ -89,5 +89,9 @@ export const API_ROUTES = {
   },
   zone: {
     getAllZones: "/zones",
+    zonesStats: "/zones/stats",
+    toggleZone: (zoneId: string) => `/zones/${zoneId}/toggle-status`,
+    updatePriority: (zoneId: string) => `/zones/${zoneId}/priority`,
+    deleteZone: (zoneId: string) => `/zones/${zoneId}`,
   },
 };

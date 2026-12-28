@@ -1,6 +1,6 @@
 "use client";
 
-import {  useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -13,10 +13,9 @@ import {
 
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/vendor/Pagination";
-import MenuTabs, { type MenuTab } from "@/components/vendor/menu/MenuTabs";
-import MenuTable from "@/components/vendor/menu/MenuTable";
-import { useVendor, useVendorMenu } from "@/lib/hooks/queries/useVendor";
-import { useDeleteMenuItem } from "@/lib/hooks/mutations/useVendorMenu";
+
+import { useVendor } from "@/lib/hooks/queries/useVendor";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
