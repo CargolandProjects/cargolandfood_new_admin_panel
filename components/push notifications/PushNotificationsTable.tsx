@@ -66,6 +66,11 @@ export const campaignStatus: Record<
     style: "text-[#328420] bg-[#E6F4EA]",
     dot: "bg-[#1FA84A]",
   },
+  FAILED: {
+    title: "Failed",
+    style: "text-red-600 bg-red-50",
+    dot: "bg-red-500",
+  },
 };
 
 export default function PushNotificationsTable({
@@ -204,8 +209,8 @@ export default function PushNotificationsTable({
                   </TableCell>
 
                   {/* if ever line-clamp doesn't work, add whitespace-normal, it likely inhenrited no-wrap from the parent*/}
-                  <TableCell className="max-w-55 py-4">
-                    {notif.vendorName?.length > 0 && (
+                  <TableCell className="max-w-55 py-4 text-center">
+                    {notif.vendorName?.length > 0 ? (
                       <div className="pl-5 flex flex-wrap">
                         {notif.vendorName.map((name, idx) => (
                           <p key={idx} className="flex">
@@ -216,6 +221,8 @@ export default function PushNotificationsTable({
                           </p>
                         ))}
                       </div>
+                    ) : (
+                      <span>-</span>
                     )}
 
                     {/* {notif.campaignTpe === "VendorMenuPromotion" && (

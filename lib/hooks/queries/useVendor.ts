@@ -17,10 +17,10 @@ export const useAllVendorsStats = () => {
   });
 };
 
-export const useVendorStats = (vendorId: string) => {
+export const useVendorDashboardData = (vendorId: string) => {
   return useQuery({
-    queryKey: ["vendor-stats", vendorId],
-    queryFn: () => vendor.getVendorStats(vendorId),
+    queryKey: ["vendor-dashboard-data", vendorId],
+    queryFn: () => vendor.getVendorDashboardData(vendorId),
     select: (res) => res.data.data,
   });
 };

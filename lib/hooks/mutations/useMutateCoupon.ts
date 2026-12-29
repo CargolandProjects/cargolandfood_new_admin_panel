@@ -6,9 +6,8 @@ export const useCreateCoupon = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: coupon.createCoupon,
-    onSuccess: (res, {}, undefined, okay) => {
+    onSuccess: (res) => {
       toast.success(res.message);
-      console.log("Create Coupon meta", okay.meta);
       queryClient.invalidateQueries({ queryKey: ["coupons"] });
     },
     onError: (res) => toast.error(res.message),

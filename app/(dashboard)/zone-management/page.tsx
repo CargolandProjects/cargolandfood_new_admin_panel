@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Filter, Plus, Search } from "lucide-react";
+import { Download, Plus, Search } from "lucide-react";
 
 import StatCard from "@/components/dashboard/StatCard";
 import Pagination from "@/components/vendor/Pagination";
@@ -11,18 +11,6 @@ import SearchZoneModal from "@/components/zone-management/SearchZoneModal";
 import ZonesTable from "@/components/zone-management/ZonesTable";
 
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { useAllZones, useZonesStats } from "@/lib/hooks/queries/useZone";
@@ -30,12 +18,8 @@ import {
   useDeleteZone,
   useToggleZoneStatus,
 } from "@/lib/hooks/mutations/useMutateZone";
-import type {
-  Zone,
-  ZonePriority,
-  ZoneStatus,
-  ZoneType,
-} from "@/lib/services/zone.service";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import type { Zone, ZonePriority } from "@/lib/services/zone.service";
 
 const PRIORITY_TO_ENUM: Record<number, ZonePriority> = {
   1: "LOW",
@@ -44,17 +28,31 @@ const PRIORITY_TO_ENUM: Record<number, ZonePriority> = {
   4: "HIGHEST",
 };
 
+const ZONE_EXPORT_COLUMNS: ExportColumn<Zone>[] = [
+  { header: "Zone ID", accessor: (z) => z.id },
+  { header: "Zone Name", accessor: (z) => z.zoneName },
+  { header: "Zone Type", accessor: (z) => z.zoneType },
+  {
+    header: "Priority",
+    accessor: (z) => PRIORITY_TO_ENUM[z.priority] ?? z.priority,
+  },
+  {
+    header: "Status",
+    accessor: (z) => (z.isActive ? "Active" : "Inactive"),
+  },
+  { header: "Country", accessor: (z) => z.country },
+  { header: "State", accessor: (z) => z.state },
+  { header: "City", accessor: (z) => z.city },
+  { header: "Base Fee", accessor: (z) => z.baseDeliveryFee },
+  { header: "Fee/KM", accessor: (z) => z.deliveryFeePerKm },
+  { header: "Avg ETA (mins)", accessor: (z) => z.averageEtaMinutes },
+];
+
 export default function ZoneManagementPage() {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery);
-
-  const [statusFilter, setStatusFilter] = useState<ZoneStatus | undefined>();
-  const [zoneTypeFilter, setZoneTypeFilter] = useState<ZoneType | undefined>();
-  const [priorityFilter, setPriorityFilter] = useState<
-    ZonePriority | undefined
-  >();
 
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Zone | null>(null);
@@ -69,9 +67,6 @@ export default function ZoneManagementPage() {
       page: currentPage,
       limit: 10,
       search: debouncedSearch || undefined,
-      status: statusFilter,
-      zoneType: zoneTypeFilter,
-      priority: priorityFilter,
     });
 
   // Separate broad fetch for the Search Zone modal so it can test all zones
@@ -87,7 +82,7 @@ export default function ZoneManagementPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, statusFilter, zoneTypeFilter, priorityFilter]);
+  }, [debouncedSearch]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -123,53 +118,13 @@ export default function ZoneManagementPage() {
   };
 
   const handleExport = () => {
-    const headers = [
-      "Zone ID",
-      "Zone Name",
-      "Zone Type",
-      "Priority",
-      "Status",
-      "Country",
-      "State",
-      "City",
-      "Base Fee",
-      "Fee/KM",
-      "Avg ETA (mins)",
-    ];
-
-    const rows = zones.map((z) => [
-      z.id,
-      z.zoneName,
-      z.zoneType,
-      PRIORITY_TO_ENUM[z.priority] ?? z.priority,
-      z.isActive ? "Active" : "Inactive",
-      z.country,
-      z.state,
-      z.city,
-      z.baseDeliveryFee,
-      z.deliveryFeePerKm,
-      z.averageEtaMinutes,
-    ]);
-
-    const csv = [headers, ...rows]
-      .map((row) =>
-        row
-          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-          .join(","),
-      )
-      .join("\n");
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "zones.csv";
-    link.click();
-    URL.revokeObjectURL(url);
+    exportToExcel({
+      data: zones,
+      columns: ZONE_EXPORT_COLUMNS,
+      filename: "zones",
+      sheetName: "Zones",
+    });
   };
-
-  const hasActiveFilters =
-    Boolean(statusFilter) || Boolean(zoneTypeFilter) || Boolean(priorityFilter);
 
   return (
     <div>
@@ -240,107 +195,6 @@ export default function ZoneManagementPage() {
               <Search className="size-4" />
               Search Zone
             </Button>
-
-            <Popover>
-              <PopoverTrigger>
-                <Button variant="outline" className="gap-2">
-                  <Filter className="size-4" />
-                  Filter
-                  {hasActiveFilters && (
-                    <span className="ml-1 size-2 rounded-full bg-orange-500" />
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-72 space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-gray-600">
-                    Status
-                  </label>
-                  <Select
-                    value={statusFilter ?? "ALL"}
-                    onValueChange={(v) =>
-                      setStatusFilter(
-                        v === "ALL" ? undefined : (v as ZoneStatus),
-                      )
-                    }
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All statuses</SelectItem>
-                      <SelectItem value="ACTIVE">Active</SelectItem>
-                      <SelectItem value="INACTIVE">Inactive</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-gray-600">
-                    Zone type
-                  </label>
-                  <Select
-                    value={zoneTypeFilter ?? "ALL"}
-                    onValueChange={(v) =>
-                      setZoneTypeFilter(
-                        v === "ALL" ? undefined : (v as ZoneType),
-                      )
-                    }
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All types</SelectItem>
-                      <SelectItem value="CITY">City</SelectItem>
-                      <SelectItem value="LOCAL">Local</SelectItem>
-                      <SelectItem value="EXPRESS">Express</SelectItem>
-                      <SelectItem value="PROMO">Promo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-gray-600">
-                    Priority
-                  </label>
-                  <Select
-                    value={priorityFilter ?? "ALL"}
-                    onValueChange={(v) =>
-                      setPriorityFilter(
-                        v === "ALL" ? undefined : (v as ZonePriority),
-                      )
-                    }
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All priorities</SelectItem>
-                      <SelectItem value="LOW">Low</SelectItem>
-                      <SelectItem value="MEDIUM">Medium</SelectItem>
-                      <SelectItem value="HIGH">High</SelectItem>
-                      <SelectItem value="HIGHEST">Highest</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {hasActiveFilters && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-xs"
-                    onClick={() => {
-                      setStatusFilter(undefined);
-                      setZoneTypeFilter(undefined);
-                      setPriorityFilter(undefined);
-                    }}
-                  >
-                    Clear filters
-                  </Button>
-                )}
-              </PopoverContent>
-            </Popover>
 
             <Button variant="outline" onClick={handleExport} className="gap-2">
               <Download className="size-4" />

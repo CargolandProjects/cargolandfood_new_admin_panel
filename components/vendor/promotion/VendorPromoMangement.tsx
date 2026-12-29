@@ -117,8 +117,8 @@ export default function VendorPromoManagement({
         </div>
 
         {/* Desktop screens flow actions */}
-        <div className="flex max-md:hidden gap-2">
-          <div className="flex w-[296px] border-2 border-gray-100 rounded-[8px]">
+        <div className="flex max-sm:hidden gap-2">
+          {/* <div className="flex w-[296px] border-2 border-gray-100 rounded-[8px]">
             <button
               onClick={() => setActiveFlow("Promo")}
               className={`m-0! ${activeFlow === "Promo" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
@@ -147,12 +147,19 @@ export default function VendorPromoManagement({
             >
               Create Coupon
             </Button>
-          )}
+          )} */}
+
+          <Button
+            onClick={() => routeToCreate("Promo")}
+            className="p-2.5 h-fit text-base font-medium leading-6 rounded-sm bg-primary"
+          >
+            Create Promo
+          </Button>
         </div>
 
         {/* Mobile screens flow actions */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="md:hidden">
+          <DropdownMenuTrigger className="sm:hidden">
             <Button
               variant="outline"
               className="size-10 hover:bg-gray-100 text-gray-700 rounded-[8px]"
@@ -166,7 +173,7 @@ export default function VendorPromoManagement({
             align="end"
             className="md:hidden w-23.5! px-2 min-w-[110px] rounded-[8px]"
           >
-            <DropdownMenuItem
+            {/* <DropdownMenuItem
               className="text-xs font-medium cursor-pointer text-gray-500"
               onClick={() => setActiveFlow("Promo")}
             >
@@ -177,8 +184,8 @@ export default function VendorPromoManagement({
               onClick={() => setActiveFlow("Coupons")}
             >
               Coupons
-            </DropdownMenuItem>
-            {activeFlow === "Promo" && (
+            </DropdownMenuItem> */}
+            {/* {activeFlow === "Promo" && (
               <DropdownMenuItem
                 className="text-xs font-medium cursor-pointer  text-gray-500"
                 onClick={() => routeToCreate("Promo")}
@@ -193,7 +200,14 @@ export default function VendorPromoManagement({
               >
                 Create Coupon
               </DropdownMenuItem>
-            )}
+            )} */}
+
+            <DropdownMenuItem
+              className="text-xs font-medium cursor-pointer  text-gray-500"
+              onClick={() => routeToCreate("Promo")}
+            >
+              Create Promo
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

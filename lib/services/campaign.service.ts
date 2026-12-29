@@ -25,7 +25,7 @@ interface CampaignVendors {
 }
 
 export type CampaignTypeEnum = "GeneralCampaign" | "VendorMenuPromotion";
-export type CampaignStatus = "SCHEDULED" | "SENT"; // Adjust based on your backend
+export type CampaignStatus = "SCHEDULED" | "SENT" | "FAILED"; // Adjust based on your backend
 
 export interface PushNotification {
   id: string;

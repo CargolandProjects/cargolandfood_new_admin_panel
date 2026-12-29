@@ -220,10 +220,16 @@ export interface VendorManagementDashboardData {
 
 type CreateMenuData = CreateMenuFormData & { createdBy: string };
 
-export type VendorListVendor = Omit<
+export interface VendorListVendor extends Omit<
   Vendor,
   "review" | "address" | "workingHours"
->;
+> {
+  revenue: number;
+  totalOrders: number;
+  pendingPayout: number;
+  rating: number;
+  totalReviews: number;
+}
 
 export type AllVendorStatsRes = ApiResponse<{
   status: string;
@@ -291,9 +297,9 @@ export const vendor = {
     return res;
   },
 
-  async getVendorStats(vendorId: string) {
+  async getVendorDashboardData(vendorId: string) {
     const res = await apiCall<VendorStatsRes>(
-      API_ROUTES.vendor.vendorStats(vendorId),
+      API_ROUTES.vendor.vendorDashboardData(vendorId),
       {
         method: "GET",
       },
@@ -377,7 +383,7 @@ export const vendor = {
 
     return res;
   },
-  
+
   async approveVendor(vendorId: string) {
     const res = await apiCall<ApproveorRejectVendor>(
       API_ROUTES.vendor.approveRequest(vendorId),

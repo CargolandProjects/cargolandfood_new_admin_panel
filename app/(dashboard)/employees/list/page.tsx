@@ -202,7 +202,7 @@ export default function EmployeeListPage() {
       "INACTIVE": { bg: "bg-gray-200", text: "text-gray-700" },
       "Active": { bg: "bg-green-100", text: "text-green-700" },
       "On Leave": { bg: "bg-yellow-100", text: "text-yellow-700" },
-      "Suspended": { bg: "bg-gray-200", text: "text-gray-700" },
+      "Suspended": { bg: "bg-red-100", text: "text-red-700" },
     };
     return colors[status] || { bg: "bg-gray-100", text: "text-gray-600" };
   };
