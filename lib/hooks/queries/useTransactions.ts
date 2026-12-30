@@ -1,8 +1,9 @@
 import {
   transaction,
   TransactionFilter,
+  TransactionStatusFilter,
 } from "@/lib/services/transaction.service";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export const useTransactionStats = () => {
   return useQuery({
@@ -12,20 +13,25 @@ export const useTransactionStats = () => {
   });
 };
 
-export const useAllTransactions = (
-  type: TransactionFilter,
-  page: number = 1,
-  limit: number = 10,
-) => {
+export const useAllTransactions = ({
+  type,
+  page = 1,
+  limit = 10,
+  search,
+  status,
+}: {
+  type: TransactionFilter;
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: TransactionStatusFilter;
+}) => {
   return useQuery({
-    queryKey: ["all-transactions", page, limit, type],
-    queryFn: () => transaction.getAllTransactions(page, limit, type),
+    queryKey: ["all-transactions", type, page, limit, search, status],
+    queryFn: () =>
+      transaction.getAllTransactions({ page, limit, type, search, status }),
     select: (res) => res.data,
-    placeholderData: (previousData, previousQuery) => {
-      // Only reuse previous page data if the transaction type didn't change
-      const prevType = previousQuery?.queryKey[3];
-      return prevType === type ? previousData : undefined;
-    },
+    placeholderData: keepPreviousData,
   });
 };
 

@@ -41,10 +41,12 @@ export default function PromotionManagementPage() {
   const tableRef = useRef<HTMLDivElement>(null);
 
   const coupons = couponsData?.data ?? [];
-  const items = data?.data ?? [];
-  const pagination = couponsData?.pagination;
-  const totalPages = pagination?.totalPages || 1;
-  const totalPromoPages = 1;
+  const promos = data?.data ?? [];
+  const couponPagination = couponsData?.pagination;
+  const couponTotalPages = couponPagination?.totalPages || 1;
+
+  const promoPagination = data?.pagination;
+  const promoTotalPages = promoPagination?.totalPages || 1;
 
   const handleAction = (action: PromoAction, vendor?: VendorWithPromotions) => {
     if (action === "view") {
@@ -221,7 +223,7 @@ export default function PromotionManagementPage() {
             }
           >
             <PromosTable
-              vendors={items}
+              vendors={promos}
               isLoading={isLoading}
               // deletingId={deletingId}
               isSuccess={isSuccess}
@@ -231,11 +233,11 @@ export default function PromotionManagementPage() {
               onRowClick={handleRowClick}
             />
 
-            {totalPromoPages > 1 && (
+            {promoTotalPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
                   currentPage={currentPromoPage}
-                  totalPages={totalPromoPages}
+                  totalPages={promoTotalPages}
                   onPageChange={setCurrentPromoPage}
                   isFetching={isFetching}
                 />
@@ -261,11 +263,11 @@ export default function PromotionManagementPage() {
               // onRowClick={handleRowClick}
             />
 
-            {totalPages > 1 && (
+            {couponTotalPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
                   currentPage={currentCpPage}
-                  totalPages={totalPages}
+                  totalPages={couponTotalPages}
                   onPageChange={handlePageChange}
                   isFetching={isCpFetching}
                 />
