@@ -32,6 +32,7 @@ export const API_ROUTES = {
     delete: (publicId: string) => `/upload/${publicId}`,
   },
   promo: {
+    getPromoStats: "/promotions/stats",
     createPromo: (vendorId: string) => `/promotions/${vendorId}`,
     updatePromo: (vendorId: string, promoId: string) =>
       `/promotions/${vendorId}/${promoId}`,

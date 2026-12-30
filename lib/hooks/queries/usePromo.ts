@@ -1,6 +1,14 @@
 import { promo } from "@/lib/services/promo.service";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+export const usePromoStats = () => {
+  return useQuery({
+    queryKey: ["promo-stats"],
+    queryFn: promo.getPromoStats,
+    select: (res) => res.data,
+  });
+};
+
 export const useVendorPromotions = (vendorId: string) => {
   return useQuery({
     queryKey: ["vendor-promos", vendorId],
@@ -27,6 +35,7 @@ export const useActvePromoVendors = () => {
   return useQuery({
     queryKey: ["active-promo-vendors"],
     queryFn: promo.getActivePromoVendors,
+    select: (res) => res.data,
     placeholderData: keepPreviousData,
   });
 };
