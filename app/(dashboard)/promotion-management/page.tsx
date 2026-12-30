@@ -6,25 +6,68 @@ import Pagination from "@/components/vendor/Pagination";
 import CouponTable from "@/components/vendor/promotion/CouponTable";
 import PromosTable from "@/components/vendor/promotion/PromoTable";
 import { useCoupons } from "@/lib/hooks/queries/useCoupons";
-import { useActvePromoVendors } from "@/lib/hooks/queries/usePromo";
-import { Coupon } from "@/lib/services/coupon.service";
+import {
+  useActvePromoVendors,
+  usePromoStats,
+} from "@/lib/hooks/queries/usePromo";
 import { VendorWithPromotions } from "@/lib/services/promo.service";
-import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import { formatDate3, formatISOTimeStr } from "@/lib/utils/formatTime";
+import { Download, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Coupon } from "@/lib/services/coupon.service";
 
 export type PromoAction = "view" | "create" | "generate" | "delete";
-export type CouponAction = "edit" | "delete";
 
 type Tab = "Promo" | "Coupons";
+
+const PROMO_EXPORT_COLUMNS: ExportColumn<VendorWithPromotions>[] = [
+  { header: "Business Name", accessor: (v) => v.businessName },
+  { header: "Business Category", accessor: (v) => v.businessCategory },
+  { header: "Business Email", accessor: (v) => v.businessEmail },
+  { header: "Mobile Number", accessor: (v) => v.mobileNumber },
+  { header: "Business Address", accessor: (v) => v.businessAddress },
+  {
+    header: "Promo Status",
+    accessor: (v) => v.promotions?.[0]?.status ?? "—",
+  },
+  {
+    header: "Promo Start Date",
+    accessor: (v) => v.promotions?.[0]?.startDate ?? "",
+  },
+  {
+    header: "Promo End Date",
+    accessor: (v) => v.promotions?.[0]?.endDate ?? "",
+  },
+];
+
+const COUPON_EXPORT_COLUMNS: ExportColumn<Coupon>[] = [
+  { header: "Coupon Code", accessor: (c) => c.couponCode },
+  {
+    header: "Start Time",
+    accessor: (c) => formatISOTimeStr(c.startTime ?? ""),
+  },
+  { header: "End Time", accessor: (c) => formatISOTimeStr(c.endTime ?? "") },
+  { header: "Start Date", accessor: (c) => formatDate3(c.startDate) },
+  { header: "End Date", accessor: (c) => formatDate3(c.endDate) },
+  { header: "Discount (%)", accessor: (c) => c.discountPercent },
+  { header: "Social", accessor: (c) => c.socialMedia ?? "" },
+];
 
 export default function PromotionManagementPage() {
   const [activeTab, setActiveTab] = useState<Tab>("Promo");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentCpPage, setCurrentCpPage] = useState(1);
   const [currentPromoPage, setCurrentPromoPage] = useState(1);
+  const debouncedSearch = useDebounce(searchQuery);
+
+  const { data: stats, isLoading: isStatsLoading } = usePromoStats();
+
   const { data, isLoading, isError, isSuccess, refetch, isFetching } =
     useActvePromoVendors();
+
   const {
     data: couponsData,
     isLoading: isCouponsLoading,
@@ -33,20 +76,44 @@ export default function PromotionManagementPage() {
     refetch: couponsRefetch,
     isFetching: isCpFetching,
   } = useCoupons(currentCpPage);
-  // currentPage,
-  // 10,
-  // searchQuery || undefined,
-  // activeTab === "all" ? undefined : activeTab,
+
   const router = useRouter();
   const tableRef = useRef<HTMLDivElement>(null);
 
-  const coupons = couponsData?.data ?? [];
   const promos = data?.data ?? [];
-  const couponPagination = couponsData?.pagination;
-  const couponTotalPages = couponPagination?.totalPages || 1;
+  const coupons = couponsData?.data ?? [];
 
-  const promoPagination = data?.pagination;
-  const promoTotalPages = promoPagination?.totalPages || 1;
+  const promoTotalPages = data?.pagination?.totalPages ?? 1;
+  const couponTotalPages = couponsData?.pagination?.totalPages ?? 1;
+
+  // Reset to page 1 when the debounced search changes
+  useEffect(() => {
+    setCurrentCpPage(1);
+    setCurrentPromoPage(1);
+  }, [debouncedSearch]);
+
+  // Client-side search filtering (hooks don't take search params yet)
+  const filteredPromos = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    if (!q) return promos;
+    return promos.filter((v) =>
+      [v.businessName, v.businessEmail, v.businessAddress, v.id]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [promos, debouncedSearch]);
+
+  const filteredCoupons = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    if (!q) return coupons;
+    return coupons.filter((c) =>
+      [c.couponCode, c.socialMedia ?? "", c.id]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [coupons, debouncedSearch]);
 
   const handleAction = (action: PromoAction, vendor?: VendorWithPromotions) => {
     if (action === "view") {
@@ -60,16 +127,6 @@ export default function PromotionManagementPage() {
     }
   };
 
-  const handleCouponAction = (action: CouponAction, coupon?: Coupon) => {
-    if (action === "edit") {
-      router.push(
-        `promotion-management/create-coupon?action=edit&couponId=${coupon?.id}`,
-      );
-    }
-
-    if (action === "delete") return;
-  };
-
   const handleRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}/promotion`);
   };
@@ -80,69 +137,55 @@ export default function PromotionManagementPage() {
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleExport = () => {
+    if (activeTab === "Promo") {
+      exportToExcel({
+        data: filteredPromos,
+        columns: PROMO_EXPORT_COLUMNS,
+        filename: "promotions",
+        sheetName: "Promotions",
+      });
+    } else {
+      exportToExcel({
+        data: filteredCoupons,
+        columns: COUPON_EXPORT_COLUMNS,
+        filename: "coupons",
+        sheetName: "Coupons",
+      });
+    }
+  };
+
   return (
     <div>
-      {/* ── Top bar For DIspatch */}
-      {/* <div className="flex items-center justify-end">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="outline"
-            className="p-2.5 h-auto gap-2.5 text-base font-medium leading-5 rounded-md border-2 border-gray-200"
-          >
-            Pending request
-            <span className="inline-flex h-5 min-w-5 text-[10px] font-medium items-center justify-center rounded-full px-1.5 bg-gray-200 text-gray-600">
-              {16}
-            </span>
-          </Button>
-          <Button
-            onClick={() =>
-              router.push(`/promotion-management/${vendorId}/create-promo`)
-            }
-            size="sm"
-            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
-          >
-            Add Dispatcher Rider
-          </Button>
-        </div>
-      </div> */}
-
-      {/*  Stat cards */}
+      {/* Stat cards */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
-          title="Total Dispatchers"
-          loading={isLoading}
-          value={String(212)}
-          subtext={"Dispatchers"}
-          trend={`+${0}%`}
-          color="text-green-500"
-          footerLabel="Total Size"
+          title="Total Promotions"
+          loading={isStatsLoading}
+          value={String(stats?.total ?? 0)}
+          subtext="Coupons"
+          footerLabel="All Created Coupons"
         />
         <StatCard
-          title="Active Dispatchers"
-          loading={isLoading}
-          value={String(156)}
-          subtext={"Active"}
-          trend={`+${0}%`}
-          color="text-green-500"
-          footerLabel="Joined this month"
+          title="Active Coupons"
+          loading={isStatsLoading}
+          value={String(stats?.active ?? 0)}
+          subtext="Coupons"
+          footerLabel="Available Coupons"
         />
         <StatCard
-          title="On Delivery"
-          loading={isLoading}
-          value={String(48)}
-          subtext={"On Delivery"}
-          trend={`+${0}`}
-          color="text-green-500"
-          footerLabel="Currently Running Delivery"
+          title="Total Uses"
+          loading={isStatsLoading}
+          value={String(stats?.totalUsageCount ?? 0)}
+          subtext="Coupons"
+          footerLabel="Customers used"
         />
         <StatCard
-          title="Total Income"
-          loading={isLoading}
-          value={String(20)}
-          subtext={"Currently employed and active"}
-          trend={`+4%`}
-          color="text-green-500"
-          footerLabel="Total Size"
+          title="Expired Promotions"
+          loading={isStatsLoading}
+          value={String(stats?.expired ?? 0)}
+          subtext="Coupons"
+          footerLabel="Expired Promotions"
         />
       </div>
 
@@ -151,13 +194,21 @@ export default function PromotionManagementPage() {
         <div className="flex w-[296px] border-2 border-gray-100 rounded-[8px]">
           <Button
             onClick={() => setActiveTab("Promo")}
-            className={`${activeTab === "Promo" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
+            className={`${
+              activeTab === "Promo"
+                ? " bg-primary/10 hover:bg-primary/10"
+                : "bg-transparent text-black! hover:bg-gray-50"
+            } flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
           >
             Promo
           </Button>
           <Button
             onClick={() => setActiveTab("Coupons")}
-            className={`${activeTab === "Coupons" ? " bg-primary/10 hover:bg-primary/10" : "bg-transparent text-black! hover:bg-gray-50"} flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
+            className={`${
+              activeTab === "Coupons"
+                ? " bg-primary/10 hover:bg-primary/10"
+                : "bg-transparent text-black! hover:bg-gray-50"
+            } flex-1 py-2.5 h-auto text-base font-medium text-primary leading-5.5 rounded-sm`}
           >
             Coupons
           </Button>
@@ -176,7 +227,6 @@ export default function PromotionManagementPage() {
 
       {/* Search & Table */}
       <div ref={tableRef} className="mt-5 border rounded-[16px] scroll-mt-4">
-        {/* search & action buttons */}
         <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
           <div className="relative w-full md:max-w-91">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
@@ -189,24 +239,10 @@ export default function PromotionManagementPage() {
             />
           </div>
 
-          {/* Toolbar */}
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
               <Download className="size-4" />
@@ -215,7 +251,7 @@ export default function PromotionManagementPage() {
           </div>
         </div>
 
-        {/*Promos Table */}
+        {/* Promos Table */}
         {activeTab === "Promo" && (
           <div
             className={
@@ -223,9 +259,8 @@ export default function PromotionManagementPage() {
             }
           >
             <PromosTable
-              vendors={promos}
+              vendors={filteredPromos}
               isLoading={isLoading}
-              // deletingId={deletingId}
               isSuccess={isSuccess}
               isError={isError}
               onRetry={refetch}
@@ -233,12 +268,12 @@ export default function PromotionManagementPage() {
               onRowClick={handleRowClick}
             />
 
-            {promoTotalPages > 1 && (
+            {isSuccess && promoTotalPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
                   currentPage={currentPromoPage}
                   totalPages={promoTotalPages}
-                  onPageChange={setCurrentPromoPage}
+                  onPageChange={handlePageChange}
                   isFetching={isFetching}
                 />
               </div>
@@ -246,24 +281,24 @@ export default function PromotionManagementPage() {
           </div>
         )}
 
+        {/* Coupons Table */}
         {activeTab === "Coupons" && (
           <div
             className={
-              isCpFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+              isCpFetching && !isCouponsLoading
+                ? "opacity-60 transition-opacity"
+                : ""
             }
           >
             <CouponTable
-              coupons={coupons}
+              coupons={filteredCoupons}
               isLoading={isCouponsLoading}
-              // deletingId={deletingId}
               isSuccess={isCouponsSuccess}
               isError={isCouponsError}
               onRetry={couponsRefetch}
-              onAction={handleCouponAction}
-              // onRowClick={handleRowClick}
             />
 
-            {couponTotalPages > 1 && (
+            {isCouponsSuccess && couponTotalPages > 1 && (
               <div className="px-4 py-3">
                 <Pagination
                   currentPage={currentCpPage}

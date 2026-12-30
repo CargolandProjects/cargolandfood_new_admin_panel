@@ -2,6 +2,7 @@ import { CreatePromotionFormData } from "@/components/vendor/promotion/CreatePro
 import { apiCall } from "../api/client";
 import { API_ROUTES } from "../api/endpoints";
 import { ApiResponse } from "./vendor.service";
+import { Pagination } from "./campaign.service";
 
 export type DiscountType = "PERCENTAGE";
 export type ApplyType = "MENU_ITEMS";
@@ -13,6 +14,16 @@ interface PromotionMenuItemSummary {
   uploadImageUrl: string;
   publicUrl: string | null;
   categoryId: string;
+}
+
+interface PromoStats {
+  total: number;
+  active: number;
+  draft: number;
+  paused: number;
+  expired: number;
+  disabled: number;
+  totalUsageCount: number;
 }
 
 export interface PromotionItem {
@@ -72,12 +83,21 @@ export interface VendorWithPromotions {
 }
 
 type CreatePromoRes = ApiResponse<Promotion>;
+
 type CreatePromoData = Omit<CreatePromotionFormData, "appliedTo"> & {
   appliedTo: string[];
   zoneId: string;
 };
 type VendorPromotionsRes = ApiResponse<Promotion[]>;
-type ActivePromoVendors = ApiResponse<VendorWithPromotions[]>;
+
+type ActivePromoVendors = ApiResponse<{
+  status: string;
+  message: string;
+  data: VendorWithPromotions[];
+  pagination: Pagination;
+}>;
+
+type PromoStatsRes = ApiResponse<PromoStats>;
 
 export const promo = {
   async createPromo({
@@ -156,6 +176,11 @@ export const promo = {
         method: "GET",
       },
     );
+    return res;
+  },
+
+  async getPromoStats() {
+    const res = await apiCall<PromoStatsRes>(API_ROUTES.promo.getPromoStats);
     return res;
   },
 
