@@ -1,16 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { MoreVertical, Search } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -20,16 +11,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { MenuAction } from "../vendor/menu/VendorMenuPageContent";
 import {
   CampaignStatus,
   CampaignTypeEnum,
   PushNotification,
 } from "@/lib/services/campaign.service";
-import { formatDate3, formatTime2, formatTime3 } from "@/lib/utils/formatTime";
+import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
 import PushNotifTableSkeleton from "./PushNotifTableSkeleton";
 import PushNotifModal from "./PushNotifModal";
+import ExpandableNameList from "../ExpandableNameList"; // adjust path if needed
 
 interface MenuTableProps {
   pNotifs: PushNotification[];
@@ -39,8 +30,9 @@ interface MenuTableProps {
   isError?: boolean;
   onRetry: () => void;
   setSelectedId: (v: string | null) => void;
-  onAction?: (action: MenuAction, id: string) => void;
+  onAction?: (action: string, id: string) => void;
 }
+
 export const campaignType: Record<
   CampaignTypeEnum,
   { title: string; style: string }
@@ -52,14 +44,21 @@ export const campaignType: Record<
   },
 };
 
+type StatusKey = CampaignStatus | "PROCESSING";
+
 export const campaignStatus: Record<
-  CampaignStatus,
+  StatusKey,
   { title: string; style: string; dot: string }
 > = {
   SCHEDULED: {
-    title: "Schedued",
+    title: "Scheduled",
     style: "text-[#B64504] bg-[#FEF3EB]",
     dot: "bg-[#B64504]",
+  },
+  PROCESSING: {
+    title: "Processing",
+    style: "text-[#0369A1] bg-[#E0F2FE]",
+    dot: "bg-[#0369A1]",
   },
   SENT: {
     title: "Published",
@@ -67,9 +66,9 @@ export const campaignStatus: Record<
     dot: "bg-[#1FA84A]",
   },
   FAILED: {
-    title: "Failed",
-    style: "text-red-600 bg-red-50",
-    dot: "bg-red-500",
+    title: "Cancelled",
+    style: "text-[#DF1C41] bg-[#FDECEC]",
+    dot: "bg-[#DF1C41]",
   },
 };
 
@@ -112,7 +111,7 @@ export default function PushNotificationsTable({
               checked={allSelected}
               indeterminate={someSelected}
               onCheckedChange={toggleAll}
-              aria-label="Select all menu items"
+              aria-label="Select all campaigns"
             />
           </TableHead>
           <TableHead className="py-3 text-xs font-medium text-gray-500">
@@ -131,7 +130,10 @@ export default function PushNotificationsTable({
             Status
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
-            Recepients
+            Recipients
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
+            Delivered
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
             Sent or scheduled
@@ -139,9 +141,6 @@ export default function PushNotificationsTable({
           <TableHead className="text-xs font-medium text-gray-500">
             Created
           </TableHead>
-          {/* <TableHead className="w-12 pr-6 text-right text-xs font-medium text-gray-500">
-            Actions
-          </TableHead> */}
         </TableRow>
       </TableHeader>
 
@@ -149,16 +148,16 @@ export default function PushNotificationsTable({
         {isLoading && <PushNotifTableSkeleton />}
 
         {isError && (
-          <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
+          <TableError colSpan={10} onRetry={onRetry} isRetrying={isLoading} />
         )}
 
         {isSuccess && pNotifs.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell
-              colSpan={8}
+              colSpan={10}
               className="h-40 text-center text-sm text-gray-500"
             >
-              No push notifications campaigns yet.
+              No push notification campaigns yet.
             </TableCell>
           </TableRow>
         )}
@@ -167,13 +166,16 @@ export default function PushNotificationsTable({
           isSuccess &&
           pNotifs.map((notif) => {
             const isSelected = selected.has(notif.id);
+            const statusStyle =
+              campaignStatus[notif.status as StatusKey] ??
+              campaignStatus.SCHEDULED;
 
             return (
               <React.Fragment key={notif.id}>
                 <TableRow
                   onClick={() => handleSelect(notif.id)}
                   data-state={isSelected ? "selected" : undefined}
-                  className={` border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
+                  className="border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer"
                 >
                   <TableCell
                     className="pl-6 pt-5"
@@ -185,79 +187,98 @@ export default function PushNotificationsTable({
                       aria-label={`Select ${notif.campaignName}`}
                     />
                   </TableCell>
-                  <TableCell className="py-4">
-                    <div className="min-w-0 leading-tight">
-                      <p className="line-clamp-2 whitespace-normal text-sm font-medium text-gray-900 min-w-[200px] max-w-[220px]">
+
+                  {/* Campaign */}
+                  <TableCell className="py-4 align-top">
+                    <div className="w-[220px] max-w-[220px]">
+                      <p className="line-clamp-2 whitespace-normal break-words text-sm font-medium text-gray-900">
                         {notif.notificationTitle}
                       </p>
-                      <p className="mt-0.5 line-clamp-2 whitespace-normal text-xs text-gray-400 line-clamp-1 min-w-[200px] max-w-[220px]">
+                      <p className="mt-0.5 line-clamp-1 whitespace-normal break-words text-xs text-gray-400">
                         {notif.notificationMessage}
                       </p>
                     </div>
                   </TableCell>
 
-                  <TableCell className="py-4">
+                  {/* Type */}
+                  <TableCell className="py-4 align-top">
                     <span
-                      className={`${campaignType[notif.campaignTpe]?.style} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
+                      className={`${
+                        campaignType[notif.campaignTpe]?.style ??
+                        campaignType.GeneralCampaign.style
+                      } inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px] whitespace-normal`}
                     >
-                      {campaignType[notif.campaignTpe].title}
+                      {campaignType[notif.campaignTpe]?.title ??
+                        notif.campaignTpe}
                     </span>
                   </TableCell>
 
-                  <TableCell className="py-4 text-sm">
-                    {notif.zoneName}
+                  {/* Zone — Show more/less */}
+                  <TableCell className="py-4 align-top">
+                    <div className="w-[120px] max-w-[120px] whitespace-normal break-words text-sm text-gray-700">
+                      {notif.zoneName?.length > 0 ? (
+                        <ExpandableNameList names={notif.zoneName} variant="flow" />
+                      ) : (
+                        "No zone"
+                      )}
+                    </div>
                   </TableCell>
 
-                  {/* if ever line-clamp doesn't work, add whitespace-normal, it likely inhenrited no-wrap from the parent*/}
-                  <TableCell className="max-w-55 py-4 text-center">
-                    {notif.vendorName?.length > 0 ? (
-                      <div className="pl-5 flex flex-wrap">
-                        {notif.vendorName.map((name, idx) => (
-                          <p key={idx} className="flex">
-                            {name}
-                            {idx < notif.vendorName.length - 1 && (
-                              <span className="mr-1"> ,</span>
-                            )}
-                          </p>
-                        ))}
-                      </div>
-                    ) : (
-                      <span>-</span>
-                    )}
-
-                    {/* {notif.campaignTpe === "VendorMenuPromotion" && (
-                      <div>
-                        <p className="">{notif.vendorName[0] ?? ""}</p>
-                        <p className="">{notif.me}</p>
-                      </div>
-                    )} */}
+                  {/* Promoting — Show more/less */}
+                  <TableCell className="py-4 align-top">
+                    <div className="w-[180px] max-w-[180px] whitespace-normal break-words text-sm text-gray-700">
+                      {notif.vendorName?.length > 0 ? (
+                        <ExpandableNameList names={notif.vendorName} variant="flow" />
+                      ) : (
+                        "No vendor"
+                      )}
+                    </div>
                   </TableCell>
 
-                  {/* status */}
-                  <TableCell className="py-4">
+                  {/* Status */}
+                  <TableCell className="py-4 align-top">
                     <span
-                      className={`${campaignStatus[notif.status]?.style} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium`}
+                      className={`${statusStyle.style} inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium whitespace-nowrap`}
                     >
                       <span
-                        className={`${campaignStatus[notif.status]?.dot} h-1.5 w-1.5 rounded-full`}
+                        className={`${statusStyle.dot} h-1.5 w-1.5 rounded-full`}
                       />
-                      {campaignStatus[notif.status]?.title}
+                      {statusStyle.title}
                     </span>
                   </TableCell>
 
-                  <TableCell className="py-4 text-sm text-center">
-                    {notif.recipientCount}
+                  {/* Recipients */}
+                  <TableCell className="py-4 text-sm text-center align-top whitespace-nowrap">
+                    {notif.recipientCount.toLocaleString()}
                   </TableCell>
 
-                  <TableCell className="py-4">
-                    <p className="line-clamp-2 text-sm whitespace-normal truncate font-medium text-gray-400">
-                      {formatDate3((notif.scheduleAt || notif.sentAt) ?? "")},{" "}
-                      {formatTime3((notif.scheduleAt || notif.sentAt) ?? "")}
+                  {/* Delivered */}
+                  <TableCell className="py-4 text-sm text-center align-top whitespace-nowrap">
+                    {notif.status === "SENT" ? (
+                      <span className="font-medium text-[#328420]">
+                        {notif.successCount.toLocaleString()}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </TableCell>
+
+                  {/* Sent or scheduled */}
+                  <TableCell className="py-4 align-top">
+                    <p className="line-clamp-2 whitespace-normal text-sm font-medium text-gray-400 w-[140px] max-w-[140px]">
+                      {notif.scheduleAt || notif.sentAt
+                        ? `${formatDate3(
+                            notif.scheduleAt || notif.sentAt || "",
+                          )}, ${formatTime3(
+                            notif.scheduleAt || notif.sentAt || "",
+                          )}`
+                        : "—"}
                     </p>
                   </TableCell>
 
-                  <TableCell className="py-4">
-                    <p className="line-clamp-3 text-sm whitespace-normal truncate font-medium text-gray-400 min-w-20">
+                  {/* Created */}
+                  <TableCell className="py-4 align-top">
+                    <p className="line-clamp-2 whitespace-normal text-sm font-medium text-gray-400 w-[110px] max-w-[110px]">
                       {formatDate3(notif.createdAt ?? "")}
                     </p>
                   </TableCell>

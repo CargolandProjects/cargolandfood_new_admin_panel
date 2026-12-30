@@ -1,83 +1,141 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react"; // Import useMemo
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import StatCard from "@/components/dashboard/StatCard";
-import MenuTabs, { MenuTab } from "@/components/vendor/menu/MenuTabs"; // Assuming MenuTab type is exported here
+import MenuTabs, { MenuTab } from "@/components/vendor/menu/MenuTabs";
 import { Button } from "@/components/ui/button";
-import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react"; // Fixed Search import
+import { Download, Search } from "lucide-react";
 import Pagination from "@/components/vendor/Pagination";
 import PushNotifications from "@/components/push notifications/PushNotifications";
 import {
   useAllPushNotifs,
   useCampaignStats,
 } from "@/lib/hooks/queries/useCampaign";
-import PushNotificationsTable from "@/components/push notifications/PushNotificationsTable";
+import PushNotificationsTable, {
+  campaignStatus,
+  campaignType,
+} from "@/components/push notifications/PushNotificationsTable";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import type {
+  NotificationStatus,
+  PushNotification,
+} from "@/lib/services/campaign.service";
 
-const tabs = [
-  { id: "campaigns", label: "Campaigns" },
-  { id: "settings", label: "Settings" },
-] as const;
+const tabs = [{ id: "campaigns", label: "Campaigns" }] as const;
 
 type Tab = (typeof tabs)[number];
+type TabId = Tab["id"]; // "campaigns"
+
+type CampaignTab = "all" | "SENT" | "SCHEDULED" | "FAILED";
+
+const CAMPAIGN_TABS: {
+  id: CampaignTab;
+  name: string;
+  status?: NotificationStatus;
+}[] = [
+  { id: "all", name: "All", status: undefined },
+  { id: "SENT", name: "Published", status: "SENT" },
+  { id: "SCHEDULED", name: "Scheduled", status: "SCHEDULED" },
+  { id: "FAILED", name: "Cancelled", status: "FAILED" },
+];
+
+const EXPORT_COLUMNS: ExportColumn<PushNotification>[] = [
+  { header: "Campaign Title", accessor: (n) => n.notificationTitle },
+  { header: "Message", accessor: (n) => n.notificationMessage },
+  {
+    header: "Type",
+    accessor: (n) => campaignType[n.campaignTpe]?.title ?? n.campaignTpe,
+  },
+  { header: "Zone", accessor: (n) => n.zoneName?.join(", ") ?? "" },
+  { header: "Promoting", accessor: (n) => n.vendorName?.join(", ") ?? "" },
+  {
+    header: "Status",
+    accessor: (n) =>
+      campaignStatus[n.status as keyof typeof campaignStatus]?.title ??
+      n.status,
+  },
+  { header: "Recipients", accessor: (n) => n.recipientCount },
+  {
+    header: "Delivered",
+    accessor: (n) => (n.status === "SENT" ? n.successCount : ""),
+  },
+  {
+    header: "Sent or scheduled",
+    accessor: (n) => n.scheduleAt || n.sentAt || "",
+  },
+  { header: "Created", accessor: (n) => n.createdAt },
+];
 
 export default function PushNotificationsPage() {
-  const [activeView, setActiveView] = useState<Tab["id"]>("campaigns");
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeView, setActiveView] = useState<TabId>("campaigns");
+  const [activeTab, setActiveTab] = useState<CampaignTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
 
+  const debouncedSearch = useDebounce(searchQuery);
+
   const { data: stats, isLoading: isStatsLoading } = useCampaignStats();
+
+  const activeStatus = CAMPAIGN_TABS.find((t) => t.id === activeTab)?.status;
+
   const { data, isLoading, isError, isSuccess, refetch, isFetching } =
-    useAllPushNotifs(currentPage);
+    useAllPushNotifs({
+      page: currentPage,
+      limit: 10,
+      status: activeStatus,
+      search: debouncedSearch || undefined,
+    });
+
+  // Cancelled count isn't in /campaign-stats — fetch one row to read pagination.total
+  const { data: cancelledData } = useAllPushNotifs({
+    page: 1,
+    limit: 1,
+    status: "FAILED",
+  });
 
   const pagination = data?.pagination;
   const totalPages = pagination?.totalPages ?? 1;
   const pushNotifs = data?.data ?? [];
 
-  // ── 2. DYNAMIC MENU TABS ──
-  const dynamicMenuTabs: MenuTab[] = useMemo(() => {
-    let publishedCount = 0;
-    let scheduledCount = 0;
-    let canceledCount = 0;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, debouncedSearch]);
 
-    pushNotifs.forEach((notif) => {
-      if (notif.status === "SENT") publishedCount++;
-      if (notif.status === "SCHEDULED") scheduledCount++;
-      // If you add "CANCELED" to your CampaignStatus type in the future:
-      if ((notif.status as string) === "CANCELED") canceledCount++;
-    });
+const tabCounts: Record<CampaignTab, number | undefined> = {
+  all: stats?.totalCampaigns,
+  SENT: stats?.totalPublished,
+  SCHEDULED: stats?.totalScheduled,
+  FAILED: cancelledData?.pagination?.total,
+};
 
-    return [
-      { id: "all", name: "All", count: pagination?.total ?? pushNotifs.length },
-      { id: "Published", name: "Published", count: publishedCount },
-      { id: "Scheduled", name: "Scheduled", count: scheduledCount },
-      { id: "Canceled", name: "Canceled", count: canceledCount },
-    ];
-  }, [pushNotifs, pagination?.total]);
-
-  // ── 3. OPTIONAL: Filter Table by Active Tab ──
-  const filteredPushNotifs = useMemo(() => {
-    if (activeTab === "all") return pushNotifs;
-    if (activeTab === "Published")
-      return pushNotifs.filter((n) => n.status === "SENT");
-    if (activeTab === "Scheduled")
-      return pushNotifs.filter((n) => n.status === "SCHEDULED");
-    if (activeTab === "Canceled")
-      return pushNotifs.filter((n) => (n.status as string) === "CANCELED");
-    return pushNotifs;
-  }, [pushNotifs, activeTab]);
+const dynamicMenuTabs: MenuTab[] = CAMPAIGN_TABS.map((t) => ({
+  id: t.id,
+  name: t.name,
+  count: tabCounts[t.id],
+}));
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleExport = () => {
+    exportToExcel({
+      data: pushNotifs,
+      columns: EXPORT_COLUMNS,
+      filename: `campaigns-${activeTab.toLowerCase()}`,
+      sheetName: "Campaigns",
+    });
+  };
+
   return (
-    <div className="">
+    <div>
+      {/* Top-level tab bar — array kept so new views are a one-liner */}
       <div className="flex w-full border-b border-gray-200">
         <div role="tablist" aria-label="Page sections" className="flex gap-8">
           {tabs.map((tab) => {
@@ -110,36 +168,36 @@ export default function PushNotificationsPage() {
 
       {activeView === "campaigns" && (
         <div className="mt-5.5">
-          {/* Stat cards mapped to dynamic data */}
+          {/* Stat cards */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
             <StatCard
               title="Total Campaigns"
               loading={isStatsLoading}
-              value={String(stats?.totalCampaigns)}
+              value={String(stats?.totalCampaigns ?? 0)}
               color="text-green-500"
             />
             <StatCard
               title="Published"
               loading={isStatsLoading}
-              value={String(stats?.totalPublished)}
+              value={String(stats?.totalPublished ?? 0)}
               color="text-green-500"
             />
             <StatCard
               title="Scheduled"
               loading={isStatsLoading}
-              value={String(stats?.totalScheduled)}
+              value={String(stats?.totalScheduled ?? 0)}
               color="text-green-500"
             />
             <StatCard
               title="General campaigns"
               loading={isStatsLoading}
-              value={String(stats?.totalGeneralCampaigns)}
+              value={String(stats?.totalGeneralCampaigns ?? 0)}
               color="text-green-500"
             />
             <StatCard
               title="Vendor & menu promotions"
               loading={isStatsLoading}
-              value={String(stats?.totalVendorMenuPromotions)}
+              value={String(stats?.totalVendorMenuPromotions ?? 0)}
               color="text-green-500"
             />
           </div>
@@ -147,10 +205,7 @@ export default function PushNotificationsPage() {
           <div className="mt-10 mb-4 flex justify-between gap-4">
             <MenuTabs
               tabs={dynamicMenuTabs}
-              onChange={(tabId) => {
-                setActiveTab(tabId);
-                setCurrentPage(1); // Reset page on tab change
-              }}
+              onChange={(tabId) => setActiveTab(tabId as CampaignTab)}
               activeTab={activeTab}
             />
 
@@ -166,16 +221,12 @@ export default function PushNotificationsPage() {
           <div ref={tableRef} className="border rounded-[16px] scroll-mt-4">
             <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
               <div className="relative w-full md:max-w-91">
-                {/* Fixed lowercase <search> tag to <Search /> */}
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
                 <input
                   type="text"
-                  placeholder="Search by name, email or ID..."
+                  placeholder="Search campaigns..."
                   value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCurrentPage(1); // Reset page on search
-                  }}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-11 pr-4 py-3 bg-white border border-black/20 rounded-full text-[13px] text-black placeholder:text-black/40 focus:outline-none focus:border-black/40"
                 />
               </div>
@@ -183,21 +234,11 @@ export default function PushNotificationsPage() {
               <div className="flex gap-2">
                 <Button
                   variant="ghost"
+                  onClick={handleExport}
                   className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
                 >
-                  <SlidersHorizontal className="size-4" /> Filter
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-                >
-                  <SortDesc className="size-4" /> Sort By
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-                >
-                  <Download className="size-4" /> Export
+                  <Download className="size-4" />
+                  Export
                 </Button>
               </div>
             </div>
@@ -208,18 +249,20 @@ export default function PushNotificationsPage() {
                 isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
               }
             >
-              <PushNotificationsTable
-                pNotifs={filteredPushNotifs} // Pass the filtered data here!
-                isLoading={isLoading}
-                selectedId={selectedId}
-                setSelectedId={setSelectedId}
-                isSuccess={isSuccess}
-                isError={isError}
-                onRetry={refetch}
-              />
+              <div className="overflow-x-auto">
+                <PushNotificationsTable
+                  pNotifs={pushNotifs}
+                  isLoading={isLoading}
+                  selectedId={selectedId}
+                  setSelectedId={setSelectedId}
+                  isSuccess={isSuccess}
+                  isError={isError}
+                  onRetry={refetch}
+                />
+              </div>
 
               {isSuccess && totalPages > 1 && (
-                <div className="px-4 py-3">
+                <div className="px-4 py-3 border-t border-gray-100">
                   <Pagination
                     currentPage={currentPage}
                     totalPages={totalPages}
