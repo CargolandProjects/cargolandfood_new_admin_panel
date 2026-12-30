@@ -9,7 +9,7 @@ import { useDebounce } from "@/lib/hooks/useDebounce";
 import { UserAcquisitionCategory } from "@/lib/services/users.service";
 import AllUsersTable from "./AllUsersTable";
 
-const CATEGORY_TABS: MenuTab[] = [
+const CATEGORY_DEFS: { id: UserAcquisitionCategory; name: string }[] = [
   { id: "ALL", name: "All" },
   { id: "CUSTOMERS", name: "Customers" },
   { id: "VENDORS", name: "Restaurant owners" },
@@ -21,6 +21,9 @@ export default function AllUsers() {
   const [activeCategory, setActiveCategory] =
     useState<UserAcquisitionCategory>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryCounts, setCategoryCounts] = useState<
+    Partial<Record<UserAcquisitionCategory, number>>
+  >({});
   const tableRef = useRef<HTMLDivElement>(null);
 
   const debouncedSearch = useDebounce(searchQuery, 400);
@@ -39,7 +42,26 @@ export default function AllUsers() {
     });
 
   const users = data?.users ?? [];
+  const total = data?.pagination?.total ?? 0;
   const totalPages = data?.pagination?.totalPages ?? 1;
+
+  // Cache the total per category once its own request settles.
+  // `isFetching` guard prevents storing the previous (placeholder) total
+  // under the newly selected category while it is still loading.
+  useEffect(() => {
+    if (!isSuccess || isFetching) return;
+    setCategoryCounts((prev) =>
+      prev[activeCategory] === total
+        ? prev
+        : { ...prev, [activeCategory]: total },
+    );
+  }, [isSuccess, isFetching, activeCategory, total]);
+
+  const categoryTabs: MenuTab[] = CATEGORY_DEFS.map((cat) => ({
+    id: cat.id,
+    name: cat.name,
+    count: categoryCounts[cat.id],
+  }));
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -50,9 +72,9 @@ export default function AllUsers() {
     <div className="mt-5 md:mt-5.5">
       {/* Category tabs + Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div className="max-w-xl w-full">
+        <div className="max-w-xl w-full min-w-0">
           <MenuTabs
-            tabs={CATEGORY_TABS}
+            tabs={categoryTabs}
             activeTab={activeCategory}
             onChange={(id) => setActiveCategory(id as UserAcquisitionCategory)}
           />

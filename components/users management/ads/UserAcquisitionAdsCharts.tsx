@@ -100,7 +100,7 @@ export default function UserAcquisitionAdsCharts({
   };
 
   return (
-    <div className="border rounded-[16px] p-5 bg-white mt-6">
+    <div className="border rounded-[16px] p-5 bg-white mt-6 min-w-0">
       {/* Header with title + established period selector */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-4">
         <h3 className="text-base font-semibold text-gray-900">
@@ -168,7 +168,7 @@ export default function UserAcquisitionAdsCharts({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-5 text-xs text-gray-600 mb-4">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-gray-600 mb-4">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[#F05A00]" />
           Visits
@@ -180,7 +180,7 @@ export default function UserAcquisitionAdsCharts({
       </div>
 
       {/* Grouped bar chart */}
-      <ChartContainer config={chartConfig} className="h-[280px] w-full">
+      <ChartContainer config={chartConfig} className="h-[280px] w-full min-w-0">
         <BarChart
           data={trendData}
           margin={{ top: 8, right: 8, left: 0, bottom: 0 }}

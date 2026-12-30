@@ -141,9 +141,9 @@ export default function UserAcquisitionCharts({
   const totalUsers = counts.all || pieData.reduce((acc, i) => acc + i.value, 0);
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-6 space-y-4 min-w-0">
       {/* Category Selector */}
-      <div className="max-w-xl">
+      <div className="w-full max-w-xl min-w-0">
         <MenuTabs
           tabs={categoryTabs}
           activeTab={activeCategory}
@@ -151,9 +151,9 @@ export default function UserAcquisitionCharts({
         />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* LEFT: Acquisition trend */}
-        <div className="border rounded-[16px] p-5 bg-white">
+        <div className="border rounded-[16px] p-5 bg-white min-w-0">
           <div className="border-b pb-3 mb-4">
             <h3 className="text-base font-semibold text-gray-900">
               Acquisition trend
@@ -161,7 +161,7 @@ export default function UserAcquisitionCharts({
           </div>
 
           {/* Legend */}
-          <div className="flex items-center gap-5 text-xs text-gray-600 mb-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-gray-600 mb-4">
             {activeCategory === "ALL" && (
               <>
                 <span className="flex items-center gap-1.5">
@@ -186,8 +186,7 @@ export default function UserAcquisitionCharts({
               </span>
             )}
 
-            {(activeCategory === "VENDORS" ||
-              activeCategory === "RIDERS") && (
+            {(activeCategory === "VENDORS" || activeCategory === "RIDERS") && (
               <>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#FBC5A5]" />
@@ -209,7 +208,7 @@ export default function UserAcquisitionCharts({
                   ? customersConfig
                   : onboardingConfig
             }
-            className="h-[260px] w-full"
+            className="h-[260px] w-full min-w-0"
           >
             {activeCategory === "ALL" ? (
               <BarChart
@@ -325,10 +324,10 @@ export default function UserAcquisitionCharts({
         </div>
 
         {/* RIGHT: User category breakdown */}
-        <div className="border rounded-[16px] p-5 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FEF3EB]">
+        <div className="border rounded-[16px] p-5 bg-white min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3EB]">
                 <Users className="h-5 w-5 text-[#F05A00]" />
               </div>
               <h3 className="text-base font-semibold text-gray-900">
@@ -416,9 +415,9 @@ export default function UserAcquisitionCharts({
             </Popover>
           </div>
 
-          <div className="grid sm:grid-cols-2 items-center gap-6 py-4">
-            <div className="relative h-[220px] w-full">
-              <ChartContainer config={{}} className="h-full w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-6 py-4 min-w-0">
+            <div className="relative h-[220px] w-full min-w-0">
+              <ChartContainer config={{}} className="h-full w-full min-w-0">
                 <PieChart>
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <Pie
@@ -448,7 +447,7 @@ export default function UserAcquisitionCharts({
               </div>
             </div>
 
-            <div className="flex flex-col divide-y divide-gray-100">
+            <div className="flex flex-col divide-y divide-gray-100 min-w-0">
               {pieData.map((item) => (
                 <div
                   key={item.name}
