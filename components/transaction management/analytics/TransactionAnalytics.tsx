@@ -32,12 +32,11 @@ export default function TransactionAnalytics({
 }: Props) {
   const now = new Date();
   const [currentPage, setCurrentPage] = useState(1);
-  const tableRef = useRef<HTMLDivElement>(null); // declared before effects
+  const tableRef = useRef<HTMLDivElement>(null);
 
   const isCurrentMonth =
     period.year === now.getFullYear() && period.month === now.getMonth() + 1;
 
-  // Reset pagination whenever the date scope changes
   useEffect(() => {
     setCurrentPage(1);
   }, [period.year, period.month, period.day]);
@@ -93,7 +92,6 @@ export default function TransactionAnalytics({
     onPeriodChange({ ...period, day: undefined });
   };
 
-  // Scroll only when the user actually changes page via Pagination
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -106,7 +104,7 @@ export default function TransactionAnalytics({
   };
 
   const monthSelector = (
-    <div className="flex items-center gap-3 mb-4 text-xs text-gray-600">
+    <div className="flex flex-wrap items-center gap-2 mb-4 text-xs text-gray-600">
       <button
         onClick={handlePrevMonth}
         className="p-1 hover:bg-gray-100 rounded transition"
@@ -182,8 +180,8 @@ export default function TransactionAnalytics({
       </div>
 
       {/* Charts Row */}
-      <div className="grid lg:grid-cols-2 gap-4 mt-5">
-        <div className="border rounded-[16px] p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5 min-w-0">
+        <div className="border rounded-[16px] p-4 min-w-0">
           <div className="flex items-center justify-between border-b pb-3 mb-4">
             <h3 className="text-sm font-semibold">Order value</h3>
           </div>
@@ -191,7 +189,7 @@ export default function TransactionAnalytics({
           <OrderValueChart data={orderChartData} />
         </div>
 
-        <div className="border rounded-[16px] p-4">
+        <div className="border rounded-[16px] p-4 min-w-0">
           <div className="flex items-center justify-between border-b pb-3 mb-4">
             <h3 className="text-sm font-semibold">Incentive spend</h3>
           </div>

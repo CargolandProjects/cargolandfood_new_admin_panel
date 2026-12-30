@@ -12,6 +12,8 @@ export type TransactionFilter =
   | "discounts_spent"
   | "free_delivery_expenses";
 
+export type TransactionStatusFilter = "ALL" | "COMPLETED" | "CANCELLED";
+
 interface TransactionStats {
   totalOrder: number;
   totalOrderCompleted: number;
@@ -224,17 +226,27 @@ export const transaction = {
     return res;
   },
 
-  async getAllTransactions(
-    page: number,
-    limit: number,
-    type: TransactionFilter,
-  ) {
+  async getAllTransactions({
+    page,
+    limit,
+    type,
+    search,
+    status,
+  }: {
+    page: number;
+    limit: number;
+    type: TransactionFilter;
+    search?: string;
+    status?: TransactionStatusFilter;
+  }) {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
 
     if (type) params.append("type", type);
+    if (search) params.append("search", search);
+    if (status) params.append("status", status);
 
     const res = await apiCall<TransactionsDataRes>(
       `${API_ROUTES.transactions.allTransactions}?${params.toString()}`,

@@ -2,12 +2,6 @@
 
 import React, { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -18,10 +12,8 @@ import {
 } from "@/components/ui/table";
 
 import { MenuAction } from "../vendor/menu/VendorMenuPageContent";
-
-import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
+import { formatDate3 } from "@/lib/utils/formatTime";
 import TableError from "../vendor/VendorTableError";
-import PushNotifTableSkeleton from "@/components/push notifications/PushNotifTableSkeleton";
 import { getVendorColor } from "@/lib/utils";
 import { ActivePromoVendor } from "@/lib/services/transaction.service";
 import { useTogglePromoStatus } from "@/lib/hooks/mutations/useMutatePromo";
@@ -44,55 +36,38 @@ interface MenuTableProps {
   onAction?: (action: MenuAction, id: string) => void;
 }
 
-const TableLoadingSkeleton = () => {
-  return (
-    <>
-      {Array.from({ length: 5 }).map((_, index) => (
-        <TableRow key={index} className="border-b border-gray-50 align-top">
-          {/* 1. Checkbox */}
-          <TableCell className="pl-6 pt-5">
-            <Skeleton className="h-4 w-4 rounded-sm" />
-          </TableCell>
-
-          {/* 2. Business Name (Pill shape) */}
-          <TableCell className="py-4">
-            <Skeleton className="h-6 w-24 rounded-[4px]" />
-          </TableCell>
-
-          {/* 3. Business Category */}
-          <TableCell className="py-4">
-            <Skeleton className="h-4 w-20 rounded-md" />
-          </TableCell>
-
-          {/* 4. Business Address */}
-          <TableCell className="py-4">
-            <Skeleton className="h-4 w-40 rounded-md" />
-          </TableCell>
-
-          {/* 5. Start Date */}
-          <TableCell className="py-4">
-            <Skeleton className="h-4 w-24 rounded-md" />
-          </TableCell>
-
-          {/* 6. End Date */}
-          <TableCell className="py-4">
-            <Skeleton className="h-4 w-24 rounded-md" />
-          </TableCell>
-
-          {/* 7. Status Switch */}
-          <TableCell className="py-4">
-            <Skeleton className="h-5 w-9 rounded-full" />
-          </TableCell>
-
-          {/* 8. Percentage Value */}
-          <TableCell className="py-4 px-2.5">
-            <Skeleton className="h-4 w-8 rounded-md" />
-          </TableCell>
-        </TableRow>
-      ))}
-    </>
-  );
-};
+const TableLoadingSkeleton = () => (
+  <>
+    {Array.from({ length: 5 }).map((_, index) => (
+      <TableRow key={index} className="border-b border-gray-50 align-top">
+        <TableCell className="pl-6 pt-5">
+          <Skeleton className="h-4 w-4 rounded-sm" />
+        </TableCell>
+        <TableCell className="py-4">
+          <Skeleton className="h-6 w-24 rounded-[4px]" />
+        </TableCell>
+        <TableCell className="py-4">
+          <Skeleton className="h-4 w-20 rounded-md" />
+        </TableCell>
+        <TableCell className="py-4">
+          <Skeleton className="h-4 w-40 rounded-md" />
+        </TableCell>
+        <TableCell className="py-4">
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </TableCell>
+        <TableCell className="py-4">
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </TableCell>
+        <TableCell className="py-4">
+          <Skeleton className="h-5 w-9 rounded-full" />
+        </TableCell>
+        <TableCell className="py-4 px-2.5">
+          <Skeleton className="h-4 w-8 rounded-md" />
+        </TableCell>
+      </TableRow>
+    ))}
+  </>
+);
 
 export default function VendorTxPromoTable({
   data,
@@ -150,7 +125,7 @@ export default function VendorTxPromoTable({
               checked={allSelected}
               indeterminate={someSelected}
               onCheckedChange={toggleAll}
-              aria-label="Select all menu items"
+              aria-label="Select all vendors"
             />
           </TableHead>
           <TableHead className="py-3 text-xs font-medium text-gray-500">
@@ -160,10 +135,10 @@ export default function VendorTxPromoTable({
             Business Category
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
-            Business Adress
+            Business Address
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
-            Sart Date
+            Start Date
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
             End Date
@@ -174,9 +149,6 @@ export default function VendorTxPromoTable({
           <TableHead className="text-xs font-medium text-gray-500">
             Percentage Value
           </TableHead>
-          {/* <TableHead className="w-12 pr-6 text-right text-xs font-medium text-gray-500">
-            Actions
-          </TableHead> */}
         </TableRow>
       </TableHeader>
 
@@ -184,13 +156,13 @@ export default function VendorTxPromoTable({
         {isLoading && <TableLoadingSkeleton />}
 
         {isError && (
-          <TableError colSpan={9} onRetry={onRetry} isRetrying={isLoading} />
+          <TableError colSpan={8} onRetry={onRetry} isRetrying={isLoading} />
         )}
 
         {isSuccess && data.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell
-              colSpan={9}
+              colSpan={8}
               className="h-40 text-center text-sm text-gray-500"
             >
               No vendor promo data yet
@@ -201,17 +173,19 @@ export default function VendorTxPromoTable({
         {!isLoading &&
           isSuccess &&
           data.map((vendor) => {
-            const isSelected = selected.has(vendor.id);
-            const isActive = vendor.promotions[0].status === "ACTIVE";
-            const isActionPending = actionId === vendor.id;
             const promo = vendor.promotions[0];
+            if (!promo) return null;
+
+            const isSelected = selected.has(vendor.id);
+            const isActive = promo.status === "ACTIVE";
+            const isActionPending = actionId === promo.id && isToggling;
 
             return (
               <React.Fragment key={vendor.id}>
                 <TableRow
                   onClick={() => onRowClick?.(vendor.id)}
                   data-state={isSelected ? "selected" : undefined}
-                  className={`border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
+                  className="border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer"
                 >
                   <TableCell
                     className="pl-6 pt-5"
@@ -220,10 +194,10 @@ export default function VendorTxPromoTable({
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => toggleOne(vendor.id)}
-                      aria-label={`Select ${vendor.id}`}
+                      aria-label={`Select ${vendor.businessName}`}
                     />
                   </TableCell>
-                  <TableCell className="py-4 ">
+                  <TableCell className="py-4">
                     <span
                       className={`${getVendorColor(vendor.businessName)} inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded-[4px]`}
                     >
@@ -236,7 +210,7 @@ export default function VendorTxPromoTable({
                   </TableCell>
 
                   <TableCell className="py-4 text-sm min-w-[150px] max-w-[240px] whitespace-normal">
-                    <p className="line-clamp-2 ">{vendor.businessAddress}</p>
+                    <p className="line-clamp-2">{vendor.businessAddress}</p>
                   </TableCell>
 
                   <TableCell className="py-4">
@@ -245,16 +219,16 @@ export default function VendorTxPromoTable({
                   <TableCell className="py-4">
                     {formatDate3(promo.endDate ?? "")}
                   </TableCell>
-                  {/* status */}
+
                   <TableCell className="py-4">
                     <Switch
                       checked={isActive}
-                      disabled={isActionPending && isToggling}
+                      disabled={isActionPending}
                       onClick={(e) => e.stopPropagation()}
                       onCheckedChange={() =>
                         handleToggleStatus(vendor.id, promo.id, promo.status)
                       }
-                      aria-label={`Toggle promo`}
+                      aria-label="Toggle promo"
                     />
                   </TableCell>
 
