@@ -3,6 +3,8 @@ import { apiCall } from "../api/client";
 import { DashboardData } from "../api/dashboard";
 import { API_ROUTES } from "../api/endpoints";
 import { CreateMenuFormData } from "../schema/menu";
+import { Order } from "./order.service";
+import { Pagination } from "./campaign.service";
 
 export type TransactionType = "CREDIT" | "DEBIT";
 
@@ -118,13 +120,6 @@ interface WorkingHours {
   closeTime: string;
 }
 
-interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
 export interface Vendor {
   id: string;
   country: string;
@@ -209,6 +204,8 @@ export interface VendorDashboardStats {
   };
   completedOrder: number;
   payment: VendorPaymentStats;
+  orders: Omit<Order, "items">[];
+  pagination: Pagination;
 }
 
 // The specific shape of the "data" object inside your API response
@@ -237,18 +234,12 @@ export type AllVendorStatsRes = ApiResponse<{
   data: VendorStats;
 }>;
 
-export type VendorListRes = {
+export type VendorListRes = ApiResponse<{
   status: string;
   message: string;
   data: VendorListVendor[];
-};
-
-interface ActiveVendors extends VendorListRes {
   pagination: Pagination;
-}
-
-type ActiveVendorsRes = ApiResponse<ActiveVendors>;
-type PendingDeclinedVendors = ApiResponse<VendorListRes>;
+}>;
 
 type CreateMenuRes = ApiResponse<{
   message: string;
@@ -297,9 +288,21 @@ export const vendor = {
     return res;
   },
 
-  async getVendorDashboardData(vendorId: string) {
+  async getVendorDashboardData(
+    vendorId: string,
+    page: number = 1,
+    limit: number = 10,
+    search?: string,
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (search) params.append("search", search);
+
     const res = await apiCall<VendorStatsRes>(
-      API_ROUTES.vendor.vendorDashboardData(vendorId),
+      `${API_ROUTES.vendor.vendorDashboardData(vendorId)}?${params.toString()}`,
       {
         method: "GET",
       },
@@ -319,7 +322,7 @@ export const vendor = {
 
     if (search) params.append("search", search);
 
-    const res = await apiCall<ActiveVendorsRes>(
+    const res = await apiCall<VendorListRes>(
       `${API_ROUTES.vendor.getActiveVendors}?${params.toString()}`,
       {
         method: "GET",
@@ -339,7 +342,7 @@ export const vendor = {
     });
 
     if (search) params.append("search", search);
-    const res = await apiCall<PendingDeclinedVendors>(
+    const res = await apiCall<VendorListRes>(
       `${API_ROUTES.vendor.getPendingVendors}?${params.toString()}`,
     );
     return res;
@@ -356,7 +359,7 @@ export const vendor = {
     });
 
     if (search) params.append("search", search);
-    const res = await apiCall<PendingDeclinedVendors>(
+    const res = await apiCall<VendorListRes>(
       `${API_ROUTES.vendor.getDeclinedVendors}?${params.toString()}`,
     );
     return res;
@@ -417,10 +420,25 @@ export const vendor = {
     return res;
   },
 
-  async getVendorMenu(vendorId: string) {
-    const res = apiCall<VendorMenu>(API_ROUTES.vendor.getVendorMenu(vendorId), {
-      method: "GET",
+  async getVendorMenu(
+    vendorId: string,
+    page: number,
+    limit: number,
+    search?: string,
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
     });
+
+    if (search) params.append("search", search);
+
+    const res = apiCall<VendorMenu>(
+      `${API_ROUTES.vendor.getVendorMenu(vendorId)}?${params.toString()}`,
+      {
+        method: "GET",
+      },
+    );
     return res;
   },
 

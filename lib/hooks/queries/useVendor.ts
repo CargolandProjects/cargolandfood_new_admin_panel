@@ -1,5 +1,5 @@
 import { vendor } from "@/lib/services/vendor.service";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export const useDashboard = () => {
   return useQuery({
@@ -17,11 +17,17 @@ export const useAllVendorsStats = () => {
   });
 };
 
-export const useVendorDashboardData = (vendorId: string) => {
+export const useVendorDashboardData = (
+  vendorId: string,
+  page: number = 1,
+  limit: number = 10,
+  search?: string,
+) => {
   return useQuery({
-    queryKey: ["vendor-dashboard-data", vendorId],
-    queryFn: () => vendor.getVendorDashboardData(vendorId),
+    queryKey: ["vendor-dashboard-data", { vendorId, page, limit, search }],
+    queryFn: () => vendor.getVendorDashboardData(vendorId, page, limit, search),
     select: (res) => res.data.data,
+    placeholderData: keepPreviousData,
   });
 };
 
@@ -34,7 +40,7 @@ export const useActiveVendors = (
     queryKey: ["active-vendors-list", { page, limit, search }],
     queryFn: () => vendor.getActiveVendors(page, limit, search),
     select: (res) => res.data,
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
   });
 };
 
@@ -46,7 +52,7 @@ export const usePendingVendors = (
   return useQuery({
     queryKey: ["pending-vendors-list", { page, limit, search }],
     queryFn: () => vendor.getPendingVendors(page, limit, search),
-    select: (res) => res.data.data,
+    select: (res) => res.data,
     placeholderData: (prev) => prev,
   });
 };
@@ -59,7 +65,7 @@ export const useDeclinedVendors = (
   return useQuery({
     queryKey: ["declined-vendors-list", { page, limit, search }],
     queryFn: () => vendor.getDeclinedVendors(page, limit, search),
-    select: (res) => res.data.data,
+    select: (res) => res.data,
     placeholderData: (prev) => prev,
   });
 };
@@ -73,12 +79,18 @@ export const useVendor = (id: string) => {
   });
 };
 
-export const useVendorMenu = (id: string) => {
+export const useVendorMenu = (
+  vendorId: string,
+  page: number = 1,
+  limit: number = 10,
+  search?: string,
+) => {
   return useQuery({
-    queryKey: ["vendor-menu", id],
-    queryFn: () => vendor.getVendorMenu(id),
+    queryKey: ["vendor-menu", { vendorId, page, limit, search }],
+    queryFn: () => vendor.getVendorMenu(vendorId, page, limit, search),
     select: (res) => res.data,
-    enabled: !!id,
+    enabled: Boolean(vendorId),
+    placeholderData: keepPreviousData,
   });
 };
 

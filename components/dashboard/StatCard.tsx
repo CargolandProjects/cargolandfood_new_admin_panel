@@ -6,7 +6,7 @@ interface StatCardProps {
   value: string;
   subtext?: React.ReactNode | string;
   trend?: string;
-  trendIcon?: React.ReactNode; // defaults to ArrowUpRight; pass null to hide
+  trendIcon?: React.ReactNode;
   color?: string;
   footerLabel?: string;
   footerColor?: string;
@@ -30,12 +30,12 @@ export default function StatCard({
         <h4 className="text-[16px] text-[#6E6E6E] font-medium leading-tight">
           {title}
         </h4>
-        <div className="flex items-baseline gap-2 mt-4 mb-2 min-h-[40px]">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-4 mb-2 min-h-[40px] min-w-0">
           {loading ? (
             <LoadingSpinner size="md" />
           ) : (
             <>
-              <span className="text-[32px] font-bold text-[#1A1A1A] leading-none">
+              <span className="text-[24px] md:text-[32px] sm:text-[28px] lg:text-[32px] font-bold text-[#1A1A1A] leading-none [overflow-wrap:anywhere]">
                 {value}
               </span>
               {typeof subtext === "string" ? (
@@ -48,16 +48,17 @@ export default function StatCard({
         </div>
       </div>
 
-      {/* FOOTER SECTION */}
-      <div className="px-6 py-4 flex justify-between items-center mt-auto">
+      <div className="px-6 py-4 flex justify-between items-center gap-2 mt-auto">
         {footerLabel && (
-          <span className={`text-[14px] ${footerColor} font-medium`}>
+          <span
+            className={`text-[14px] ${footerColor} font-medium truncate min-w-0`}
+          >
             {footerLabel}
           </span>
         )}
         {trend && (
           <div
-            className={`flex items-center gap-1 text-[14px] font-bold ${color}`}
+            className={`flex items-center gap-1 text-[14px] font-bold shrink-0 ${color}`}
           >
             {trendIcon}
             <span>{trend}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -8,8 +8,6 @@ import {
   Download,
   MoreVertical,
   Search,
-  SlidersHorizontal,
-  SortDesc,
   Star,
 } from "lucide-react";
 
@@ -30,30 +28,67 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import type { VendorTransaction } from "@/lib/services/vendor.service";
+
+const VENDOR_TXN_EXPORT_COLUMNS: ExportColumn<VendorTransaction>[] = [
+  { header: "Transaction Ref", accessor: (t) => t.reference },
+  { header: "Details", accessor: (t) => t.description ?? "" },
+  {
+    header: "Type",
+    accessor: (t) => (t.type === "CREDIT" ? "Payout" : "Withdraw"),
+  },
+  { header: "Amount", accessor: (t) => Number(t.amount) },
+  { header: "Status", accessor: (t) => t.status },
+  { header: "Date/Time", accessor: (t) => t.createdAt },
+];
 
 export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
   const router = useRouter();
   const { data: vendor, isLoading } = useVendor(vendorId);
-  const { data: vendorStats } = useVendorDashboardData(vendorId);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  // const totalTxnPages = 1;
+  const debouncedSearch = useDebounce(searchQuery);
 
+  const {
+    data: vendorStats,
+    isLoading: isVendorDataLoading,
+    isFetching,
+  } = useVendorDashboardData(vendorId, currentPage, 10, debouncedSearch);
+
+  // Reset to page 1 when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch]);
+
+  const tableRef = useRef<HTMLDivElement>(null);
   const handleCopy = (text: string) => {
     navigator.clipboard?.writeText(text);
-    // toast.success("Copied") — replace with your toast util
   };
 
   const ownerName = [vendor?.firstName, vendor?.lastName]
     .filter(Boolean)
     .join(" ");
 
-  const totalPages = 5;
+  const pagination = vendorStats?.pagination;
+  const totalPages = pagination?.totalPages ?? 1;
 
   const vendorTransactions = vendorStats?.payment.vendorTransactions ?? [];
 
-  // console.log("VENDOR:", vendor);
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleExport = () => {
+    exportToExcel({
+      data: vendorTransactions,
+      columns: VENDOR_TXN_EXPORT_COLUMNS,
+      filename: `vendor-${vendor?.businessName}-transactions`,
+      sheetName: "Transactions",
+    });
+  };
 
   return (
     <div>
@@ -106,26 +141,6 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-
-        {/* view & create menu buttons */}
-        {/* <div className="flex items-center gap-3">
-          <Button
-            onClick={() => router.push(`/vendor-management/${vendorId}/menu`)}
-            variant="outline"
-            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md border-2 border-gray-100"
-          >
-            View Menu
-          </Button>
-          <Button
-            onClick={() =>
-              router.push(`/vendor-management/${vendorId}/menu/create-menu`)
-            }
-            size="sm"
-            className="p-2.5 h-auto text-base font-medium leading-5 rounded-md bg-primary"
-          >
-            Create Menu
-          </Button>
-        </div> */}
       </div>
 
       {/* Vendor info card */}
@@ -207,29 +222,31 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
         </div>
       </div>
 
-      {/* ── Stats grid ──────────────────────────────────── */}
+      {/* ── Stats grid */}
       <div className="mt-6 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Orders"
-          loading={isLoading}
+          loading={isVendorDataLoading}
           value={vendorStats?.totalOrders.toLocaleString() ?? "0"}
           subtext="Order"
         />
         <StatCard
           title="Total Revenue"
-          loading={isLoading}
-          value={`₦${Number(vendorStats?.totalRevenue?._sum?.total ?? "0").toLocaleString()}`}
+          loading={isVendorDataLoading}
+          value={`₦${Number(
+            vendorStats?.totalRevenue?._sum?.total ?? "0",
+          ).toLocaleString()}`}
           subtext="Revenue"
         />
         <StatCard
           title="Successful Orders"
-          loading={isLoading}
+          loading={isVendorDataLoading}
           value={vendorStats?.completedOrder.toLocaleString() ?? "0"}
           subtext="Successful"
         />
         <StatCard
           title="Pending Payout"
-          loading={isLoading}
+          loading={isVendorDataLoading}
           value={`₦${Number(
             vendorStats?.payment?.pendingPayout?.balance ?? "0",
           ).toLocaleString()}`}
@@ -237,11 +254,11 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
         />
       </div>
 
-      {/* ── Second row: Total Payouts + Bank Details ──── */}
+      {/* ── Second row: Total Payouts + Bank Details */}
       <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
         <StatCard
           title="Total Payouts"
-          loading={isLoading}
+          loading={isVendorDataLoading}
           value={vendorStats?.payment.totalPayout.toLocaleString() ?? "0"}
           subtext="Payouts"
         />
@@ -320,20 +337,7 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
               <Download className="size-4" />
@@ -341,18 +345,29 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
             </Button>
           </div>
         </div>
-        {/* Transaction history */}
-        <TransactionHistory
-          transactions={vendorTransactions}
-          isLoading={isLoading}
-        />
 
-        <div className="px-4 py-3">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
+        <div
+          className={
+            isFetching && !isVendorDataLoading
+              ? "opacity-60 transition-opacity"
+              : ""
+          }
+        >
+          <TransactionHistory
+            transactions={vendorTransactions}
+            isLoading={isVendorDataLoading}
           />
+
+          {!isVendorDataLoading && totalPages > 1 && (
+            <div className="px-4 py-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                isFetching={isFetching}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

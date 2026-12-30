@@ -36,11 +36,6 @@ const ActiveRequests = ({
   const pagination = data?.pagination;
   const totalPages = pagination?.totalPages ?? 1;
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   const handleAction = (action: PendingActions, vendorId: string) => {
     if (!vendorId) {
       toast.error("Missing vendor ID");
@@ -68,6 +63,11 @@ const ActiveRequests = ({
 
   const handleRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}`);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (

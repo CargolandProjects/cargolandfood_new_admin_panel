@@ -2,13 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowLeft,
-  Download,
-  Search,
-  SlidersHorizontal,
-  SortDesc,
-} from "lucide-react";
+import { ArrowLeft, Download, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/vendor/Pagination";
@@ -16,8 +10,25 @@ import MenuTabs, { type MenuTab } from "@/components/vendor/menu/MenuTabs";
 import MenuTable from "@/components/vendor/menu/MenuTable";
 import { useVendorMenu } from "@/lib/hooks/queries/useVendor";
 import { useDeleteMenuItem } from "@/lib/hooks/mutations/useVendorMenu";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import type { MenuItem } from "@/lib/services/vendor.service";
 
 export type MenuAction = "view" | "edit" | "delete";
+
+const MENU_EXPORT_COLUMNS: ExportColumn<MenuItem>[] = [
+  { header: "Name", accessor: (i) => i.name },
+  { header: "Category", accessor: (i) => i.category?.name ?? "" },
+  { header: "Description", accessor: (i) => i.description ?? "" },
+  { header: "Price", accessor: (i) => Number(i.price) },
+  {
+    header: "Add-ons",
+    accessor: (i) => (i.addons ?? []).map((a) => a.name).join(", "),
+  },
+  {
+    header: "Sizes",
+    accessor: (i) => (i.sizes ?? []).map((s) => s.name).join(", "),
+  },
+];
 
 export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
   const [activeTab, setActiveTab] = useState("all");
@@ -26,13 +37,8 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
   const [deletingId, setDeletingId] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { data, isLoading, isError, isSuccess, refetch } = useVendorMenu(
-    vendorId,
-    // currentPage,
-    // 10,
-    // searchQuery || undefined,
-    // activeTab === "all" ? undefined : activeTab,
-  );
+  const { data, isLoading, isError, isSuccess, refetch } =
+    useVendorMenu(vendorId);
   const { mutate: deleteMenu } = useDeleteMenuItem();
 
   const router = useRouter();
@@ -45,16 +51,14 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
   }, [menuId]);
 
   const items = data?.data ?? [];
-  const pagination = data?.pagination;
-  const totalPages = pagination?.totalPages ?? 5;
 
-  const filteredItems = useMemo(() => {
-    if (activeTab === "all") return items;
-    return items.filter((item) => item.category?.id === activeTab);
-  }, [items, activeTab]);
+  // Safe pagination: defaults to 1 when API doesn't return pagination.
+  const pagination = (
+    data as { pagination?: { totalPages?: number } } | undefined
+  )?.pagination;
+  const totalPages = pagination?.totalPages ?? 1;
 
-  // Derive tabs from the current page's items. Swap for a dedicated categories
-  // endpoint when it's available — this only reflects what's loaded.
+  // Derive tabs from current items; swap for a dedicated categories endpoint later
   const tabs: MenuTab[] = useMemo(() => {
     const counts = new Map<string, { name: string; count: number }>();
     let total = 0;
@@ -105,6 +109,15 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
     }
   };
 
+  const handleExport = () => {
+    exportToExcel({
+      data: items,
+      columns: MENU_EXPORT_COLUMNS,
+      filename: `vendor-${vendorId}-menu`,
+      sheetName: "Menu",
+    });
+  };
+
   return (
     <div className="space-y-4 md:space-y-6">
       {/* Top bar */}
@@ -143,7 +156,6 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
 
       {/* Toolbar */}
       <div className="border rounded-[16px]">
-        {/* search & action buttons */}
         <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
           <div className="relative w-full md:max-w-91">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
@@ -159,20 +171,7 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
               <Download className="size-4" />
@@ -184,10 +183,10 @@ export default function VendorMenuPage({ vendorId }: { vendorId: string }) {
         {/* Table */}
         <div>
           <MenuTable
-            items={filteredItems}
+            items={items}
             isLoading={isLoading}
             deletingId={deletingId}
-            selectedId={selectedId} 
+            selectedId={selectedId}
             setSelectedId={setSelectedId}
             isSuccess={isSuccess}
             isError={isError}
