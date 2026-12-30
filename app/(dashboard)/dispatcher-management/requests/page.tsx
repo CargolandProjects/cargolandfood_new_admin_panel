@@ -1,13 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  Download,
-  Search,
-  SlidersHorizontal,
-  SortDesc,
-} from "lucide-react";
+import { ArrowLeft, Download, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -24,9 +18,11 @@ import {
   useRejectRiders,
 } from "@/lib/hooks/mutations/useMutateRider";
 import { cn } from "@/lib/utils";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
 import RiderRequestsTable, {
   RiderRequestAction,
 } from "@/components/dispatcher-management/RiderRequestsTable";
+import type { AdminApprovalStatus, Rider } from "@/lib/services/rider.service";
 import type { PaginationMeta } from "@/lib/services/vendor.service";
 
 const tabs = [
@@ -36,6 +32,27 @@ const tabs = [
 ] as const;
 
 type RiderRequestTab = (typeof tabs)[number]["id"];
+
+const APPROVAL_LABELS: Record<AdminApprovalStatus, string> = {
+  APPROVE: "Approved",
+  PENDING: "Pending Approval",
+  REJECT: "Declined",
+};
+
+const RIDER_REQUEST_EXPORT_COLUMNS: ExportColumn<Rider>[] = [
+  { header: "Vehicle Owner", accessor: (r) => r.fullName },
+  { header: "Vehicle Type", accessor: (r) => r.vehicleType },
+  { header: "Mobile Number", accessor: (r) => r.phoneNumber },
+  { header: "Email Address", accessor: (r) => r.emailAddress },
+  {
+    header: "Join Date",
+    accessor: (r) => r.createdAt,
+  },
+  {
+    header: "Status",
+    accessor: (r) => APPROVAL_LABELS[r.adminApproved] ?? r.adminApproved,
+  },
+];
 
 export default function RiderRequestsPage() {
   const [activeTab, setActiveTab] =
@@ -133,6 +150,16 @@ export default function RiderRequestsPage() {
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleExport = () => {
+    const suffix = activeTab.replace("-requests", "");
+    exportToExcel({
+      data: riders,
+      columns: RIDER_REQUEST_EXPORT_COLUMNS,
+      filename: `rider-${suffix}-requests`,
+      sheetName: "Rider Requests",
+    });
+  };
+
   return (
     <div>
       {/* Top bar */}
@@ -208,21 +235,11 @@ export default function RiderRequestsPage() {
           <div className="flex gap-2">
             <Button
               variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
-              <SlidersHorizontal className="size-4" /> Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" /> Sort By
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <Download className="size-4" /> Export
+              <Download className="size-4" />
+              Export
             </Button>
           </div>
         </div>
