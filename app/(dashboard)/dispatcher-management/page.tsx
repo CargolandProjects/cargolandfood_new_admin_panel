@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import StatCard from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   useRiderStats,
 } from "@/lib/hooks/queries/useRiders";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
 import { Rider } from "@/lib/services/rider.service";
 
 export type DispatcherAction = "view";
@@ -41,6 +42,29 @@ const formatTrendValue = (
   const sign = direction === "UP" ? "+" : "-";
   return `${sign}${abs}${unit}`;
 };
+
+const getRiderDisplayStatus = (rider: Rider) => {
+  if (rider.isSuspended) return "Suspended";
+  if (rider.adminApproved === "PENDING") return "Pending Approval";
+  if (rider.adminApproved === "REJECT") return "Declined";
+  if (!rider.isActive) return "Inactive";
+  return "Active";
+};
+
+const DISPATCHER_EXPORT_COLUMNS: ExportColumn<Rider>[] = [
+  { header: "Full Name", accessor: (r) => r.fullName },
+  { header: "Phone Number", accessor: (r) => r.phoneNumber },
+  { header: "Email Address", accessor: (r) => r.emailAddress },
+  { header: "Zone", accessor: (r) => r.zoneName ?? "" },
+  { header: "Vehicle Type", accessor: (r) => r.vehicleType },
+  { header: "Rider Type", accessor: (r) => r.riderType },
+  { header: "Total Deliveries", accessor: (r) => r.totalDeliveredOrder },
+  { header: "Status", accessor: (r) => getRiderDisplayStatus(r) },
+  { header: "Bank Name", accessor: (r) => r.bankName || r.selectBank || "" },
+  { header: "Account Number", accessor: (r) => r.accountNumber ?? "" },
+  { header: "Account Name", accessor: (r) => r.accountName ?? "" },
+  { header: "Joined At", accessor: (r) => r.createdAt },
+];
 
 export default function DispatcherManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -86,6 +110,15 @@ export default function DispatcherManagementPage() {
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleExport = () => {
+    exportToExcel({
+      data: riders,
+      columns: DISPATCHER_EXPORT_COLUMNS,
+      filename: "dispatchers",
+      sheetName: "Dispatchers",
+    });
   };
 
   const statsLoaded = !isStatsLoading && Boolean(stats);
@@ -216,20 +249,7 @@ export default function DispatcherManagementPage() {
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
               <Download className="size-4" />
