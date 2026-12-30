@@ -12,6 +12,7 @@ import { menuImg } from "@/assets/images";
 import { Order } from "@/lib/services/order.service";
 import { getVendorColor, ORDER_STATUS_LABELS, statusStyles } from "@/lib/utils";
 import { formatDate3, formatTime3 } from "@/lib/utils/formatTime";
+import CopyButton from "@/components/CopyButton";
 
 interface OrderDetailsModalProps {
   order: Order | null;
@@ -47,9 +48,36 @@ export default function OrderDetailsModal({
   const statusStyle = statusStyles[order.status] ?? statusStyles.NEW;
   const addr = order.addressSnapshot;
 
+  const technicalDetails: {
+    label: string;
+    value: string | null | undefined;
+  }[] = [
+    { label: "Order ID", value: order.id },
+    { label: "Order Number", value: order.orderNumber },
+    { label: "User ID", value: order.userId },
+    { label: "Vendor ID", value: order.vendorId },
+    { label: "Rider ID", value: order.riderId },
+    { label: "Cart ID", value: order.cartId },
+    { label: "Checkout Session ID", value: order.checkoutSessionId },
+    { label: "Payment Reference", value: order.paymentReference },
+    { label: "Payment Status", value: order.paymentStatus },
+    { label: "Delivery Type", value: order.deliveryType },
+    {
+      label: "Distance",
+      value: order.distanceKm != null ? `${order.distanceKm} km` : null,
+    },
+    {
+      label: "Assigned to Rider",
+      value: order.isAssignedToRider ? "Yes" : "No",
+    },
+    ...(order.isCoupon || order.couponCode
+      ? [{ label: "Coupon Code", value: order.couponCode }]
+      : []),
+  ];
+
   return (
     <Dialog open={open} onOpenChange={() => onOpenChange(order.id)}>
-      <DialogContent className="sm:max-w-[640px]! overflow-y-auto! min-h-[300px] max-h-[calc(100vh-3rem)] hide-scrollbar p-0">
+      <DialogContent className="grid-cols-1 w-[calc(100vw-1rem)] sm:w-full sm:max-w-[640px]! overflow-y-auto! min-h-[300px] max-h-[calc(100vh-3rem)] hide-scrollbar p-0">
         <DialogHeader className="px-6 pt-5 pb-4 border-b">
           <div className="flex items-start justify-between gap-4 pr-6">
             <div>
@@ -77,7 +105,7 @@ export default function OrderDetailsModal({
           </div>
         </DialogHeader>
 
-        <div className="px-6 py-4 space-y-5">
+        <div className="min-w-0 px-6 py-4 space-y-5">
           {/* Customer & Vendor */}
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="rounded-lg border p-3.5">
@@ -290,7 +318,7 @@ export default function OrderDetailsModal({
             </div>
 
             {order.paymentReference && (
-              <p className="text-[11px] text-gray-400 pt-1">
+              <p className="text-[11px] text-gray-400 pt-1 break-all">
                 Ref: {order.paymentReference}
               </p>
             )}
@@ -322,6 +350,34 @@ export default function OrderDetailsModal({
                     </span>
                   </div>
                 ))}
+            </div>
+          </div>
+
+          {/* Technical Details */}
+          <div className="rounded-lg border p-3.5">
+            <p className="text-xs font-medium text-gray-500 mb-2">
+              Technical details
+            </p>
+            <div className="space-y-2">
+              {technicalDetails.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between gap-3 text-xs"
+                >
+                  <span className="shrink-0 text-gray-400">{label}</span>
+                  <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
+                    <span
+                      className="truncate font-mono text-gray-700"
+                      title={value ?? undefined}
+                    >
+                      {value || "—"}
+                    </span>
+                    {value && (
+                      <CopyButton text={value} label={`Copy ${label}`} />
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
