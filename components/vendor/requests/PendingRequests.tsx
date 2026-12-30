@@ -10,6 +10,7 @@ import {
   useRejectVendor,
 } from "@/lib/hooks/mutations/useMutateVendor";
 import { toast } from "sonner";
+import Pagination from "../Pagination";
 
 export type PendingActions = "Approve" | "Reject";
 
@@ -31,12 +32,9 @@ const PendingRequests = ({
   const tableRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  //   const totalPages = 5;
-
-  //   const handlePageChange = (page: number) => {
-  //     setCurrentPage(page);
-  //     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  //   };
+  const pendingVendors = data?.data;
+  const pagination = data?.pagination;
+  const totalPages = pagination?.totalPages ?? 1
 
   const handleAction = (action: PendingActions, vendorId: string) => {
     if (!vendorId) {
@@ -65,6 +63,11 @@ const PendingRequests = ({
 
   const handleRowClick = (vendorId: string) => {
     router.push(`/vendor-management/${vendorId}`);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -116,16 +119,17 @@ const PendingRequests = ({
           }
         >
           <PendingVendorsTable
-            vendors={data ?? []}
+            vendors={pendingVendors ?? []}
             isLoading={isLoading}
             isSuccess={isSuccess}
             isError={isError}
+            isActions={{ isApproving, isRejecting }}
             onRetry={refetch}
             onAction={handleAction}
             onRowClick={handleRowClick}
             activeId={activeVendorId}
           />
-          {/* 
+
           {isSuccess && totalPages > 1 && (
             <div className="px-4 py-3">
               <Pagination
@@ -135,7 +139,7 @@ const PendingRequests = ({
                 onPageChange={handlePageChange}
               />
             </div>
-          )} */}
+          )}
         </div>
       </div>
     </div>

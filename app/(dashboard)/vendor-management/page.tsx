@@ -4,19 +4,36 @@ import StatCard from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import Pagination from "@/components/vendor/Pagination";
 import VendorsTable from "@/components/vendor/VendorsTable";
-import { formatIncome } from "@/lib/api/dashboard";
 import {
   useActiveVendors,
   useAllVendorsStats,
-  useDashboard,
   usePendingVendors,
 } from "@/lib/hooks/queries/useVendor";
 import { useDebounce } from "@/lib/hooks/useDebounce";
-import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import type { VendorListVendor } from "@/lib/services/vendor.service";
+import { Download, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export type VendorAction = "view" | "createMenu" | "delete";
+
+const VENDOR_EXPORT_COLUMNS: ExportColumn<VendorListVendor>[] = [
+  { header: "Business Name", accessor: (v) => v.businessName },
+  {
+    header: "Owner",
+    accessor: (v) => [v.firstName, v.lastName].filter(Boolean).join(" "),
+  },
+  { header: "Business Email", accessor: (v) => v.businessEmail },
+  { header: "Mobile Number", accessor: (v) => v.mobileNumber },
+  { header: "Business Category", accessor: (v) => v.businessCategory },
+  { header: "Total Orders", accessor: (v) => v.totalOrders },
+  { header: "Revenue", accessor: (v) => Number(v.revenue) },
+  { header: "Pending Payout", accessor: (v) => Number(v.pendingPayout) },
+  { header: "Rating", accessor: (v) => v.rating },
+  { header: "Status", accessor: (v) => (v.isActive ? "Active" : "Inactive") },
+  { header: "Joined", accessor: (v) => v.createdAt },
+];
 
 export default function VendorManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -26,8 +43,9 @@ export default function VendorManagementPage() {
 
   const {
     data,
-    isFetching: isLoadingVendors,
+    isLoading: isLoadingVendors,
     refetch,
+    isFetching,
     isError,
     isSuccess,
   } = useActiveVendors(currentPage, 10, debouncedSearch);
@@ -38,14 +56,13 @@ export default function VendorManagementPage() {
     isError: isPendingError,
   } = usePendingVendors();
 
-  const pendingCount = (pendingVendors ?? []).length;
+  const pendingCount = pendingVendors?.pagination.total ?? 0;
   const tableRef = useRef<HTMLDivElement>(null);
 
   const vendors = data?.data;
   const pagination = data?.pagination;
-  const totalPages = 5;
+  const totalPages = pagination?.totalPages ?? 1;
 
-  // reset to page 1 whenever the search term changes
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentPage(1);
@@ -59,13 +76,20 @@ export default function VendorManagementPage() {
     if (action === "view") router.push(`/vendor-management/${vendorId}`);
     if (action === "createMenu")
       router.push(`/vendor-management/${vendorId}/menu/create-menu`);
-    // if (action === "delete") {
-    // }
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleExport = () => {
+    exportToExcel({
+      data: vendors ?? [],
+      columns: VENDOR_EXPORT_COLUMNS,
+      filename: "vendors",
+      sheetName: "Vendors",
+    });
   };
 
   return (
@@ -95,46 +119,38 @@ export default function VendorManagementPage() {
         </div>
       </div>
 
-      {/*  Stat cards */}
+      {/* Stat cards */}
       <div className="mt-5 grid md:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           title="Total Vendors"
           loading={isLoading}
           value={String(stats?.totalVendor ?? 0)}
           subtext={"Vendors"}
-          // trend={`+${0}%`}
-          // footerLabel="Total Size"
         />
         <StatCard
           title="Active Vendors"
           loading={isLoading}
           value={String(stats?.totalActiveVendor ?? 0)}
           subtext={"Active"}
-          // trend={`+${0}%`}
-          // footerLabel="Joined this month"
         />
         <StatCard
           title="Pending Approvals"
           loading={isLoading}
           value={String(stats?.pendingVendor ?? 0)}
           subtext={"Pending"}
-          // trend={`+${0}`}
-          // footerLabel="Total Size"
         />
         <StatCard
           title="Newly Joined"
           loading={isLoading}
           value={String(stats?.newlyJoinedVendor ?? 0)}
           subtext={"Joined vendors"}
-          // trend={`+${stats?.newlyJoinedVendor ?? 0}%`}
-          // footerLabel="Total Size"
         />
       </div>
 
       <h2 className="my-5 pl-4 text-base font-bold">All Vendors</h2>
 
       <div className="border rounded-[16px]">
-        {/* search & action buttons */}
+        {/* Search & Export */}
         <div className="p-4 flex gap-2 max-md:flex-col justify-between md:items-center">
           <div className="relative w-full md:max-w-91">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/60" />
@@ -150,20 +166,7 @@ export default function VendorManagementPage() {
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
               <Download className="size-4" />
@@ -172,7 +175,11 @@ export default function VendorManagementPage() {
           </div>
         </div>
 
-        <div>
+        <div
+          className={
+            isFetching && !isLoading ? "opacity-60 transition-opacity" : ""
+          }
+        >
           <VendorsTable
             vendors={vendors || []}
             isLoading={isLoadingVendors}
@@ -183,13 +190,16 @@ export default function VendorManagementPage() {
             onRowClick={onRowClick}
           />
 
-          <div className="px-4 py-3">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-            />
-          </div>
+          {isSuccess && totalPages > 1 && (
+            <div className="px-4 py-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                isFetching={isFetching}
+                onPageChange={handlePageChange}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

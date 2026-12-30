@@ -3,9 +3,9 @@ import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
 import { useRef, useState } from "react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { useDeclinedVendors } from "@/lib/hooks/queries/useVendor";
-import { useRouter } from "next/navigation";
 
 import DeclinedVendorsTable from "./DeclinedVendorsTable";
+import Pagination from "../Pagination";
 
 export type PendingActions = "Approve" | "Reject";
 
@@ -20,7 +20,7 @@ const DeclinedRequests = ({
   //   const [activeVendorId, setActiveVendorId] = useState<string | null>(null);
   const debouncedSearch = useDebounce(searchQuery);
   const {
-    data: vendors,
+    data,
     isLoading,
     isSuccess,
     isError,
@@ -29,9 +29,10 @@ const DeclinedRequests = ({
   } = useDeclinedVendors(currentPage, 10, debouncedSearch);
 
   const tableRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
-  const totalPages = 5;
+  const declinedVendors = data?.data;
+  const pagination = data?.pagination;
+  const totalPages = pagination?.totalPages ?? 1;
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -91,7 +92,7 @@ const DeclinedRequests = ({
           }
         >
           <DeclinedVendorsTable
-            vendors={vendors ?? []}
+            vendors={declinedVendors ?? []}
             isLoading={isLoading}
             isSuccess={isSuccess}
             isError={isError}
@@ -99,7 +100,7 @@ const DeclinedRequests = ({
             // onRowClick={handleRowClick}
           />
 
-          {/* 
+          
           {isSuccess && totalPages > 1 && (
             <div className="px-4 py-3">
               <Pagination
@@ -109,7 +110,7 @@ const DeclinedRequests = ({
                 onPageChange={handlePageChange}
               />
             </div>
-          )} */}
+          )}
         </div>
       </div>
     </div>

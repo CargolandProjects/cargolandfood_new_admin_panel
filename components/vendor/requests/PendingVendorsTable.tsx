@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, CircleX } from "lucide-react";
+import { CircleCheck, CircleX, Eye } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,8 +18,9 @@ import { getInitials } from "@/lib/utils";
 import type { VendorListVendor } from "@/lib/services/vendor.service";
 import TableError from "../VendorTableError";
 import { formatDate3 } from "@/lib/utils/formatTime";
-import { PendingActions } from "./PendingRequests";
 import { StatusBadge } from "../VendorsTable";
+
+export type PendingVendorActions = "Approve" | "Reject";
 
 interface VendorsTableProps {
   vendors: VendorListVendor[];
@@ -27,60 +28,52 @@ interface VendorsTableProps {
   isLoading?: boolean;
   isSuccess?: boolean;
   isError?: boolean;
+  isActions?: { isApproving: boolean; isRejecting: boolean };
   onRetry: () => void;
-  onAction?: (action: PendingActions, vendorId: string) => void;
+  onAction?: (action: PendingVendorActions, vendorId: string) => void;
   onRowClick?: (vendorId: string) => void;
 }
 
-const TableLoadingSkeleton = () => {
-  return (
-    <>
-      {Array.from({ length: 6 }).map((_, index) => (
-        <TableRow key={index} className="border-b border-gray-50">
-          <TableCell className="pl-6">
-            <Skeleton className="h-4 w-4 rounded-sm" />
-          </TableCell>
-
-          <TableCell>
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
-              <div className="space-y-1.5">
-                <Skeleton className="h-4 w-32 rounded-md" />
-                <Skeleton className="h-3 w-40 rounded-md" />
-                <Skeleton className="h-3 w-24 rounded-md" />
-              </div>
+const TableLoadingSkeleton = () => (
+  <>
+    {Array.from({ length: 6 }).map((_, index) => (
+      <TableRow key={index} className="border-b border-gray-50">
+        <TableCell className="pl-6">
+          <Skeleton className="h-4 w-4 rounded-sm" />
+        </TableCell>
+        <TableCell>
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-32 rounded-md" />
+              <Skeleton className="h-3 w-40 rounded-md" />
+              <Skeleton className="h-3 w-24 rounded-md" />
             </div>
-          </TableCell>
-
-          <TableCell>
-            <Skeleton className="h-4 w-24 rounded-md" />
-          </TableCell>
-
-          <TableCell>
-            <Skeleton className="h-4 w-24 rounded-md" />
-          </TableCell>
-
-          <TableCell>
-            <Skeleton className="h-4 w-24 rounded-md" />
-          </TableCell>
-
-          {/* Status pill ("Pending Approval" is wider) */}
-          <TableCell>
-            <Skeleton className="h-6 w-32 rounded-[4px]" />
-          </TableCell>
-
-          {/* Actions: two buttons */}
-          <TableCell className="pr-6">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-9 w-24 rounded-lg" />
-              <Skeleton className="h-9 w-24 rounded-lg" />
-            </div>
-          </TableCell>
-        </TableRow>
-      ))}
-    </>
-  );
-};
+          </div>
+        </TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </TableCell>
+        <TableCell>
+          <Skeleton className="h-6 w-32 rounded-[4px]" />
+        </TableCell>
+        <TableCell className="pr-6">
+          <div className="flex items-center justify-end gap-3">
+            <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-9 rounded-lg" />
+          </div>
+        </TableCell>
+      </TableRow>
+    ))}
+  </>
+);
 
 export default function PendingVendorsTable({
   vendors,
@@ -89,6 +82,7 @@ export default function PendingVendorsTable({
   isSuccess,
   isError,
   onRetry,
+  isActions,
   onAction,
   onRowClick,
 }: VendorsTableProps) {
@@ -96,6 +90,8 @@ export default function PendingVendorsTable({
 
   const allSelected = vendors.length > 0 && selected.size === vendors.length;
   const someSelected = selected.size > 0 && !allSelected;
+
+  const isCurrentAction = isActions?.isApproving || isActions?.isRejecting;
 
   const toggleAll = () => {
     setSelected(allSelected ? new Set() : new Set(vendors.map((v) => v.id)));
@@ -147,7 +143,7 @@ export default function PendingVendorsTable({
         {isLoading && <TableLoadingSkeleton />}
 
         {isError && (
-          <TableError colSpan={10} onRetry={onRetry} isRetrying={isLoading} />
+          <TableError colSpan={7} onRetry={onRetry} isRetrying={isLoading} />
         )}
 
         {isSuccess && vendors.length === 0 && (
@@ -163,7 +159,6 @@ export default function PendingVendorsTable({
 
         {!isLoading &&
           isSuccess &&
-          vendors.length > 0 &&
           vendors.map((vendor) => {
             const fullName = [vendor.firstName, vendor.lastName]
               .filter(Boolean)
@@ -176,7 +171,9 @@ export default function PendingVendorsTable({
                 key={vendor.id}
                 data-state={isSelected ? "selected" : undefined}
                 onClick={() => onRowClick?.(vendor.id)}
-                className={`${isActionPending ? "animate-pulse" : ""} cursor-pointer border-b border-gray-50 hover:bg-gray-50/60`}
+                className={`${
+                  isActionPending ? "animate-pulse" : ""
+                } cursor-pointer border-b border-gray-50 hover:bg-gray-50/60`}
               >
                 <TableCell
                   className="pl-6"
@@ -230,9 +227,10 @@ export default function PendingVendorsTable({
                   className="pr-6 text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-end gap-2">
                     <Button
                       onClick={() => onAction?.("Approve", vendor.id)}
+                      disabled={isCurrentAction}
                       className="flex cursor-pointer items-center gap-2 rounded-lg border bg-[#E3F3DF] px-6 py-2.5 text-xs font-medium text-[#16A34A] transition-colors hover:bg-green-100 active:scale-95"
                     >
                       <CircleCheck className="size-3.75" />
@@ -241,10 +239,20 @@ export default function PendingVendorsTable({
 
                     <Button
                       onClick={() => onAction?.("Reject", vendor.id)}
+                      disabled={isCurrentAction}
                       className="flex cursor-pointer items-center gap-2 rounded-lg border bg-[#FBE5F0] px-6 py-2.5 text-xs font-medium text-red-600 transition-colors hover:bg-rose-100 active:scale-95"
                     >
                       <CircleX className="size-3.75" />
                       <span>Decline</span>
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      onClick={() => onRowClick?.(vendor.id)}
+                      className="h-9 w-9 border-[#F05A00]/40 p-0 text-[#F05A00] hover:bg-[#FEF3EB] hover:text-[#F05A00]"
+                      aria-label={`View ${vendor.businessName}`}
+                    >
+                      <Eye className="size-4" />
                     </Button>
                   </div>
                 </TableCell>
