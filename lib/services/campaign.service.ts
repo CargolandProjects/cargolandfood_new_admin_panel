@@ -12,6 +12,8 @@ export type Pagination = {
   hasPreviousPage: boolean;
 };
 
+export type NotificationStatus = "SCHEDULED" | "PROCESSING" | "SENT" | "FAILED";
+
 interface CampaignVendors {
   id: string;
   profileImg: string;
@@ -35,7 +37,7 @@ export interface PushNotification {
   vendorName: string[];
   menuId: string;
   campaignName: string;
-  zoneName: string;
+  zoneName: string[];
   notificationTitle: string;
   notificationMessage: string;
   notificationImg: string;
@@ -78,11 +80,24 @@ export const campaign = {
     return res;
   },
 
-  async getAllNotifications(page: number, limit: number) {
+  async getAllNotifications({
+    page,
+    limit,
+    status,
+    search,
+  }: {
+    page: number;
+    limit: number;
+    status?: NotificationStatus;
+    search?: string;
+  }) {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
+
+    if (status) params.append("status", status);
+    if (search) params.append("search", search);
 
     const res = await apiCall<AllPushNotifsRes>(
       `${API_ROUTES.campaigns.allNotifications}?${params.toString()}`,

@@ -1,4 +1,4 @@
-import { campaign } from "@/lib/services/campaign.service";
+import { campaign, NotificationStatus } from "@/lib/services/campaign.service";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export const useCampaignVendors = (zoneIds: string[]) => {
@@ -10,10 +10,21 @@ export const useCampaignVendors = (zoneIds: string[]) => {
   });
 };
 
-export const useAllPushNotifs = (page: number = 1, limit: number = 10) => {
+export const useAllPushNotifs = ({
+  page = 1,
+  limit = 10,
+  status,
+  search,
+}: {
+  page?: number;
+  limit?: number;
+  status?: NotificationStatus;
+  search?: string;
+}) => {
   return useQuery({
-    queryKey: ["all-push-campaigns", page, limit],
-    queryFn: () => campaign.getAllNotifications(page, limit),
+    queryKey: ["all-push-campaigns", page, limit, status, search],
+    queryFn: () =>
+      campaign.getAllNotifications({ page, limit, status, search }),
     select: (res) => res.data,
     placeholderData: keepPreviousData,
   });

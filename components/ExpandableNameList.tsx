@@ -8,6 +8,12 @@ interface ExpandableNameListProps {
   itemClassName?: string;
   buttonClassName?: string;
   separator?: string;
+  /**
+   * "items" — each name in its own inline span (existing behavior).
+   * "flow"  — names joined into a single text string for clean word-wrapping
+   *           (recommended inside narrow table cells).
+   */
+  variant?: "items" | "flow";
 }
 
 export default function ExpandableNameList({
@@ -16,6 +22,7 @@ export default function ExpandableNameList({
   itemClassName = "",
   buttonClassName = "ml-1.5 inline text-sm font-medium text-primary underline underline-offset-3 hover:text-gray-900 transition-colors",
   separator = ",",
+  variant = "items",
 }: ExpandableNameListProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -23,6 +30,28 @@ export default function ExpandableNameList({
 
   const hasMore = names.length > 1;
   const displayedNames = isExpanded ? names : names.slice(0, 1);
+
+  const toggleButton = hasMore ? (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        setIsExpanded((prev) => !prev);
+      }}
+      className={buttonClassName}
+    >
+      {isExpanded ? "Show less" : `+${names.length - 1} more`}
+    </button>
+  ) : null;
+
+  if (variant === "flow") {
+    return (
+      <span className={`inline ${className}`} title={names.join(", ")}>
+        {displayedNames.join(`${separator} `)}
+        {toggleButton}
+      </span>
+    );
+  }
 
   return (
     <span className={`inline ${className}`}>
@@ -34,16 +63,7 @@ export default function ExpandableNameList({
           )}
         </span>
       ))}
-
-      {hasMore && (
-        <button
-          type="button"
-          onClick={() => setIsExpanded((prev) => !prev)}
-          className={buttonClassName}
-        >
-          {isExpanded ? "Show less" : `+${names.length - 1} more`}
-        </button>
-      )}
+      {toggleButton}
     </span>
   );
 }
