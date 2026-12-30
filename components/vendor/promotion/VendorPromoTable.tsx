@@ -177,7 +177,7 @@ export default function VendorPromoTable({
                   className={`${isActionId === promo.id ? "animate-pulse duration-200" : ""} border-b border-gray-50 align-top hover:bg-gray-50/60 cursor-pointer`}
                 >
                   <TableCell
-                    className="pl-6 pt-5"
+                    className="pl-6"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Checkbox

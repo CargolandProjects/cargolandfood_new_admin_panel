@@ -4,7 +4,11 @@ import {
   ZoneStatus,
   ZoneType,
 } from "@/lib/services/zone.service";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 
 export interface ZoneFilters {
   search?: string;
@@ -41,6 +45,7 @@ export const useAllZones = ({
     queryFn: () =>
       zone.getAllZones({ page, limit, search, status, zoneType, priority }),
     select: (res) => res.data,
+    placeholderData: keepPreviousData,
   });
 };
 

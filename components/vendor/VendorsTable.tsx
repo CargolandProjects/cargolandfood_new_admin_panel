@@ -114,6 +114,9 @@ export default function VendorsTable({
             Category
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
+            Total Orders
+          </TableHead>
+          <TableHead className="text-xs font-medium text-gray-500">
             Revenue
           </TableHead>
           <TableHead className="text-xs font-medium text-gray-500">
@@ -210,16 +213,19 @@ export default function VendorsTable({
                 <TableCell className="text-sm text-gray-700">
                   {vendor.businessCategory}
                 </TableCell>
-                <TableCell className="text-sm font-semibold text-gray-900">
-                  {formatNaira(0)}
+                <TableCell className="text-sm text-gray-700">
+                  {vendor.totalOrders}
                 </TableCell>
                 <TableCell className="text-sm font-semibold text-gray-900">
-                  {formatNaira(0)}
+                  {formatNaira(Number(vendor.revenue))}
+                </TableCell>
+                <TableCell className="text-sm font-semibold text-gray-900">
+                  {formatNaira(Number(vendor.pendingPayout))}
                 </TableCell>
                 <TableCell>
                   <span className="inline-flex items-center gap-1 text-sm text-gray-700">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    {(0).toFixed(1)}
+                    {vendor.rating.toFixed(1)}
                   </span>
                 </TableCell>
                 <TableCell>

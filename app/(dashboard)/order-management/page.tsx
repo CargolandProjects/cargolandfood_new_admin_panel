@@ -7,9 +7,10 @@ import MenuTabs, { MenuTab } from "@/components/vendor/menu/MenuTabs";
 import Pagination from "@/components/vendor/Pagination";
 import { useAllOrders, useOrdersStats } from "@/lib/hooks/queries/useOrders";
 import { useDebounce } from "@/lib/hooks/useDebounce";
-import { OrderStatus } from "@/lib/services/order.service";
+import { Order, OrderStatus } from "@/lib/services/order.service";
 import { ORDER_STATUS_LABELS } from "@/lib/utils";
-import { Download, Search, SlidersHorizontal, SortDesc } from "lucide-react";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
+import { Download, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 type OrderStatusFilter = "ALL" | OrderStatus;
@@ -52,6 +53,27 @@ const formatTrendValue = (
   const sign = direction === "UP" ? "+" : "-";
   return `${sign}${abs}${unit}`;
 };
+
+const ORDER_EXPORT_COLUMNS: ExportColumn<Order>[] = [
+  { header: "Order Number", accessor: (o) => o.orderNumber },
+  { header: "Order ID", accessor: (o) => o.id },
+  { header: "Customer", accessor: (o) => o.userName },
+  { header: "Customer Contact", accessor: (o) => o.userContact },
+  { header: "Vendor", accessor: (o) => o.vendorName },
+  { header: "Items", accessor: (o) => o.items.length },
+  { header: "Subtotal", accessor: (o) => Number(o.subtotal) },
+  { header: "Discount", accessor: (o) => Number(o.discountTotal) },
+  { header: "Delivery Fee", accessor: (o) => Number(o.deliveryFee) },
+  { header: "Service Fee", accessor: (o) => Number(o.serviceFee) },
+  { header: "Total", accessor: (o) => Number(o.total) },
+  {
+    header: "Status",
+    accessor: (o) => ORDER_STATUS_LABELS[o.status] ?? o.status,
+  },
+  { header: "Payment Status", accessor: (o) => o.paymentStatus },
+  { header: "Payment Reference", accessor: (o) => o.paymentReference ?? "" },
+  { header: "Created At", accessor: (o) => o.createdAt },
+];
 
 export default function OrderManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -100,7 +122,6 @@ export default function OrderManagementPage() {
     {
       id: "ALL",
       name: "All",
-      // Keep showing the last known All total once loaded, but don't show 0 while first loading
       count:
         allTotalCount ??
         (activeStatus === "ALL" && isSuccess && !isFetching
@@ -110,7 +131,6 @@ export default function OrderManagementPage() {
     ...ORDER_STATUSES.map((status) => ({
       id: status,
       name: ORDER_STATUS_LABELS[status] ?? status,
-      // Only show when this status is active AND its own request has finished
       count:
         activeStatus === status && isSuccess && !isFetching ? total : undefined,
     })),
@@ -119,6 +139,15 @@ export default function OrderManagementPage() {
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleExport = () => {
+    exportToExcel({
+      data: orders,
+      columns: ORDER_EXPORT_COLUMNS,
+      filename: `orders-${activeStatus.toLowerCase()}`,
+      sheetName: "Orders",
+    });
   };
 
   return (
@@ -230,6 +259,7 @@ export default function OrderManagementPage() {
           }
         />
       </div>
+
       {/* Status filter tabs */}
       <div className="mt-5">
         <MenuTabs
@@ -257,20 +287,7 @@ export default function OrderManagementPage() {
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
+              onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
               <Download className="size-4" />

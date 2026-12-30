@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -19,7 +18,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatCard from "@/components/dashboard/StatCard";
 import TransactionHistory from "@/components/vendor/VendorTxHistory";
-import { useVendor, useVendorStats } from "@/lib/hooks/queries/useVendor";
+import {
+  useVendor,
+  useVendorDashboardData,
+} from "@/lib/hooks/queries/useVendor";
 import { cn, getInitials } from "@/lib/utils";
 import Pagination from "./Pagination";
 import {
@@ -32,7 +34,7 @@ import {
 export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
   const router = useRouter();
   const { data: vendor, isLoading } = useVendor(vendorId);
-  const { data: vendorStats } = useVendorStats(vendorId);
+  const { data: vendorStats } = useVendorDashboardData(vendorId);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -212,27 +214,18 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
           loading={isLoading}
           value={vendorStats?.totalOrders.toLocaleString() ?? "0"}
           subtext="Order"
-          trend="+2%"
-          color="text-green-500"
-          footerLabel="Total Size"
         />
         <StatCard
           title="Total Revenue"
           loading={isLoading}
           value={`₦${Number(vendorStats?.totalRevenue?._sum?.total ?? "0").toLocaleString()}`}
           subtext="Revenue"
-          trend="+2%"
-          color="text-green-500"
-          footerLabel="Joined this month"
         />
         <StatCard
           title="Successful Orders"
           loading={isLoading}
           value={vendorStats?.completedOrder.toLocaleString() ?? "0"}
           subtext="Successful"
-          trend="-4"
-          color="text-red-500"
-          footerLabel="Faulty vehicles"
         />
         <StatCard
           title="Pending Payout"
@@ -241,9 +234,6 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
             vendorStats?.payment?.pendingPayout?.balance ?? "0",
           ).toLocaleString()}`}
           subtext="Payout"
-          trend="+4"
-          color="text-green-500"
-          footerLabel="Awaiting"
         />
       </div>
 
@@ -254,9 +244,6 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
           loading={isLoading}
           value={vendorStats?.payment.totalPayout.toLocaleString() ?? "0"}
           subtext="Payouts"
-          trend="+2%"
-          color="text-green-500"
-          footerLabel="Total Size"
         />
 
         <div className="p-4 rounded-[12px] border-2 border-gray-100 bg-white">

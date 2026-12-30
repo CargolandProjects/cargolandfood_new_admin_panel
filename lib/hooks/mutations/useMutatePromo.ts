@@ -14,7 +14,7 @@ export const useCreatePromo = () => {
     mutationFn: promo.createPromo,
     onSuccess: (res, { vendorId }) => {
       toast.success(res.message || "Promo created");
-      queryClient.removeQueries({
+      queryClient.invalidateQueries({
         queryKey: ["vendor-promos", vendorId],
       });
     },
@@ -30,10 +30,10 @@ export const useUpdatePromo = () => {
     mutationFn: promo.updatePromo,
     onSuccess: (res, { vendorId, promoId }) => {
       toast.success(res.message || "Promo created");
-      queryClient.removeQueries({
+      queryClient.invalidateQueries({
         queryKey: ["vendor-promos", vendorId],
       });
-      queryClient.removeQueries({
+      queryClient.invalidateQueries({
         queryKey: ["vendor-promo", vendorId, promoId],
       });
     },

@@ -9,7 +9,6 @@ import {
   SortDesc,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,7 @@ import {
 import {
   useApproveRiders,
   useRejectRiders,
-} from "@/lib/hooks/mutations/useMutateRiders";
+} from "@/lib/hooks/mutations/useMutateRider";
 import { cn } from "@/lib/utils";
 import RiderRequestsTable, {
   RiderRequestAction,

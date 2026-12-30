@@ -5,7 +5,7 @@ export const API_ROUTES = {
 
   vendor: {
     allVendorStats: "/vendors/stats",
-    vendorStats: (vendorId: string) =>
+    vendorDashboardData: (vendorId: string) =>
       `/vendors/get-vendor-dashboard-management/${vendorId}`,
     registerVendor: "/vendors/register-vendor",
     getVendor: (vendorId: string) => `/vendors/${vendorId}`,
@@ -45,7 +45,7 @@ export const API_ROUTES = {
     deactivatePromo: (vendorId: string, promoId: string) =>
       `/promotions/deactivate/${vendorId}/${promoId}`,
     deletePromotion: (vendorId: string, promoId: string) =>
-      `/promotions/get-all/promotions/${vendorId}/${promoId}`,
+      `/promotions/delete/promotions/${vendorId}/${promoId}`,
   },
   coupon: {
     createCoupon: "/promotions/create/promotion-coupon",
