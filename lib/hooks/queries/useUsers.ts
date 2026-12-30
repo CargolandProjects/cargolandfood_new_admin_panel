@@ -48,26 +48,19 @@ export const useUserAcquisitionData = ({
       const prevKey = previousQuery?.queryKey;
       if (!prevKey) return undefined;
 
-      const [
-        ,
-        ,
-        prevLimit,
-        prevDay,
-        prevMonth,
-        prevYear,
-        prevDate,
-        prevCategory,
-        prevSearch,
-      ] = prevKey;
+      // key: ["user-acquisition-data", page, limit, day, month, year, date, category, search]
+      const [, , prevLimit, prevDay, prevMonth, prevYear, prevDate, prevCategory] =
+        prevKey as readonly unknown[];
 
+      // Keep previous data for page changes and search changes.
+      // Only drop it when the date scope or category changes.
       const sameScope =
         prevLimit === limit &&
         prevDay === day &&
         prevMonth === month &&
         prevYear === year &&
         prevDate === date &&
-        prevCategory === category &&
-        prevSearch === search;
+        prevCategory === category;
 
       return sameScope ? previousData : undefined;
     },
