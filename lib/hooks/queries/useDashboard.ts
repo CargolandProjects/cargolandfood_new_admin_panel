@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export const useDashboard = () => {
   return useQuery({
-    queryKey: ["dashboard"],
+    queryKey: ["dashboard-stats"],
     queryFn: dashboard.getDashboard,
     select: (res) => res.data,
   });
