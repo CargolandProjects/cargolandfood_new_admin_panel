@@ -2,15 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Copy,
-  Download,
-  Search,
-  SlidersHorizontal,
-  SortDesc,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, Copy, Download, Search, Star } from "lucide-react";
 import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,13 +11,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import StatCard from "@/components/dashboard/StatCard";
 import Pagination from "@/components/vendor/Pagination";
 import DispatcherTransactionTable from "@/components/dispatcher-management/DispatcherTransactionTable";
+import RiderVerificationSection from "@/components/dispatcher-management/RiderVerificationSection";
 
 import {
   useRiderById,
   useRiderDetailsDashboard,
 } from "@/lib/hooks/queries/useRiders";
 import type { Rider } from "@/lib/services/rider.service";
+import type { VendorTransaction } from "@/lib/services/vendor.service";
 import { cn, getInitials } from "@/lib/utils";
+import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
 
 type RiderDisplayStatus = "ACTIVE" | "PENDING" | "SUSPENDED" | "INACTIVE";
 
@@ -62,6 +57,18 @@ const getRiderDisplayStatus = (rider?: Rider): RiderDisplayStatus => {
   if (rider.isActive && rider.adminApproved === "APPROVE") return "ACTIVE";
   return "INACTIVE";
 };
+
+const RIDER_TXN_EXPORT_COLUMNS: ExportColumn<VendorTransaction>[] = [
+  { header: "Transaction Ref", accessor: (t) => t.reference },
+  { header: "Details", accessor: (t) => t.description ?? t.orderId ?? "" },
+  {
+    header: "Type",
+    accessor: (t) => (t.type === "CREDIT" ? "Payout" : "Withdraw"),
+  },
+  { header: "Amount", accessor: (t) => Number(t.amount) },
+  { header: "Status", accessor: (t) => t.status },
+  { header: "Date/Time", accessor: (t) => t.createdAt },
+];
 
 export default function DispatcherPageContent({
   dispatcherId,
@@ -123,41 +130,12 @@ export default function DispatcherPageContent({
   };
 
   const handleExport = () => {
-    const headers = [
-      "ID",
-      "Details",
-      "Type",
-      "Amount",
-      "Date",
-      "Method",
-      "Status",
-    ];
-
-    const rows = filteredTransactions.map((tx) => [
-      tx.reference || tx.id,
-      tx.description || tx.orderId || "",
-      tx.type,
-      tx.amount,
-      tx.createdAt,
-      "Bank transfer",
-      tx.status,
-    ]);
-
-    const csv = [headers, ...rows]
-      .map((row) =>
-        row
-          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-          .join(","),
-      )
-      .join("\n");
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `dispatcher-${dispatcherId}-transactions.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    exportToExcel({
+      data: filteredTransactions,
+      columns: RIDER_TXN_EXPORT_COLUMNS,
+      filename: `rider-${rider?.fullName ?? dispatcherId}-transactions`,
+      sheetName: "Transactions",
+    });
   };
 
   const riderStatus = RIDER_STATUS_STYLES[getRiderDisplayStatus(rider)];
@@ -350,6 +328,9 @@ export default function DispatcherPageContent({
         </div>
       </div>
 
+      {/* ── Verification & Documents ── */}
+      <RiderVerificationSection rider={rider} isLoading={isRiderLoading} />
+
       <h2 className="my-5 pl-4 text-base font-bold">Transaction History</h2>
 
       <div className="border rounded-[16px]">
@@ -368,20 +349,6 @@ export default function DispatcherPageContent({
           <div className="flex gap-2">
             <Button
               variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SlidersHorizontal className="size-4" />
-              Filter
-            </Button>
-            <Button
-              variant="ghost"
-              className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
-            >
-              <SortDesc className="size-4" />
-              Sort By
-            </Button>
-            <Button
-              variant="ghost"
               onClick={handleExport}
               className="p-2 text-[10px] font-medium gap-1.5 border border-gray-100"
             >
@@ -396,13 +363,15 @@ export default function DispatcherPageContent({
           isLoading={isDashboardLoading}
         />
 
-        <div className="px-4 py-3">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-          />
-        </div>
+        {totalPages > 1 && (
+          <div className="px-4 py-3">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -31,6 +31,7 @@ import {
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { exportToExcel, type ExportColumn } from "@/lib/utils/exportExcel";
 import type { VendorTransaction } from "@/lib/services/vendor.service";
+import VendorVerificationSection from "@/components/vendor/VendorVerificationSection";
 
 const VENDOR_TXN_EXPORT_COLUMNS: ExportColumn<VendorTransaction>[] = [
   { header: "Transaction Ref", accessor: (t) => t.reference },
@@ -318,6 +319,9 @@ export default function VendorDetailPage({ vendorId }: { vendorId: string }) {
           </div>
         </div>
       </div>
+
+      {/* ── Verification & Documents ── */}
+      <VendorVerificationSection vendor={vendor} isLoading={isLoading} />
 
       <h2 className="my-5 pl-4 text-base font-bold">Transaction History</h2>
 
