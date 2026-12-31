@@ -268,16 +268,6 @@ type ApproveorRejectVendor = ApiResponse<{
 }>;
 
 export const vendor = {
-  async getDashboard() {
-    const res = await apiCall<ApiResponse<DashboardData>>(
-      API_ROUTES.stats.dashboard,
-      {
-        method: "GET",
-      },
-    );
-    return res;
-  },
-
   async getAllVendorsStats() {
     const res = await apiCall<AllVendorStatsRes>(
       API_ROUTES.vendor.allVendorStats,
