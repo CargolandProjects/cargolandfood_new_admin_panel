@@ -233,7 +233,7 @@ export default function DashboardPage() {
           </h3>
           <Link
             href="/vendor-management/requests"
-            className="text-[#3B82F6] text-sm font-medium hover:underline"
+            className="text-primary text-sm font-medium hover:underline"
           >
             View All
           </Link>

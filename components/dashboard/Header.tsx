@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  Search,
-  Bell,
-  ShoppingCart,
-  ChevronDown,
-  Menu,
-  LogOut,
-} from "lucide-react";
+import { Search, ChevronDown, Menu, LogOut } from "lucide-react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
-import { getUserFromCookie, logoutAdmin } from "@/lib/api/auth";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { getUserFromCookie } from "@/lib/api/auth";
 import type { User } from "@/lib/api/auth";
 import {
   DropdownMenu,
@@ -20,13 +13,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLogout } from "./LogoutProvider";
 
 export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const { logout, isLoggingOut } = useLogout();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const displayName =
     user?.name ||
@@ -50,9 +43,7 @@ export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
 
     fetchUser();
 
-    const onAuthUpdated = () => {
-      fetchUser();
-    };
+    const onAuthUpdated = () => fetchUser();
     window.addEventListener("auth:updated", onAuthUpdated);
 
     return () => {
@@ -61,23 +52,10 @@ export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
     };
   }, []);
 
-  const handleLogout = useCallback(async () => {
-    if (isLoggingOut) return;
-    setIsLoggingOut(true);
-    try {
-      await logoutAdmin();
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      router.push("/auth/admin");
-    }
-  }, [isLoggingOut, router]);
-
   const { title, subtitle } = getPageInfo(pathname);
 
   return (
     <header className="h-[72px] bg-white border-b border-gray-100 px-4 lg:px-8 flex items-center justify-between flex-shrink-0 font-satoshi">
-      {/* Hamburger — mobile only */}
       <button
         onClick={onMenuClick}
         className="lg:hidden p-2 rounded-xl hover:bg-gray-100 transition-colors mr-2 flex-shrink-0"
@@ -87,7 +65,7 @@ export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
       </button>
 
       {/* LEFT: title */}
-      <div className="flex-shrink-0 min-w-0 flex-1 overflow-auto w-full ">
+      <div className="flex-shrink-0 min-w-0 flex-1 overflow-auto w-full">
         <h1 className="text-[#00302E] text-xl font-bold truncate">{title}</h1>
         {subtitle && (
           <p className="text-sm text-gray-500 mt-0.5 font-bold truncate">
@@ -96,7 +74,7 @@ export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
         )}
       </div>
 
-      {/* MIDDLE: search (hidden on mobile) */}
+      {/* MIDDLE: search */}
       <div className="hidden md:flex flex-1 max-w-[620px] px-12">
         <div className="relative w-full group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#F16622] transition-colors" />
@@ -108,23 +86,8 @@ export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
         </div>
       </div>
 
-      {/* RIGHT: actions + profile */}
+      {/* RIGHT: profile + logout */}
       <div className="flex items-center gap-4 flex-shrink-0">
-        {/* <div className="hidden md:flex items-center gap-3">
-          <button
-            className="w-10 h-10 flex items-center justify-center bg-[#E6EDED] rounded-full hover:bg-[#D8E4E4] transition-colors"
-            aria-label="Notifications"
-          >
-            <Bell className="w-5 h-5 text-[#00302E]" />
-          </button>
-          <button
-            className="w-10 h-10 flex items-center justify-center bg-[#E6EDED] rounded-full hover:bg-[#D8E4E4] transition-colors"
-            aria-label="Cart"
-          >
-            <ShoppingCart className="w-5 h-5 text-[#00302E]" />
-          </button>
-        </div> */}
-
         <DropdownMenu>
           <DropdownMenuTrigger>
             <button className="flex items-center gap-3 pl-4 md:pl-6 border-l border-gray-100 cursor-pointer hover:opacity-80 transition-opacity text-left">
@@ -157,7 +120,7 @@ export default function Header({ onMenuClick }: { onMenuClick?: () => void }) {
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={handleLogout}
+              onClick={logout}
               disabled={isLoggingOut}
               className="text-red-600 focus:text-red-600 cursor-pointer"
             >
