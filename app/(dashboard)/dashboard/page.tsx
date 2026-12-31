@@ -142,7 +142,7 @@ export default function DashboardPage() {
   const pendingChange = stats?.pendingApprovals?.change;
 
   return (
-    <div className="space-y-6 font-satoshi p-4 bg-white min-h-screen">
+    <div className="space-y-6">
       {/* 1. STAT CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
