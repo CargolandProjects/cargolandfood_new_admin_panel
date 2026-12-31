@@ -1,14 +1,6 @@
 import { vendor } from "@/lib/services/vendor.service";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-export const useDashboard = () => {
-  return useQuery({
-    queryKey: ["dashboard"],
-    queryFn: vendor.getDashboard,
-    select: (res) => res.data,
-  });
-};
-
 export const useAllVendorsStats = () => {
   return useQuery({
     queryKey: ["all-vendors-stats"],

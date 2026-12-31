@@ -128,10 +128,10 @@ export default function ZoneManagementPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-gray-900">Zones</h1>
+      {/* <h1 className="text-xl font-bold text-gray-900">Zones</h1> */}
 
       {/* Stat Cards */}
-      <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Zones"
           loading={isStatsLoading}
