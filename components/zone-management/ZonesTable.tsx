@@ -40,7 +40,6 @@ interface ZonesTableProps {
   isError?: boolean;
   onRetry: () => void;
   onToggleStatus: (zoneId: string) => void;
-  onView: (zone: Zone) => void;
   onDelete: (zone: Zone) => void;
 }
 
@@ -86,7 +85,6 @@ export default function ZonesTable({
   isError,
   onRetry,
   onToggleStatus,
-  onView,
   onDelete,
 }: ZonesTableProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -240,12 +238,7 @@ export default function ZonesTable({
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-fit! pr-3">
-                      <DropdownMenuItem
-                        className="text-xs font-medium cursor-pointer"
-                        onClick={() => onView(zone)}
-                      >
-                        View
-                      </DropdownMenuItem>
+                    
                       <DropdownMenuItem
                         onClick={() => onDelete(zone)}
                         className="text-xs font-medium text-red-600 hover:text-red-600! cursor-pointer"
