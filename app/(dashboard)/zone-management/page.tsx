@@ -99,10 +99,6 @@ export default function ZoneManagementPage() {
     });
   };
 
-  const handleView = (zone: Zone) => {
-    router.push(`/zone-management/${zone.id}`);
-  };
-
   const handleDelete = (zone: Zone) => {
     setDeleteTarget(zone);
   };
@@ -226,7 +222,6 @@ export default function ZoneManagementPage() {
             isError={isError}
             onRetry={refetch}
             onToggleStatus={handleToggleStatus}
-            onView={handleView}
             onDelete={handleDelete}
           />
         </div>
